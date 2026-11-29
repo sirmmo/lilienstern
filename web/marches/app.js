@@ -1440,6 +1440,51 @@ document.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') { if (chosen.length) choose([]); else { selected = null; card(); paint(); } }
 });
 
+// ---------- installing as an app ----------
+// Each game is an app of its own (manifest.webmanifest, sw.js: playable offline alone or on one
+// device). Only on the game's own site: never inside Wavedash's or itch.io's frame.
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) {
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('No offline play:', e));
+}
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// iPhones and iPads have no install prompt; Safari's Share menu does it instead.
+const appleDevice = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installPrompt = null;
+const installSlot = document.createElement('div');
+installSlot.className = 'install-slot';
+$('startError').after(installSlot);
+
+function installItem() {
+  installSlot.replaceChildren();
+  if (installed() || window.top !== window) return;
+  if (installPrompt) {
+    const b = document.createElement('button');
+    b.className = 'install';
+    b.innerHTML = '⤓ Install the app <small>Its own icon, full screen, plays offline alone or on one device</small>';
+    b.onclick = async () => {
+      const p = installPrompt;
+      installPrompt = null;
+      await p.prompt();
+      await p.userChoice.catch(() => {});
+      installItem();
+    };
+    installSlot.append(b);
+  } else if (appleDevice) {
+    const p = document.createElement('p');
+    p.className = 'install-hint muted small';
+    p.innerHTML = 'To install it as an app: tap <b>Share</b>, then <b>Add to Home Screen</b>.';
+    installSlot.append(p);
+  }
+}
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  installItem();
+});
+window.addEventListener('appinstalled', () => { installPrompt = null; installItem(); });
+installItem();
+
 // For tests and the curious.
 window.__marches = { call, get state() { return st; }, get info() { return info; }, get map() { return map; }, get mode() { return mode; },
   get player() { return player; }, get log() { return log; }, get ready() { return [...ready]; }, get net() { return net; }, choose, clickPlace, endDay, step: endDay };

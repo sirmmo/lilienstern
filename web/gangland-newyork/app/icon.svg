@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#e7b416"/>
+<g transform="translate(256 256) scale(0.92) translate(-256 -256)"><g fill="#17161a">
+  <ellipse cx="256" cy="246" rx="168" ry="34"/>
+  <path d="M146 250 C150 182 168 116 214 106 C236 102 244 124 256 124 C268 124 276 102 298 106 C344 116 362 182 366 250 Z"/>
+</g>
+<path d="M156 202 H356 L361 238 H151 Z" fill="#c8463a"/>
+<text x="256" y="420" text-anchor="middle" font-family="DejaVu Sans, Verdana, Arial, sans-serif" font-weight="bold"
+  font-size="138" letter-spacing="6" fill="#17161a">NY</text></g>
+</svg>

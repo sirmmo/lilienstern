@@ -7,6 +7,7 @@
 # notes; not the documentation, to which its links point on the published site). With the
 # `wavedash` CLI on PATH it then runs `wavedash build push` there (WAVEDASH_TOKEN from the
 # environment); without it, or with WAVEDASH_DRY_RUN=1, it only says what it would push.
+# The build has no service worker (sw.js): the page installs as an app only from the game's site.
 # Publishing a build is a separate step. The game id: WAVEDASH_GAME_ID_<GAME> (e.g.
 # WAVEDASH_GAME_ID_GANGLAND_BOLOGNA), else WAVEDASH_GAME_ID when pushing one game, else game_id
 # in the game's wavedash.toml. Pushing all, a game with no id yet (game_id = "SET-ME") is skipped.
@@ -80,6 +81,7 @@ for g in $GAMES; do
   rm -rf "$b"
   mkdir -p "wavedash/$g"
   cp -r "_site/$g" "$b"
+  rm -f "$b/sw.js" # no offline worker on Wavedash or itch.io: the game plays there as before
   edit "$b/index.html" -e "s#<a href=\"\\.\\./\">#<a href=\"$DOCS/\" target=\"_blank\" rel=\"noopener\">#g"
   push "$g" "wavedash/$g" "$b"
 done

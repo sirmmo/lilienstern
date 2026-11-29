@@ -138,6 +138,11 @@ h3 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spac
 .overlay { position: fixed; inset: 0; background: rgba(20, 18, 26, .55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
 .sheet { background: var(--paper); border-radius: 14px; max-width: 580px; width: 100%; max-height: calc(100% - 32px); overflow: auto; padding: 22px 26px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
 .sheet h1 { margin: 0; font-size: 32px; letter-spacing: .02em; }
+.install-slot:empty { display: none; }
+.install-slot { margin-top: 10px; }
+button.install { display: block; text-align: left; border-color: var(--accent); }
+button.install small { display: block; color: var(--muted); font-size: 12px; }
+.install-hint { margin: 0; }
 .lead { font-size: 17px; margin: 4px 0 10px; color: var(--muted); }
 .choices label { display: block; margin: 3px 0; }
 .realms { display: flex; flex-wrap: wrap; gap: 6px; }

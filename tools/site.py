@@ -9,6 +9,7 @@ Standard library only. Each page embeds its Markdown, rendered in the browser by
 """
 import argparse
 import html
+import json
 import os
 import re
 import shutil
@@ -106,6 +107,33 @@ def nav(current):
     return "".join(items)
 
 
+# Each game is also an app to install (its manifest.webmanifest and icons in web/<game>/app, drawn by
+# tools/app-icons.py) with its own service worker (web/marches/sw.js), which keeps the game's files
+# for playing offline.
+GAME_ONLY = shutil.ignore_patterns("index.html", "manifest.webmanifest", "app")
+
+
+def app(game, play):
+    """The game's manifest and icons (not their SVG sources)."""
+    shutil.copy(os.path.join(ROOT, "web", game, "manifest.webmanifest"), play)
+    shutil.copytree(os.path.join(ROOT, "web", game, "app"), os.path.join(play, "app"), ignore=shutil.ignore_patterns("*.svg"))
+
+
+def offline(play):
+    """Lists every file of the game in its service worker, to keep for playing offline."""
+    files = sorted(os.path.relpath(os.path.join(d, f), play).replace(os.sep, "/") for d, _, fs in os.walk(play) for f in fs)
+    files = ["./"] + [f for f in files if f != "sw.js" and not f.endswith(".md")]
+    sw = os.path.join(play, "sw.js")
+    with open(sw) as f:
+        code = f.read()
+    line = "const CORE = ['./']; // the game's files: tools/site.py writes them here"
+    if line not in code:
+        raise SystemExit(f"{sw}: no CORE line to fill")
+    listed = ",\n  ".join(json.dumps(f) for f in files)
+    with open(sw, "w") as f:
+        f.write(code.replace(line, f"const CORE = [ // the game's files, written by tools/site.py\n  {listed},\n];"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "site"))
@@ -131,8 +159,9 @@ def main():
         raise SystemExit(f"{a.wasm} is missing: build it with cargo build --release --target wasm32-unknown-unknown -p lilienstern-web")
     for city, _ in GANGLAND:
         play = os.path.join(out, f"gangland-{city}")
-        shutil.copytree(os.path.join(ROOT, "web", "marches"), play, ignore=shutil.ignore_patterns("index.html"))
+        shutil.copytree(os.path.join(ROOT, "web", "marches"), play, ignore=GAME_ONLY)
         shutil.copy(os.path.join(ROOT, "web", f"gangland-{city}", "index.html"), play)
+        app(f"gangland-{city}", play)
         shutil.copytree(os.path.join(ROOT, "web", "gangland-bologna", "icons"), os.path.join(play, "icons"), dirs_exist_ok=True)
         os.rename(os.path.join(play, "icons", "README.md"), os.path.join(play, "icons", "README-gangland.md"))
         shutil.copy(os.path.join(ROOT, "web", "marches", "icons", "README.md"), os.path.join(play, "icons", "README.md"))
@@ -145,7 +174,8 @@ def main():
             shutil.copy(os.path.join(ROOT, "games", "gangland", "maps", f), os.path.join(game, "maps"))
 
     play = os.path.join(out, "marches")
-    shutil.copytree(os.path.join(ROOT, "web", "marches"), play)
+    shutil.copytree(os.path.join(ROOT, "web", "marches"), play, ignore=shutil.ignore_patterns("app"))
+    app("marches", play)
     shutil.copy(a.wasm, os.path.join(play, "lilienstern.wasm"))
     game = os.path.join(play, "game")
     os.makedirs(os.path.join(game, "eras"))
@@ -154,8 +184,9 @@ def main():
 
     # Italia: the Marches page with Italia's start screen, its files and Marches' shared ones.
     play = os.path.join(out, "italia")
-    shutil.copytree(os.path.join(ROOT, "web", "marches"), play, ignore=shutil.ignore_patterns("index.html"))
+    shutil.copytree(os.path.join(ROOT, "web", "marches"), play, ignore=GAME_ONLY)
     shutil.copy(os.path.join(ROOT, "web", "italia", "index.html"), play)
+    app("italia", play)
     shutil.copytree(os.path.join(ROOT, "web", "italia", "crests"), os.path.join(play, "crests"))
     shutil.copy(a.wasm, os.path.join(play, "lilienstern.wasm"))
     game = os.path.join(play, "game")
@@ -166,6 +197,8 @@ def main():
     for f in ["realms.lil", "people.lil", "eras/medieval.toml", "eras/medieval.lil"]:
         os.makedirs(os.path.dirname(os.path.join(game, "marches", f)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, "games", "marches", f), os.path.join(game, "marches", f))
+    for game in [f"gangland-{city}" for city, _ in GANGLAND] + ["marches", "italia"]:
+        offline(os.path.join(out, game))
     with open(os.path.join(out, ".nojekyll"), "w"):
         pass
     total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(out) for f in fs)

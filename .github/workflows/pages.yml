@@ -30,7 +30,10 @@ jobs:
       - name: Build the engine for the browser
         run: cargo build --release --target wasm32-unknown-unknown -p lilienstern-web
       - name: Assemble the site
-        run: python3 tools/site.py --out _site
+        run: |
+          python3 tools/site.py --out _site
+          # Each game's offline copy is named after the commit: a new deploy replaces it.
+          sed -i "s/__BUILD__/${GITHUB_SHA::12}/" _site/*/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

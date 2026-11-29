@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Marches",
+  "short_name": "Marches",
+  "description": "Raise troops and march them across a land of provinces, medieval or futuristic. Play the computer, take turns on one device, or play friends online.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9e1cc",
+  "theme_color": "#8c2f1b",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

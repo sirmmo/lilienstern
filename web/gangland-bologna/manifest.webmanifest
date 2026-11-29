@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Gangland: Bologna",
+  "short_name": "Gangland BO",
+  "description": "Run a gang in Bologna, block by block: raise crews and learn the trade. Play the computer, take turns on one device, or play friends online.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e9e6df",
+  "theme_color": "#a3392b",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

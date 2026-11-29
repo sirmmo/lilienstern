@@ -128,6 +128,19 @@ Marches' (`games/italia` includes them); `tools/italia.py` builds the maps
 ./target/release/lilienstern run games/italia --set map=province --set families=16
 ```
 
+## Install it
+
+Each game installs as an app of its own, with its icon, full screen: on a phone or a desktop,
+open the game's page and press **Install the app** on its start screen (or the browser's own
+install button; on an iPhone or iPad, Safari's **Share** > **Add to Home Screen**). An installed
+game, or a page opened once, plays **offline**: alone or taking turns on one device, with every
+map size and option. Online rooms need a connection (offline, opening one says the server did
+not answer), and so does Gangland's street map under the blocks: offline the blocks are drawn
+on a plain ground, unless the browser kept the streets from an earlier game. Each game's
+manifest and icons are in `web/<game>/` (the icons drawn by `tools/app-icons.py`), and its
+service worker is `web/marches/sw.js`, which `tools/site.py` copies into every game with the
+list of its files. The Wavedash and itch.io builds have no service worker.
+
 ## Playing together
 
 Gangland, Marches and Italia take several people on the same map:
@@ -200,7 +213,8 @@ publishes both crates, with no stored token (crates.io trusted publishing).
 ## License
 
 GPL-3.0-or-later, except the icons in `web/marches/icons`, which come from commercial icon
-packs and are licensed separately (see [their README](web/marches/icons/README.md)).
+packs and are licensed separately (see [their README](web/marches/icons/README.md)). MapLibre GL JS
+(`web/marches/vendor`, served with the games so they start offline) is BSD-3-Clause.
 
 ## Publishing on Wavedash
 
