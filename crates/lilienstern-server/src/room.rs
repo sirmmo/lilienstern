@@ -38,13 +38,20 @@ pub type Out = Vec<(u64, Value)>;
 
 /// Commands a player may ask for, and the fields each keeps: Lilienstern's games take
 /// decisions, order troops and research; OpenDorf, played in turns (a turn is a day here), lays
-/// its tile or throws it away.
-const OPS: [(&str, &[&str]); 5] = [
+/// its tile or throws it away; OpenColumns' outlets place stories on their page (and take them
+/// off), answer the morning's choices, send a reporter to a region, and share the day's live wire
+/// by the hash of its stories (every browser fetches the same stories by it).
+const OPS: [(&str, &[&str]); 10] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
     ("lay", &["q", "r", "rot"]),
     ("discard", &[]),
+    ("place", &["slot", "story", "slant"]),
+    ("unplace", &["slot"]),
+    ("choose", &["decision", "option"]),
+    ("send", &["region"]),
+    ("wire", &["day", "key"]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -650,10 +657,35 @@ mod tests {
             json!({ "op": "lay", "faction": 3, "q": -2, "r": 1, "rot": 5 })
         );
         assert_eq!(cmds[1]["cmd"], json!({ "op": "discard", "faction": 3 }));
+        // OpenColumns' moves, with only their own fields.
+        out.clear();
+        r.request(2, "guest", &json!({ "op": "place", "slot": "lead", "story": "eco-strike-03", "slant": "straight", "x": 1 }), &mut out);
+        r.request(
+            2,
+            "guest",
+            &json!({ "op": "send", "region": "kessick" }),
+            &mut out,
+        );
+        r.request(
+            2,
+            "guest",
+            &json!({ "op": "wire", "day": 4, "key": "a".repeat(64) }),
+            &mut out,
+        );
+        let cmds = of(&out, 1, "cmd");
+        assert_eq!(
+            cmds[0]["cmd"],
+            json!({ "op": "place", "faction": 3, "slot": "lead", "story": "eco-strike-03", "slant": "straight" })
+        );
+        assert_eq!(
+            cmds[1]["cmd"],
+            json!({ "op": "send", "faction": 3, "region": "kessick" })
+        );
+        assert_eq!(cmds[2]["cmd"]["key"].as_str().unwrap().len(), 64);
         // ... or when the clock says so.
         out.clear();
         r.tick(now + Duration::from_secs(6), &mut out);
-        assert_eq!(of(&out, 1, "step")[0]["seq"], 5);
+        assert_eq!(of(&out, 1, "step")[0]["seq"], 8);
     }
 
     #[test]
