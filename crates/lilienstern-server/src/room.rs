@@ -14,12 +14,15 @@ use serde_json::{json, Map, Value};
 
 /// How the days go: when everyone has ended the day ("wait"), or that or after N seconds at most
 /// ("limit-N"), or a day every N seconds whatever the players do, sooner if everyone is done
-/// ("run-N").
-pub const PACES: [&str; 8] = [
+/// ("run-N"). OpenColumns' days, a whole front page each, take minutes: limit-180, -300 and -600.
+pub const PACES: [&str; 11] = [
     "wait",
     "limit-30",
     "limit-60",
     "limit-120",
+    "limit-180",
+    "limit-300",
+    "limit-600",
     "run-5",
     "run-10",
     "run-20",
@@ -786,6 +789,24 @@ mod tests {
         r.report(2, "cc", &mut out);
         assert_eq!(of(&out, 1, "start").len(), 1);
         assert_eq!(of(&out, 2, "start").len(), 1);
+    }
+
+    #[test]
+    fn a_newspaper_day_takes_minutes() {
+        let now = Instant::now();
+        let mut r = room(now);
+        let mut out = Out::new();
+        r.join(1, "host", 0, now, &mut out);
+        r.set_pace(1, "host", "limit-300", &mut out);
+        assert_eq!(r.pace, "limit-300");
+        r.begin(1, "host", now, &mut out);
+        r.tick(now + Duration::from_secs(299), &mut out);
+        assert!(r.log.is_empty());
+        r.tick(now + Duration::from_secs(300), &mut out);
+        assert_eq!(r.log.len(), 1, "the clock ends the day");
+        for p in ["limit-180", "limit-600"] {
+            assert!(PACES.contains(&p));
+        }
     }
 
     #[test]
