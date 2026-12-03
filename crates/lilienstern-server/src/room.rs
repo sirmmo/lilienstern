@@ -53,7 +53,7 @@ pub type Out = Vec<(u64, Value)>;
 /// the log): they take their seat back with `claim` (their page asks for it when they come back), and
 /// the host may give it back with `wake` (the seat). The room only keeps them in order; the game's
 /// rules (in every browser) say who may.
-const OPS: [(&str, &[&str]); 25] = [
+const OPS: [(&str, &[&str]); 27] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
@@ -79,6 +79,10 @@ const OPS: [(&str, &[&str]); 25] = [
     ("answer", &["event", "option"]),
     ("claim", &[]),
     ("wake", &["seat"]),
+    // Wunderkammer's long campaign: a project funded (climate control, digitisation...), and the
+    // host retiring the museums (the table checks that it is the host).
+    ("fund", &["project"]),
+    ("retire", &[]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -725,6 +729,8 @@ mod tests {
             json!({ "op": "sell", "work": "wd-Q123" }),
             json!({ "op": "give", "work": "wd-Q456", "to": "x" }),
             json!({ "op": "answer", "event": 17, "option": "return-it" }),
+            json!({ "op": "fund", "project": "digitise", "cost": 900 }),
+            json!({ "op": "retire", "now": true }),
             json!({ "op": "hang", "work": "x".repeat(65), "at": 1, "turn": 0 }),
         ] {
             r.request(2, "guest", &cmd, &mut out);
@@ -749,13 +755,15 @@ mod tests {
                 json!({ "op": "sell", "faction": 3, "work": "wd-Q123" }),
                 json!({ "op": "give", "faction": 3, "work": "wd-Q456" }),
                 json!({ "op": "answer", "faction": 3, "event": 17, "option": "return-it" }),
+                json!({ "op": "fund", "faction": 3, "project": "digitise" }),
+                json!({ "op": "retire", "faction": 3 }),
                 json!({ "op": "hang", "faction": 3, "at": 1, "turn": 0 }),
             ]
         );
         // ... or when the clock says so.
         out.clear();
         r.tick(now + Duration::from_secs(6), &mut out);
-        assert_eq!(of(&out, 1, "step")[0]["seq"], 22);
+        assert_eq!(of(&out, 1, "step")[0]["seq"], 24);
     }
 
     #[test]
