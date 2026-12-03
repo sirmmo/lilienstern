@@ -43,8 +43,13 @@ pub type Out = Vec<(u64, Value)>;
 /// decisions, order troops and research; OpenDorf, played in turns (a turn is a day here), lays
 /// its tile or throws it away; OpenColumns' outlets place stories on their page (and take them
 /// off), answer the morning's choices, send a reporter to a region, and share the day's live wire
-/// by the hash of its stories (every browser fetches the same stories by it).
-const OPS: [(&str, &[&str]); 10] = [
+/// by the hash of its stories (every browser fetches the same stories by it). Wunderkammer's
+/// curators (OpenCurator) sign their cabinet with a name; in the quick game they hang the work
+/// they draft at a place (for one pick, `turn`, so that a pick that comes after the clock does not
+/// count for the next) and once a game exchange two hung works; in the campaign their museums
+/// hang, rehang and store works, build a wing, bid on a lot, send an expedition, commission a
+/// work, lend, sell or give one back (a return), and answer an event's question.
+const OPS: [(&str, &[&str]); 23] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
@@ -55,6 +60,19 @@ const OPS: [(&str, &[&str]); 10] = [
     ("choose", &["decision", "option"]),
     ("send", &["region"]),
     ("wire", &["day", "key"]),
+    ("sign", &["name"]),
+    ("hang", &["work", "at", "turn"]),
+    ("swap", &["a", "b"]),
+    ("rehang", &["work", "at"]),
+    ("store", &["work"]),
+    ("build", &[]),
+    ("bid", &["lot", "amount"]),
+    ("expedition", &["region", "mode"]),
+    ("commission", &[]),
+    ("lend", &["work"]),
+    ("sell", &["work"]),
+    ("give", &["work"]),
+    ("answer", &["event", "option"]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -685,10 +703,53 @@ mod tests {
             json!({ "op": "send", "faction": 3, "region": "kessick" })
         );
         assert_eq!(cmds[2]["cmd"]["key"].as_str().unwrap().len(), 64);
+        // Wunderkammer's moves, with only their own fields.
+        out.clear();
+        for cmd in [
+            json!({ "op": "sign", "name": "Anna", "seat": 0 }),
+            json!({ "op": "hang", "work": "met-436105", "at": 7, "turn": 3, "faction": 1 }),
+            json!({ "op": "swap", "a": 2, "b": 9, "c": 4 }),
+            json!({ "op": "rehang", "work": "aic-10022", "at": 31 }),
+            json!({ "op": "store", "work": "aic-10022", "at": 1 }),
+            json!({ "op": "build", "wing": 2 }),
+            json!({ "op": "bid", "lot": 1, "amount": 420, "secret": true }),
+            json!({ "op": "expedition", "region": "east-asia", "mode": "spoils" }),
+            json!({ "op": "commission" }),
+            json!({ "op": "lend", "work": "wd-Q123" }),
+            json!({ "op": "sell", "work": "wd-Q123" }),
+            json!({ "op": "give", "work": "wd-Q456", "to": "x" }),
+            json!({ "op": "answer", "event": 17, "option": "return-it" }),
+            json!({ "op": "hang", "work": "x".repeat(65), "at": 1, "turn": 0 }),
+        ] {
+            r.request(2, "guest", &cmd, &mut out);
+        }
+        let cmds: Vec<Value> = of(&out, 1, "cmd")
+            .into_iter()
+            .map(|m| m["cmd"].clone())
+            .collect();
+        assert_eq!(
+            cmds,
+            vec![
+                json!({ "op": "sign", "faction": 3, "name": "Anna" }),
+                json!({ "op": "hang", "faction": 3, "work": "met-436105", "at": 7, "turn": 3 }),
+                json!({ "op": "swap", "faction": 3, "a": 2, "b": 9 }),
+                json!({ "op": "rehang", "faction": 3, "work": "aic-10022", "at": 31 }),
+                json!({ "op": "store", "faction": 3, "work": "aic-10022" }),
+                json!({ "op": "build", "faction": 3 }),
+                json!({ "op": "bid", "faction": 3, "lot": 1, "amount": 420 }),
+                json!({ "op": "expedition", "faction": 3, "region": "east-asia", "mode": "spoils" }),
+                json!({ "op": "commission", "faction": 3 }),
+                json!({ "op": "lend", "faction": 3, "work": "wd-Q123" }),
+                json!({ "op": "sell", "faction": 3, "work": "wd-Q123" }),
+                json!({ "op": "give", "faction": 3, "work": "wd-Q456" }),
+                json!({ "op": "answer", "faction": 3, "event": 17, "option": "return-it" }),
+                json!({ "op": "hang", "faction": 3, "at": 1, "turn": 0 }),
+            ]
+        );
         // ... or when the clock says so.
         out.clear();
         r.tick(now + Duration::from_secs(6), &mut out);
-        assert_eq!(of(&out, 1, "step")[0]["seq"], 8);
+        assert_eq!(of(&out, 1, "step")[0]["seq"], 22);
     }
 
     #[test]
