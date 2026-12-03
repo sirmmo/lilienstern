@@ -48,8 +48,12 @@ pub type Out = Vec<(u64, Value)>;
 /// they draft at a place (for one pick, `turn`, so that a pick that comes after the clock does not
 /// count for the next) and once a game exchange two hung works; in the campaign their museums
 /// hang, rehang and store works, build a wing, bid on a lot, send an expedition, commission a
-/// work, lend, sell or give one back (a return), and answer an event's question.
-const OPS: [(&str, &[&str]); 23] = [
+/// work, lend, sell or give one back (a return), and answer an event's question. At a big table, a
+/// curator the clock has overtaken twice is played by the computer (the browsers decide it alike from
+/// the log): they take their seat back with `claim` (their page asks for it when they come back), and
+/// the host may give it back with `wake` (the seat). The room only keeps them in order; the game's
+/// rules (in every browser) say who may.
+const OPS: [(&str, &[&str]); 25] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
@@ -73,6 +77,8 @@ const OPS: [(&str, &[&str]); 23] = [
     ("sell", &["work"]),
     ("give", &["work"]),
     ("answer", &["event", "option"]),
+    ("claim", &[]),
+    ("wake", &["seat"]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -886,5 +892,71 @@ mod tests {
         assert!(r.log.is_empty(), "6 seconds were left");
         r.tick(now + Duration::from_secs(67), &mut out);
         assert_eq!(r.log.len(), 1);
+    }
+
+    /// Twenty cabinets: twenty families, every seat taken, every person's `claim` and the host's
+    /// `wake` kept with the asker's faction, and the whole log sent to one who comes back.
+    #[test]
+    fn twenty_seats_claim_and_wake() {
+        let now = Instant::now();
+        let mut r = Room::new(
+            "TWNTY".into(),
+            "wunderkammer".into(),
+            "p0".into(),
+            json!({ "kind": "quick", "seats": 20 }),
+            7,
+            "v1".into(),
+            (0..20)
+                .map(|i| json!({ "i": i, "name": format!("Cabinet {i}"), "color": "#123456" }))
+                .collect(),
+            0,
+            "limit-60".into(),
+            now,
+        );
+        let mut out = Out::new();
+        for i in 0..20u64 {
+            r.join(i + 1, &format!("p{i}"), 0, now, &mut out);
+            if i > 0 {
+                r.pick(i + 1, &format!("p{i}"), i, now, &mut out);
+            }
+        }
+        assert_eq!(r.seats.len(), 20);
+        r.begin(1, "p0", now, &mut out);
+        assert_eq!(r.players.len(), 20);
+        for i in 0..20u64 {
+            r.request(
+                i + 1,
+                &format!("p{i}"),
+                &json!({ "op": "hang", "work": "aic-1", "at": 3, "turn": 0 }),
+                &mut out,
+            );
+        }
+        out.clear();
+        r.request(6, "p5", &json!({ "op": "claim", "faction": 9 }), &mut out);
+        r.request(
+            1,
+            "p0",
+            &json!({ "op": "wake", "seat": 12, "faction": 3 }),
+            &mut out,
+        );
+        assert_eq!(
+            r.log[20],
+            json!({ "op": "claim", "faction": 5 }),
+            "a claim is the asker's own"
+        );
+        assert_eq!(r.log[21], json!({ "op": "wake", "faction": 0, "seat": 12 }));
+        assert_eq!(of(&out, 20, "cmd").len(), 2, "everyone hears them");
+        // Every seated person ready: the day ends.
+        for i in 0..20u64 {
+            r.end_day(&format!("p{i}"), now, &mut out);
+        }
+        assert_eq!(r.log.last().unwrap()["op"], "step");
+        // One comes back with nothing: the whole log, well under a message's limit.
+        out.clear();
+        r.leave(8, now, &mut out);
+        r.join(30, "p7", 0, now, &mut out);
+        let start = of(&out, 30, "start");
+        assert_eq!(start[0]["commands"].as_array().unwrap().len(), 23);
+        assert!(start[0].to_string().len() < 64 * 1024);
     }
 }
