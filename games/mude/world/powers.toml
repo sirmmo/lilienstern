@@ -1,0 +1,191 @@
+# Who held each port in 1400 (the timeline changes it: Zara to Venice in 1409, Constantinople and
+# Pera to the Ottomans in 1453, Negroponte in 1470, Caffa and Tana in 1475...). A house's own
+# city's ports are its colonies: its fattori there cost half. Colours are for the map.
+
+[[power]]
+id = "venezia"
+name_en = "Venice"
+name_it = "Venezia"
+color = "#9e2a2b"
+
+[[power]]
+id = "genova"
+name_en = "Genoa"
+name_it = "Genova"
+color = "#2f5f9a"
+
+[[power]]
+id = "byzantium"
+name_en = "Byzantine Empire"
+name_it = "Impero bizantino"
+color = "#6b3d8c"
+
+[[power]]
+id = "ottoman"
+name_en = "Ottoman Empire"
+name_it = "Impero ottomano"
+color = "#2e7d32"
+
+[[power]]
+id = "mamluk"
+name_en = "Mamluk Sultanate"
+name_it = "Sultanato mamelucco"
+color = "#c99a2e"
+
+[[power]]
+id = "hospitallers"
+name_en = "Knights of Rhodes"
+name_it = "Cavalieri di Rodi"
+color = "#555555"
+
+[[power]]
+id = "trebizond"
+name_en = "Empire of Trebizond"
+name_it = "Impero di Trebisonda"
+color = "#8a5a9e"
+
+[[power]]
+id = "golden-horde"
+name_en = "Golden Horde"
+name_it = "Orda d'Oro"
+color = "#a8782a"
+
+[[power]]
+id = "cyprus"
+name_en = "Kingdom of Cyprus"
+name_it = "Regno di Cipro"
+color = "#7d6b4a"
+
+[[power]]
+id = "hungary"
+name_en = "Kingdom of Hungary"
+name_it = "Regno d'Ungheria"
+color = "#5c7a3a"
+
+[[power]]
+id = "ragusa"
+name_en = "Republic of Ragusa"
+name_it = "Repubblica di Ragusa"
+color = "#8c6d5a"
+
+[[power]]
+id = "aragon"
+name_en = "Crown of Aragon"
+name_it = "Corona d'Aragona"
+color = "#c8742a"
+
+[[power]]
+id = "naples"
+name_en = "Kingdom of Naples"
+name_it = "Regno di Napoli"
+color = "#4a7c8c"
+
+[[power]]
+id = "hafsid"
+name_en = "Hafsid Sultanate"
+name_it = "Sultanato hafside"
+color = "#9a8a3a"
+
+[[power]]
+id = "zayyanid"
+name_en = "Kingdom of Tlemcen"
+name_it = "Regno di Tlemcen"
+color = "#8a7a52"
+
+[[power]]
+id = "granada"
+name_en = "Emirate of Granada"
+name_it = "Emirato di Granada"
+color = "#3d8a6b"
+
+[[power]]
+id = "castile"
+name_en = "Crown of Castile"
+name_it = "Corona di Castiglia"
+color = "#b0502e"
+
+[[power]]
+id = "portugal"
+name_en = "Kingdom of Portugal"
+name_it = "Regno di Portogallo"
+color = "#3a6e4a"
+
+[[power]]
+id = "france"
+name_en = "Kingdom of France"
+name_it = "Regno di Francia"
+color = "#3a4f8c"
+
+[[power]]
+id = "provence"
+name_en = "County of Provence"
+name_it = "Contea di Provenza"
+color = "#6a7fa8"
+
+[[power]]
+id = "pisa"
+name_en = "Pisa"
+name_it = "Pisa"
+color = "#8c3a3a"
+
+[[power]]
+id = "florence"
+name_en = "Florence"
+name_it = "Firenze"
+color = "#9a4a6a"
+
+[[power]]
+id = "england"
+name_en = "Kingdom of England"
+name_it = "Regno d'Inghilterra"
+color = "#a8323a"
+
+[[power]]
+id = "burgundy"
+name_en = "Burgundian Netherlands"
+name_it = "Paesi Bassi borgognoni"
+color = "#5a4a8c"
+
+[owner]
+venezia = "venezia"
+parenzo = "venezia"
+zara = "hungary"
+ragusa = "ragusa"
+corfu = "venezia"
+modone = "venezia"
+corone = "venezia"
+candia = "venezia"
+negroponte = "venezia"
+scio = "genova"
+focea = "genova"
+rodi = "hospitallers"
+costantinopoli = "byzantium"
+pera = "genova"
+trebisonda = "trebizond"
+caffa = "genova"
+tana = "golden-horde"
+famagosta = "genova"
+beirut = "mamluk"
+alessandria = "mamluk"
+messina = "aragon"
+palermo = "aragon"
+siracusa = "aragon"
+napoli = "naples"
+tunisi = "hafsid"
+tripoli = "hafsid"
+algeri = "zayyanid"
+orano = "zayyanid"
+malaga = "granada"
+cadice = "castile"
+lisbona = "portugal"
+valenza = "aragon"
+barcellona = "aragon"
+maiorca = "aragon"
+aiguesmortes = "france"
+marsiglia = "provence"
+genova = "genova"
+pisa = "pisa"
+antona = "england"
+londra = "england"
+sluis = "burgundy"
+anversa = "burgundy"

@@ -26,7 +26,10 @@ urbanistiche, with the Tiber crossed at its bridges) and **[New York](https://in
 rule a realm, raise troops and march them to war, medieval or futuristic.
 **[Play Italia](https://ingmmo.com/lilienstern/italia/)**: lead a noble family (Savoia, Visconti,
 Medici, Este, Aragona...) across ISTAT's Italy of 1871, on real mountains and plains, with
-medieval troops. All of them can be played by several people on one map: taking turns on one device, or
+medieval troops. **[Play Le Mude](https://ingmmo.com/lilienstern/mude/)**: Venetian and Genoese sea trade, 1400 to
+1509, on a portolan chart: bid at Venice's *incanto* for the state galleys, load spices and cloth,
+insure the cargo, keep fattori in the ports and wait for the convoys, through a dated history (in
+English and Italian). All of them can be played by several people on one map: taking turns on one device, or
 online, browser to browser, with a room code. Documentation:
 **[ingmmo.com/lilienstern](https://ingmmo.com/lilienstern/)**.
 
@@ -128,6 +131,29 @@ Marches' (`games/italia` includes them); `tools/italia.py` builds the maps
 ./target/release/lilienstern run games/italia --set map=province --set families=16
 ```
 
+## Le Mude
+
+A game of its own on the engine's principles (seeded, deterministic, every number a parameter,
+lockstep online): the merchant houses of Venice and Genoa, about 1400 to 1509. Each turn is a
+season. Venetian houses bid at the **incanto** for the Republic's galleys (sealed bids, or
+ascending ones in the open) and, as patroni, collect the freight of every merchant's goods on the
+convoy. Every house loads goods out and orders goods home, **insures** its cargo (premiums follow
+the danger of the voyage), keeps **fattori** in the ports and trades through them. Genoese houses
+charter private carracks for Chios, Pera, Caffa, Alexandria and Flanders. Convoys sail the sea
+lanes day by day, through storms, corsairs, plague and wars. Sixty dated events, each checked
+against a source, run from the plague of 1400 through the fall of Constantinople (1453) and the
+Portuguese in India (1498) to Agnadello (1509). Each carries a rule effect or asks the houses to
+decide. History runs as it was or by chance. Later starts are 1430, 1450, 1470 and 1490.
+
+* The rules: `crates/mude` (Rust, and WebAssembly for the page), with its tests and a balance
+  simulator (`cargo run --release -p mude --bin mude-sim`).
+* The game: `games/mude` (`game.toml`, and the shared world in `games/mude/world`: ports from
+  Wikidata and Pleiades, Natural Earth coasts, sea lanes, voyages, goods in their period units,
+  the timeline), built by `tools/mude-world.py`.
+* The page: `web/mude`, a portolan chart in SVG.
+* [docs/MUDE.md](docs/MUDE.md): the rules, the incanto, the history and its sources, the data,
+  the simulator's numbers.
+
 ## Install it
 
 Each game installs as an app of its own, with its icon, full screen: on a phone or a desktop,
@@ -208,19 +234,22 @@ publishes both crates, with no stored token (crates.io trusted publishing).
 | `crates/lilienstern` | The engine: maps (generated or GeoJSON), games, factions, scripts, the AI, control, troops, metrics, experiments. |
 | `crates/lilienstern-cli` | The `lilienstern` command. |
 | `crates/lilienstern-web` | The engine as WebAssembly, driven by JSON messages, for the browser. |
+| `crates/mude` | Le Mude's rules (the incanto, convoys, insurance, risks, the history), natively and as WebAssembly, with a balance simulator (`mude-sim`). |
+| `web/mude` | Le Mude's page: a portolan chart, the merchant's panels, online play through the room server. |
 | `web/gangland-bologna`, `web/gangland-milano`, `web/gangland-roma`, `web/gangland-newyork`, `web/marches`, `web/italia` | The browser games: one page (`web/marches/app.js`), set up by each game's start screen (`window.GAME`: its files, words, resources, views and map). `tools/site.py` builds the site (docs and games). |
 
 ## License
 
 GPL-3.0-or-later, except the icons in `web/marches/icons`, which come from commercial icon
 packs and are licensed separately (see [their README](web/marches/icons/README.md)). MapLibre GL JS
-(`web/marches/vendor`, served with the games so they start offline) is BSD-3-Clause.
+(`web/marches/vendor`, served with the games so they start offline) is BSD-3-Clause. Le Mude's type, IM Fell English (`web/mude/fonts`), is under the SIL Open Font License; its
+map data comes from Natural Earth (public domain), Wikidata (CC0) and Pleiades (CC BY 3.0).
 
 ## Publishing on Wavedash
 
 Each game is its own game on [Wavedash](https://wavedash.com) ([docs](https://docs.wavedash.com)),
 configured in `wavedash/<game>/wavedash.toml`: `gangland-bologna`, `gangland-milano`, `gangland-roma`,
-`gangland-newyork`, `marches` and `italia`.
+`gangland-newyork`, `marches`, `italia` and `mude`.
 
 1. **Create the game** in the Wavedash Developer Portal, or with the CLI (`curl -fsSL
    https://wavedash.com/cli/install.sh | sh`, `wavedash auth login`, then `wavedash project create
@@ -229,7 +258,7 @@ configured in `wavedash/<game>/wavedash.toml`: `gangland-bologna`, `gangland-mil
    `WAVEDASH_GAME_ID_<GAME>` in the environment and as a repository variable (Settings › Secrets and
    variables › Actions › Variables): `WAVEDASH_GAME_ID_GANGLAND_BOLOGNA`,
    `WAVEDASH_GAME_ID_GANGLAND_MILANO`, `WAVEDASH_GAME_ID_GANGLAND_ROMA`,
-   `WAVEDASH_GAME_ID_GANGLAND_NEWYORK`, `WAVEDASH_GAME_ID_MARCHES`, `WAVEDASH_GAME_ID_ITALIA`. Gangland: Milano and Roma have `game_id = "SET-ME"` until then;
+   `WAVEDASH_GAME_ID_GANGLAND_NEWYORK`, `WAVEDASH_GAME_ID_MARCHES`, `WAVEDASH_GAME_ID_ITALIA`, `WAVEDASH_GAME_ID_MUDE`. Gangland: Milano and Roma, and Le Mude, have `game_id = "SET-ME"` until then;
    pushing all, a game without an id is skipped.
 3. **Upload a build**: `sh tools/wavedash.sh [game]` builds the engine and the site as the Pages
    workflow does, copies the game's folder into `wavedash/<game>/build/` (links to the documentation
@@ -253,7 +282,7 @@ there as on the site.
 ## Publishing on itch.io
 
 The same builds go to [itch.io](https://itch.io) with
-[butler](https://itch.io/docs/butler/), each to its own page as an HTML5 build: `gangland-bologna` at https://sirmmo.itch.io/gangland-bologna, `gangland-milano` at https://sirmmo.itch.io/gangland-milano, `gangland-roma` at https://sirmmo.itch.io/gangland-roma, `gangland-newyork` at https://sirmmo.itch.io/gangland-new-york, `marches` at https://sirmmo.itch.io/marches, `italia` at https://sirmmo.itch.io/italia.
+[butler](https://itch.io/docs/butler/), each to its own page as an HTML5 build: `gangland-bologna` at https://sirmmo.itch.io/gangland-bologna, `gangland-milano` at https://sirmmo.itch.io/gangland-milano, `gangland-roma` at https://sirmmo.itch.io/gangland-roma, `gangland-newyork` at https://sirmmo.itch.io/gangland-new-york, `marches` at https://sirmmo.itch.io/marches, `italia` at https://sirmmo.itch.io/italia, `mude` at https://sirmmo.itch.io/le-mude.
 `sh tools/itch.sh [game]` builds them as for Wavedash and runs `butler push <build>
 sirmmo/<page>:html5`; without butler, or with `ITCH_DRY_RUN=1`, it only says what it would push.
 In CI, Actions > Itch > Run workflow does the same, with the repository secret `BUTLER_API_KEY`

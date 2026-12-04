@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Builds Lilienstern's web site: the documentation and the playable games (Gangland: Bologna,
-Milano, Roma and New York, Marches, Italia).
+Milano, Roma and New York, Marches, Italia, Le Mude).
 
-    cargo build --release --target wasm32-unknown-unknown -p lilienstern-web
+    cargo build --release --target wasm32-unknown-unknown -p lilienstern-web -p mude
     python3 tools/site.py [--out site] [--wasm target/wasm32-unknown-unknown/release/lilienstern_web.wasm]
+        [--mude-wasm target/wasm32-unknown-unknown/release/mude.wasm]
 
 Standard library only. Each page embeds its Markdown, rendered in the browser by marked.
 """
@@ -25,6 +26,8 @@ PAGES = [
     ("docs/EXPERIMENTS.md", "experiments.html", "Experiments"),
     ("games/gangland/maps/README.md", "maps.html", "Maps"),
     ("games/italia/maps/README.md", "italia-maps.html", "Italia's maps"),
+    ("docs/MUDE.md", "mude.html", "Le Mude"),
+    ("games/mude/world/README.md", "mude-world.html", "Le Mude's world"),
 ]
 LINKS = {src: out for src, out, _ in PAGES}
 # Gangland's cities: the page (web/gangland-<city>) and its maps (games/gangland/maps/<city>-*).
@@ -104,6 +107,7 @@ def nav(current):
         items.append(f'<a class="play{" push" if k == 0 else ""}" href="gangland-{city}/">Play Gangland: {name}</a>')
     items.append('<a class="play" href="marches/">Play Marches</a>')
     items.append('<a class="play" href="italia/">Play Italia</a>')
+    items.append('<a class="play" href="mude/">Play Le Mude</a>')
     return "".join(items)
 
 
@@ -138,6 +142,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "site"))
     ap.add_argument("--wasm", default=os.path.join(ROOT, "target", "wasm32-unknown-unknown", "release", "lilienstern_web.wasm"))
+    ap.add_argument("--mude-wasm", default=os.path.join(ROOT, "target", "wasm32-unknown-unknown", "release", "mude.wasm"))
     a = ap.parse_args()
     out = a.out
     if os.path.exists(out):
@@ -197,7 +202,23 @@ def main():
     for f in ["realms.lil", "people.lil", "eras/medieval.toml", "eras/medieval.lil"]:
         os.makedirs(os.path.dirname(os.path.join(game, "marches", f)), exist_ok=True)
         shutil.copy(os.path.join(ROOT, "games", "marches", f), os.path.join(game, "marches", f))
-    for game in [f"gangland-{city}" for city, _ in GANGLAND] + ["marches", "italia"]:
+    # Le Mude: its own page (web/mude) and engine (crates/mude as mude.wasm), with the Marches
+    # page's online client, service worker and Wavedash hook, and its game files: game.toml and the
+    # shared world (games/mude/world: ports, lanes, coasts, voyages, goods, history).
+    if not os.path.exists(a.mude_wasm):
+        raise SystemExit(f"{a.mude_wasm} is missing: build it with cargo build --release --target wasm32-unknown-unknown -p mude")
+    play = os.path.join(out, "mude")
+    shutil.copytree(os.path.join(ROOT, "web", "mude"), play, ignore=shutil.ignore_patterns("manifest.webmanifest", "app"))
+    app("mude", play)
+    for f in ["net.js", "sw.js", "wavedash.js"]:
+        shutil.copy(os.path.join(ROOT, "web", "marches", f), play)
+    shutil.copy(a.mude_wasm, os.path.join(play, "mude.wasm"))
+    game = os.path.join(play, "game")
+    os.makedirs(os.path.join(game, "world"))
+    shutil.copy(os.path.join(ROOT, "games", "mude", "game.toml"), game)
+    for f in ["ports.geojson", "lanes.geojson", "coast.geojson", "rivers.geojson", "powers.toml", "routes.toml", "goods.toml", "timeline.toml"]:
+        shutil.copy(os.path.join(ROOT, "games", "mude", "world", f), os.path.join(game, "world"))
+    for game in [f"gangland-{city}" for city, _ in GANGLAND] + ["marches", "italia", "mude"]:
         offline(os.path.join(out, game))
     with open(os.path.join(out, ".nojekyll"), "w"):
         pass

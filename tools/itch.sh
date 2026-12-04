@@ -1,6 +1,6 @@
 #!/bin/sh
 # Uploads Lilienstern's browser games to itch.io (https://itch.io) with butler, each game as an HTML5 build:
-#   sh tools/itch.sh [game]     gangland-bologna, gangland-milano, gangland-roma, gangland-newyork, marches, italia
+#   sh tools/itch.sh [game]     gangland-bologna, gangland-milano, gangland-roma, gangland-newyork, marches, italia, mude
 # It uploads exactly what goes to Wavedash: tools/wavedash.sh, run with WAVEDASH_DRY_RUN=1, fills
 # each game's build folder and uploads nothing; then each folder goes to its itch.io page as
 # ITCH_USER/<page>:html5 (ITCH_USER defaults to sirmmo; the pages are in PAGES below, or
@@ -11,7 +11,7 @@ set -e
 cd "$(dirname "$0")/.."
 ITCH_USER=${ITCH_USER:-sirmmo}
 # game (as tools/wavedash.sh names it) = its itch.io page
-PAGES="gangland-bologna=gangland-bologna gangland-milano=gangland-milano gangland-roma=gangland-roma gangland-newyork=gangland-new-york marches=marches italia=italia"
+PAGES="gangland-bologna=gangland-bologna gangland-milano=gangland-milano gangland-roma=gangland-roma gangland-newyork=gangland-new-york marches=marches italia=italia mude=le-mude"
 
 page() {
   eval "p=\${ITCH_GAME_$(echo "$1" | tr 'a-z-' 'A-Z_'):-}"

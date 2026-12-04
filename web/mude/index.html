@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Mude · Lilienstern</title>
+<meta name="description" content="Le Mude: bid at Venice's incanto for the state galleys, load spices and cloth, insure the cargo and wait for the convoys, 1400–1509. Alone against the computer or online with friends.">
+<meta name="theme-color" content="#7a2418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<link rel="stylesheet" href="mude.css">
+<script src="wavedash.js"></script>
+</head>
+<body>
+<div id="app">
+  <div id="chart"></div>
+
+  <header id="bar" hidden>
+    <div class="brand"><span class="logo">Le Mude</span><span id="date"></span></div>
+    <div id="me"></div>
+    <div class="money"><span id="cash"></span><span id="hon"></span><span id="worth"></span></div>
+    <div class="right">
+      <span id="clock"></span>
+      <button id="bLang" class="ghost small"></button>
+      <button id="bMenu" class="ghost small">☰</button>
+    </div>
+  </header>
+
+  <aside id="panel" hidden>
+    <nav id="tabs"></nav>
+    <div id="pane"></div>
+    <footer id="foot">
+      <div id="readyline"></div>
+      <button id="bEnd" class="primary big"></button>
+    </footer>
+  </aside>
+
+  <div id="zoom" hidden><button data-z="0.7">+</button><button data-z="1.4">−</button><button data-z="0">⌂</button></div>
+
+  <section id="title">
+    <div class="sheet">
+      <h1>Le Mude</h1>
+      <p class="tag" id="tTag"></p>
+      <p class="intro" id="tIntro"></p>
+      <div id="tContinue"></div>
+      <div class="modes" id="modes"></div>
+      <div id="setup"></div>
+      <div id="lobby" hidden></div>
+      <p class="err" id="startError"></p>
+      <button id="bStart" class="primary big"></button>
+      <p class="links"><a id="tDocs" href="https://ingmmo.com/lilienstern/mude.html" target="_blank" rel="noopener"></a> · <button id="bLang2" class="link"></button> · <button id="bInstall" class="link" hidden></button></p>
+    </div>
+  </section>
+
+  <div id="modal" hidden><div class="card" id="card"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="i18n.js"></script>
+<script src="map.js"></script>
+<script src="net.js"></script>
+<script src="mude.js"></script>
+</body>
+</html>

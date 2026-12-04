@@ -1,0 +1,22 @@
+[package]
+name = "mude"
+description = "Le Mude: Venetian and Genoese sea trade, 1400-1509, on Lilienstern's lockstep rules (the incanto, convoys, insurance, risks, a dated history)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "mude-sim"
+path = "src/bin/sim.rs"
+
+[dependencies]
+lilienstern.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true

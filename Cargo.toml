@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/glassbox", "crates/lilienstern", "crates/lilienstern-cli", "crates/lilienstern-web", "crates/lilienstern-server"]
+members = ["crates/glassbox", "crates/lilienstern", "crates/lilienstern-cli", "crates/lilienstern-web", "crates/lilienstern-server", "crates/mude"]
 
 [workspace.package]
 version = "0.1.0"

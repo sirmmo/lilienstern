@@ -1,0 +1,1379 @@
+# The history of Le Mude, 1400 to 1509: each event dated (and checked against the sources given),
+# with its text in English and Italian, its fictional twin for the "history of chance" (the same
+# events shuffled within their quarter-century, told without names), and what it does to the game
+# (`do`, one effect a line: see crates/mude/src/effects.rs) or asks the houses (`option`). Events
+# before a game's start leave only their lasting effects (who holds a port, which voyages run).
+#
+# Two events acknowledge the trade in enslaved people through Tana and Caffa; they change nothing
+# in the game, on purpose: the game does not make people a commodity (see docs/MUDE.md).
+
+[[event]]
+id = "plague-venice-1400"
+date = "1400"
+category = "plague"
+title_en = "Plague in Venice; ships from Ragusa turned away"
+title_it = "Peste a Venezia; respinte le navi di Ragusa"
+text_en = "A new wave of plague reached Venice in 1400. The Senate barred ships coming from Ragusa, where the disease had broken out, one of the first Venetian attempts to stop contagion arriving by sea."
+text_it = "Nel 1400 una nuova ondata di peste raggiunse Venezia. Il Senato vietò l'approdo alle navi provenienti da Ragusa, dove era scoppiato il contagio: uno dei primi tentativi veneziani di fermare il morbo che arrivava dal mare."
+fiction_title_en = "Sickness in the harbour"
+fiction_title_it = "Il morbo nel porto"
+fiction_en = "Plague breaks out in a neighbouring port. The city closes its harbour to ships from there, and merchants who traded with it must wait or sail elsewhere."
+fiction_it = "La peste scoppia in un porto vicino. La città chiude il suo porto alle navi che vengono di là, e i mercanti che vi commerciavano devono aspettare o cercare altre rotte."
+places = ["venezia", "ragusa"]
+date_note = "Year only. A popular chronology (History Walks Venice) lists 1400 as a plague year and says the Senate turned away ships from plague-struck Ragusa; no day or death toll is given. Treat the Ragusa measure as likely but secondary-sourced."
+do = ["plague venezia for 2", "plague ragusa for 2", "price venezia food mul 1.15 for 2"]
+sources = [
+  { title = "History Walks Venice: A chronology of the black plague in Venice", url = "https://historywalksvenice.com/article/the-black-plague/a-chronology-of-the-black-plague-in-venice/" },
+  { title = "Magistrato alla Sanità (Wikipedia)", url = "https://en.wikipedia.org/wiki/Magistrato_alla_Sanit%C3%A0" },
+]
+
+[[event]]
+id = "black-sea-slave-trade"
+date = "1400"
+end = "1475"
+category = "black-sea"
+title_en = "The Black Sea slave trade"
+title_it = "La tratta degli schiavi del Mar Nero"
+text_en = "Through Genoese Caffa and Venetian and Genoese Tana, Italian merchants bought and shipped Circassians, Tatars, Abkhaz, Mingrelians, Russians and other people taken in war, raids or sold by impoverished families. Most boys were sold to Mamluk Egypt to become slave soldiers, and most girls went to Italy and Spain as domestic servants; Genoa and Venice taxed and regulated this trade rather than opposing it."
+text_it = "Attraverso Caffa genovese e la Tana veneziana e genovese, mercanti italiani compravano e imbarcavano circassi, tatari, abcasi, mingreli, russi e altre persone catturate in guerra o nelle razzie, o vendute da famiglie ridotte in miseria. I ragazzi erano per lo più venduti all'Egitto mamelucco come futuri soldati schiavi, le ragazze andavano soprattutto in Italia e in Spagna come serve domestiche; Genova e Venezia tassavano e regolavano questa tratta invece di opporvisi."
+fiction_title_en = "Human cargo on the northern shore"
+fiction_title_it = "Carichi umani sulla costa del nord"
+fiction_en = "On a far northern shore, captives of war and raids are sold in the colony's market and shipped south. The trade enriches a few and destroys many lives; it is recorded here, not played."
+fiction_it = "Su una lontana costa del nord, prigionieri di guerre e razzie vengono venduti nel mercato della colonia e imbarcati verso sud. La tratta arricchisce pochi e distrugge molte vite: qui è ricordata, non giocata."
+places = ["caffa", "tana", "costantinopoli", "alessandria", "venezia", "genova", "candia"]
+date_note = "A long process, not a single event: the Italian-run trade in enslaved people from the Black Sea ran from the 13th century until the Ottoman conquest of Caffa and Tana in 1475. It is placed at the start of the game period for reference. Figures are estimates; reference works give roughly 2,000 people a year shipped to Egypt (the note behind this figure in Wikipedia names no author)."
+do = []
+sources = [
+  { title = "Black Sea slave trade (Wikipedia)", url = "https://en.wikipedia.org/wiki/Black_Sea_slave_trade" },
+  { title = "Review of Hannah Barker, That Most Precious Merchandise (Reviews in History, no. 2394)", url = "https://reviews.history.ac.uk/review/2394/print" },
+  { title = "Giosafat Barbaro (Wikipedia)", url = "https://en.wikipedia.org/wiki/Giosafat_Barbaro" },
+  { title = "Hannah Barker, That Most Precious Merchandise: The Mediterranean Trade in Black Sea Slaves, 1260-1500 (Philadelphia: University of Pennsylvania Press, 2019)" },
+]
+
+[[event]]
+id = "timur-sacks-damascus"
+date = "1400-12"
+end = "1401-03"
+category = "mamluk"
+title_en = "Timur sacks Damascus"
+title_it = "Tamerlano saccheggia Damasco"
+text_en = "After taking Aleppo, Timur defeated the Mamluk army and besieged Damascus from December 1400; the city was sacked in early 1401 and many of its artisans were carried off to Samarkand. Syria's great market for spices and fine manufactures was badly damaged for years."
+text_it = "Dopo aver preso Aleppo, Tamerlano sconfisse l'esercito mamelucco e dal dicembre 1400 assediò Damasco; all'inizio del 1401 la città fu saccheggiata e molti artigiani furono deportati a Samarcanda. Il grande mercato siriano delle spezie e dei manufatti di pregio ne uscì danneggiato per anni."
+fiction_title_en = "A conqueror from the steppe"
+fiction_title_it = "Un conquistatore dalla steppa"
+fiction_en = "A warlord from the east storms the great inland market city, burns its bazaars and marches its craftsmen away. Caravans stop coming down to the coast."
+fiction_it = "Un signore della guerra venuto da oriente espugna la grande città-mercato dell'interno, ne brucia i bazar e ne deporta gli artigiani. Le carovane smettono di scendere alla costa."
+places = ["beirut", "tripoli"]
+date_note = "Wikipedia's article on the siege gives December 1400 to March 1401, after Timur took Aleppo in November 1400. The Mamluk Sultanate article dates the invasion of Syria more loosely to 1399-1402."
+do = ["price beirut spice mul 1.25 for 8", "price beirut silk mul 1.3 for 8", "trade beirut mul 0.8 for 8"]
+sources = [
+  { title = "Siege of Damascus (1400) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Damascus_(1400)" },
+  { title = "Mamluk Sultanate (Wikipedia)", url = "https://en.wikipedia.org/wiki/Mamluk_Sultanate" },
+]
+
+[[event]]
+id = "aigues-mortes-galleys"
+date = "1402"
+category = "venice"
+title_en = "Venetian state galleys call at Aigues-Mortes"
+title_it = "Le galere di Stato veneziane a Aigues-Mortes"
+text_en = "In 1402 the Senate ordered the Flanders convoy to call first at Aigues-Mortes, where a sixth galley unloaded spices and other goods for southern France. This line of state galleys tied Venice to the markets of Languedoc and Provence and later also called at Catalan ports."
+text_it = "Nel 1402 il Senato ordinò che il convoglio di Fiandra toccasse prima Aigues-Mortes, dove una sesta galea scaricava spezie e altre merci destinate alla Francia del sud. Questa linea di galere di Stato legò Venezia ai mercati della Linguadoca e della Provenza e più tardi toccò anche i porti catalani."
+fiction_title_en = "A new galley line to the west"
+fiction_title_it = "Una nuova linea di galere verso ponente"
+fiction_en = "The Council auctions a new state galley to a salt-marsh port in the west. Spices now reach a fresh market, and the convoy gains a regular stop."
+fiction_it = "Il Consiglio mette all'incanto una nuova galea di Stato per un porto di saline a ponente. Le spezie trovano un nuovo mercato e il convoglio guadagna uno scalo regolare."
+places = ["venezia", "aiguesmortes", "marsiglia", "barcellona", "sluis", "londra"]
+date_note = "A Senate decree dated 19 January / 27 March 1402 (Misti Senato, v. xlv) sent the Flanders galleys first to Aigues-Mortes, with a sixth galley for that port. The 1402 record does not prove it was the first such voyage; Wikipedia says the Aigues-Mortes line was 'stabilized in 1412' and ended in 1494, and other studies call it irregular."
+do = ["route aiguesmortes on"]
+sources = [
+  { title = "Calendar of State Papers, Venice, vol. 1: 1400-1410 (British History Online)", url = "https://www.british-history.ac.uk/cal-state-papers/venice/vol1/pp39-52" },
+  { title = "Muda (convoy) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Muda_(convoy)" },
+  { title = "Frederic C. Lane, Venice: A Maritime Republic (Baltimore: Johns Hopkins University Press, 1973)" },
+]
+
+[[event]]
+id = "boucicaut-sacks-beirut"
+date = "1403-08-10"
+category = "war-genoa"
+title_en = "Boucicaut's Genoese fleet sacks Beirut"
+title_it = "La flotta genovese di Boucicaut saccheggia Beirut"
+text_en = "Marshal Boucicaut, French governor of Genoa, led a fleet against the Mamluk coast and took Beirut on 10 August 1403. The warehouses his men looted held spices worth about 30,000 ducats that belonged to Venetian merchants, which brought Venice to the edge of war with Genoa."
+text_it = "Il maresciallo Boucicaut, governatore francese di Genova, guidò una flotta contro la costa mamelucca e il 10 agosto 1403 prese Beirut. I magazzini saccheggiati contenevano spezie per circa 30.000 ducati appartenenti a mercanti veneziani, e Venezia arrivò sull'orlo della guerra con Genova."
+fiction_title_en = "Rivals raid the spice port"
+fiction_title_it = "I rivali razziano il porto delle spezie"
+fiction_en = "A rival republic's fleet, sailing for a foreign governor, sacks a Levant port and empties warehouses that hold our merchants' spices."
+fiction_it = "La flotta di una repubblica rivale, al servizio di un governatore straniero, saccheggia un porto del Levante e svuota i magazzini dove stavano le spezie dei nostri mercanti."
+places = ["beirut", "tripoli", "famagosta", "genova", "venezia"]
+date_note = "Date from Wikipedia's article on Boucicaut (Jean II Le Maingre). The Battle of Modon article mentions the raid without a date."
+do = ["seize beirut share 0.5", "risk levant mul 1.6 for 4"]
+who = "venetian"
+sources = [
+  { title = "Jean II Le Maingre (Boucicaut) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Jean_II_Le_Maingre" },
+  { title = "Battle of Modon (1403) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Modon_(1403)" },
+]
+[[event.option]]
+id = "reprisal"
+label_en = "Ask the Senate for letters of reprisal against Genoa"
+label_it = "Chiedere al Senato lettere di rappresaglia contro Genova"
+do = ["cash me add -100", "honour me add 1"]
+ai = 0.6
+[[event.option]]
+id = "accept"
+label_en = "Write the loss off"
+label_it = "Mettere la perdita a conto"
+do = []
+ai = 1.0
+
+[[event]]
+id = "battle-of-modon-1403"
+date = "1403-10-07"
+category = "war-genoa"
+title_en = "Carlo Zeno defeats Boucicaut off Modon"
+title_it = "Carlo Zeno sconfigge Boucicaut a Modone"
+text_en = "On 7 October 1403 a Venetian fleet under Carlo Zeno met Boucicaut's Genoese galleys returning from the Levant off Modon and captured three of them. It was the last great sea battle between the two republics, and it kept Venice's route to the Levant open."
+text_it = "Il 7 ottobre 1403 una flotta veneziana guidata da Carlo Zeno affrontò al largo di Modone le galere genovesi di Boucicaut di ritorno dal Levante e ne catturò tre. Fu l'ultima grande battaglia navale tra le due repubbliche e mantenne aperta a Venezia la rotta del Levante."
+fiction_title_en = "Battle off the southern cape"
+fiction_title_it = "Battaglia al capo del sud"
+fiction_en = "Our war galleys catch the rival fleet off a fortified cape on its way home and take three of its ships. The rival's raids end for now."
+fiction_it = "Le nostre galere da guerra sorprendono la flotta rivale presso un capo fortificato mentre torna a casa e ne catturano tre navi. Per ora le sue scorrerie finiscono."
+places = ["modone", "corone", "genova", "venezia"]
+date_note = "The Genoese fleet reached Modon on 4 October; the battle was on 7 October 1403. Sources agree."
+do = ["risk ionian mul 0.85 for 8", "risk aegean mul 0.85 for 8"]
+sources = [
+  { title = "Battle of Modon (1403) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Modon_(1403)" },
+  { title = "Jean II Le Maingre (Boucicaut) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Jean_II_Le_Maingre" },
+]
+
+[[event]]
+id = "bank-of-san-giorgio-founded"
+date = "1407-04-23"
+category = "genoa"
+title_en = "Genoa founds the Bank of San Giorgio"
+title_it = "Genova fonda il Banco di San Giorgio"
+text_en = "On 23 April 1407 Genoa consolidated its public debt, swollen by the wars with Venice, into the Casa di San Giorgio, run by the state's creditors. The bank collected many of the republic's taxes and later governed its colonies, becoming the real financial power in Genoa."
+text_it = "Il 23 aprile 1407 Genova riunì il proprio debito pubblico, gonfiato dalle guerre con Venezia, nella Casa di San Giorgio, amministrata dai creditori dello Stato. Il banco riscuoteva molte imposte della repubblica e più tardi ne governò le colonie, diventando il vero potere finanziario di Genova."
+fiction_title_en = "The creditors take the keys"
+fiction_title_it = "I creditori prendono le chiavi"
+fiction_en = "Deep in debt after its wars, the rival republic hands its taxes to a company of its own creditors. Its finances steady, but the lenders now rule."
+fiction_it = "Indebitata dalle guerre, la repubblica rivale affida le sue imposte a una compagnia dei suoi stessi creditori. Le finanze si stabilizzano, ma ora comandano i prestatori."
+places = ["genova"]
+date_note = "Date of foundation from Wikipedia (Bank of Saint George)."
+do = ["toll scio -0.5 for 20", "toll ponente -0.5 for 20", "toll levante -0.5 for 20"]
+sources = [
+  { title = "Bank of Saint George (Wikipedia)", url = "https://en.wikipedia.org/wiki/Bank_of_Saint_George" },
+]
+
+[[event]]
+id = "venice-buys-zara"
+date = "1409-07-31"
+category = "venice"
+title_en = "Venice buys Zara and Dalmatia"
+title_it = "Venezia compra Zara e la Dalmazia"
+text_en = "On 31 July 1409 Ladislaus of Naples sold Zara and his dynasty's rights over Dalmatia to Venice for 100,000 ducats. Venice regained the key harbours on the eastern Adriatic coast that its galleys and round ships used on every voyage out of the Gulf."
+text_it = "Il 31 luglio 1409 Ladislao di Napoli vendette a Venezia Zara e i diritti della sua dinastia sulla Dalmazia per 100.000 ducati. Venezia riprese così i porti chiave della costa orientale dell'Adriatico, usati dalle sue galere e navi tonde in ogni viaggio fuori dal Golfo."
+fiction_title_en = "A coast for sale"
+fiction_title_it = "Una costa in vendita"
+fiction_en = "A needy king sells his claim to a string of harbours across the gulf. Our ships gain safe ports for water, crews and timber."
+fiction_it = "Un re a corto di denaro vende i suoi diritti su una fila di porti oltre il golfo. Le nostre navi guadagnano scali sicuri per acqua, ciurme e legname."
+places = ["zara", "venezia", "ragusa"]
+date_note = "Date and price (100,000 ducats) from Wikipedia's article on Zadar."
+do = ["owner zara venezia", "loan venetian 0.03"]
+sources = [
+  { title = "Zadar (Wikipedia)", url = "https://en.wikipedia.org/wiki/Zadar" },
+]
+
+[[event]]
+id = "genoa-expels-french"
+date = "1409-09"
+category = "genoa"
+title_en = "Genoa throws out its French governor"
+title_it = "Genova caccia il governatore francese"
+text_en = "Genoa had given itself to the King of France in 1396; in 1409, while Boucicaut was away, the city rose and expelled the French and took the Marquis of Montferrat as lord until 1413. Changes of master like this, frequent in Genoa, decided whose wars Genoese ships were drawn into."
+text_it = "Genova si era data al re di Francia nel 1396; nel 1409, mentre Boucicaut era lontano, la città insorse, cacciò i francesi e prese come signore il marchese di Monferrato fino al 1413. Questi cambi di padrone, frequenti a Genova, decidevano in quali guerre venivano trascinate le navi genovesi."
+fiction_title_en = "The rival city changes masters"
+fiction_title_it = "La città rivale cambia padrone"
+fiction_en = "While its foreign governor is away, the rival republic rises and drives out his soldiers. It takes a new protector, and its old quarrels are set aside for a while."
+fiction_it = "Mentre il governatore straniero è lontano, la repubblica rivale insorge e ne caccia i soldati. Si sceglie un nuovo protettore e per un po' mette da parte le vecchie contese."
+places = ["genova"]
+date_note = "Italian Wikipedia's list of Genoese doges dates French rule from 27 November 1396 to 1409 and the lordship of the Marquis of Montferrat from 6 September 1409 to 21 March 1413. The Boucicaut article says only that Genoa freed itself 'by 1409'. The rising is often dated 3 September 1409, which I did not verify."
+do = ["risk tyrrhenian mul 0.9 for 8"]
+sources = [
+  { title = "Dogi della Repubblica di Genova (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Dogi_della_Repubblica_di_Genova" },
+  { title = "Jean II Le Maingre (Boucicaut) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Jean_II_Le_Maingre" },
+]
+
+[[event]]
+id = "conquest-of-ceuta"
+date = "1415-08-21"
+category = "portugal"
+title_en = "Portugal takes Ceuta"
+title_it = "Il Portogallo conquista Ceuta"
+text_en = "On 21 August 1415 a Portuguese expedition stormed Ceuta, a Moroccan port on the Strait of Gibraltar that traded with the Levant and was an outlet for Saharan gold. Its trade soon withered as caravans went to Tangier instead, but Ceuta was the first step of Portugal's expansion along Africa."
+text_it = "Il 21 agosto 1415 una spedizione portoghese espugnò Ceuta, porto marocchino sullo Stretto di Gibilterra che commerciava con il Levante ed era uno sbocco dell'oro sahariano. I suoi traffici presto si spensero perché le carovane andarono a Tangeri, ma Ceuta fu il primo passo dell'espansione portoghese lungo l'Africa."
+fiction_title_en = "A crusade at the Strait"
+fiction_title_it = "Una crociata sullo Stretto"
+fiction_en = "A small Atlantic kingdom storms a rich port at the mouth of the inner sea. The caravans that fed it turn to other towns, and the kingdom looks further south."
+fiction_it = "Un piccolo regno atlantico espugna un ricco porto alla bocca del mare interno. Le carovane che lo nutrivano si volgono ad altre città, e il regno guarda più a sud."
+places = ["lisbona", "cadice", "malaga", "orano"]
+date_note = "Wikipedia gives 21 August 1415; 22 August is the day after."
+do = ["risk atlantic mul 1.3 for 4", "risk barbary mul 1.2 for 4"]
+sources = [
+  { title = "Conquest of Ceuta (Wikipedia)", url = "https://en.wikipedia.org/wiki/Conquest_of_Ceuta" },
+]
+
+[[event]]
+id = "battle-of-gallipoli-1416"
+date = "1416-05-29"
+category = "war-ottoman"
+title_en = "Pietro Loredan destroys the Ottoman fleet at Gallipoli"
+title_it = "Pietro Loredan distrugge la flotta ottomana a Gallipoli"
+text_en = "On 29 May 1416 the Venetian Captain of the Gulf, Pietro Loredan, defeated the Ottoman fleet off Gallipoli, the Ottomans' naval base on the Dardanelles. The victory secured Venetian passage to Constantinople and the Black Sea for years, and peace followed in 1419."
+text_it = "Il 29 maggio 1416 il capitano del Golfo Pietro Loredan sconfisse la flotta ottomana davanti a Gallipoli, la base navale ottomana sui Dardanelli. La vittoria assicurò per anni il passaggio veneziano verso Costantinopoli e il Mar Nero, e la pace seguì nel 1419."
+fiction_title_en = "Victory in the narrows"
+fiction_title_it = "Vittoria negli stretti"
+fiction_en = "Our galleys smash the sultan's young fleet at its base in the narrows. For some years the straits are open to our convoys."
+fiction_it = "Le nostre galere distruggono la giovane flotta del sultano nella sua base sugli stretti. Per alcuni anni gli stretti restano aperti ai nostri convogli."
+places = ["costantinopoli", "pera", "negroponte", "tana", "trebisonda"]
+date_note = "Skirmishes on 27-28 May, main battle 29 May 1416. Interim agreement 31 July 1416 (not ratified); peace signed in November 1419. Ship-loss figures differ between Loredan, Doukas and al-Maqrizi."
+do = ["risk straits mul 0.8 for 12", "risk aegean mul 0.85 for 12"]
+sources = [
+  { title = "Battle of Gallipoli (1416) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Gallipoli_(1416)" },
+]
+
+[[event]]
+id = "genoa-under-milan"
+date = "1421-11"
+end = "1435-12-27"
+category = "genoa"
+title_en = "Genoa submits to the Duke of Milan"
+title_it = "Genova si sottomette al duca di Milano"
+text_en = "In 1421 Doge Tommaso Fregoso gave up power and Genoa accepted Filippo Maria Visconti, Duke of Milan, as its lord. For fourteen years the Genoese fleet served Milan's wars, which set it against Venice and Florence."
+text_it = "Nel 1421 il doge Tommaso Fregoso lasciò il potere e Genova accettò come signore Filippo Maria Visconti, duca di Milano. Per quattordici anni la flotta genovese servì le guerre di Milano, che la misero contro Venezia e Firenze."
+fiction_title_en = "The rival bows to an inland duke"
+fiction_title_it = "La rivale si inchina a un duca dell'entroterra"
+fiction_en = "Torn by factions, the rival republic accepts a powerful inland duke as its lord. Its galleys will now fight his wars."
+fiction_it = "Lacerata dalle fazioni, la repubblica rivale accetta come signore un potente duca dell'entroterra. Le sue galere combatteranno ora le guerre di lui."
+places = ["genova"]
+date_note = "Italian Wikipedia gives the Visconti lordship as 1421-1435; Doge Tommaso Fregoso's term ended on 23 November 1421, so the hand-over is dated to November 1421. The day of the formal submission was not verified."
+do = ["risk tyrrhenian mul 1.2 for 24"]
+sources = [
+  { title = "Dogi della Repubblica di Genova (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Dogi_della_Repubblica_di_Genova" },
+  { title = "Wars in Lombardy (Wikipedia)", url = "https://en.wikipedia.org/wiki/Wars_in_Lombardy" },
+]
+
+[[event]]
+id = "mocenigo-farewell-speech"
+date = "1423-04"
+category = "venice"
+title_en = "Doge Mocenigo's farewell speech"
+title_it = "Il discorso d'addio del doge Mocenigo"
+text_en = "Shortly before his death on 4 April 1423, Doge Tommaso Mocenigo is said to have addressed the government, praising the peace that had made Venice's trade prosper and warning against electing the warlike Francesco Foscari. Foscari was elected and led Venice into long wars on the mainland."
+text_it = "Poco prima di morire, il 4 aprile 1423, il doge Tommaso Mocenigo avrebbe parlato al governo lodando la pace che aveva fatto prosperare i commerci veneziani e mettendo in guardia contro l'elezione del bellicoso Francesco Foscari. Foscari fu eletto e trascinò Venezia in lunghe guerre in terraferma."
+fiction_title_en = "An old ruler's warning"
+fiction_title_it = "L'ammonimento di un vecchio principe"
+fiction_en = "On his deathbed the old ruler counts the ships and the wealth that peace has brought, and begs the council not to choose a warlike successor. They do not listen."
+fiction_it = "Sul letto di morte il vecchio principe conta le navi e le ricchezze portate dalla pace e implora il consiglio di non scegliere un successore bellicoso. Non lo ascoltano."
+places = ["venezia"]
+date_note = "Doge Tommaso Mocenigo died on 4 April 1423 (Easter Sunday). The speech is placed in his last days; Treccani introduces it with 'it seems that', so its exact wording and date are not certain, and historians (e.g. H. Baron, 1952) have studied the discourses attributed to him. Its trade figures are not given here because I could not open a source that states them."
+do = []
+who = "venetian"
+sources = [
+  { title = "Tommaso Mocenigo (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Tommaso_Mocenigo" },
+  { title = "Tommaso Mocenigo, Dizionario Biografico degli Italiani (Treccani)", url = "https://www.treccani.it/enciclopedia/tommaso-mocenigo_(Dizionario-Biografico)/" },
+  { title = "Frederic C. Lane, Venice: A Maritime Republic (1973), which discusses the figures attributed to the speech" },
+]
+[[event.option]]
+id = "mocenigo"
+label_en = "Side with the old doge: trade, not war"
+label_it = "Stare col vecchio doge: commercio, non guerra"
+do = []
+ai = 1.0
+[[event.option]]
+id = "foscari"
+label_en = "Back Foscari's party, and its war loans"
+label_it = "Sostenere il partito di Foscari e i suoi prestiti di guerra"
+do = ["loan me 0.04", "honour me add 1"]
+ai = 0.7
+
+[[event]]
+id = "venice-takes-thessalonica"
+date = "1423-09-14"
+category = "war-ottoman"
+title_en = "Venice takes over Thessalonica"
+title_it = "Venezia prende in consegna Tessalonica"
+text_en = "Besieged by the Ottomans, the Byzantine despot Andronikos handed Thessalonica to Venice, and Venetian galleys entered the port on 14 September 1423. Holding the city drew Venice into a costly war with the Ottomans, estimated at about 60,000 ducats a year."
+text_it = "Assediato dagli Ottomani, il despota bizantino Andronico cedette Tessalonica a Venezia, e le galere veneziane entrarono nel porto il 14 settembre 1423. Tenere la città trascinò Venezia in una guerra costosa con gli Ottomani, stimata in circa 60.000 ducati l'anno."
+fiction_title_en = "A city handed over"
+fiction_title_it = "Una città consegnata"
+fiction_en = "A besieged prince gives his great port to our republic rather than to the sultan. We gain a city and a war we can barely afford."
+fiction_it = "Un principe assediato cede il suo grande porto alla nostra repubblica piuttosto che al sultano. Guadagniamo una città e una guerra che a stento possiamo pagare."
+places = ["venezia", "negroponte", "costantinopoli"]
+date_note = "The Great Council accepted Despot Andronikos's offer on 7 July 1423; six Venetian galleys entered the harbour on 14 September 1423."
+do = ["loan venetian 0.04", "risk aegean mul 1.4 for 26", "risk straits mul 1.4 for 26"]
+sources = [
+  { title = "Siege of Thessalonica (1422-1430) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Thessalonica_(1422%E2%80%931430)" },
+]
+
+[[event]]
+id = "lazzaretto-vecchio"
+date = "1423-10"
+category = "plague"
+title_en = "Venice founds the first permanent lazaretto"
+title_it = "Venezia fonda il primo lazzaretto permanente"
+text_en = "During the plague of 1423 Venice turned the island of Santa Maria di Nazareth into a permanent hospital for the plague-stricken, the first of its kind. Isolating the sick from ships and crews became a lasting part of Venetian port control."
+text_it = "Durante la peste del 1423 Venezia trasformò l'isola di Santa Maria di Nazareth in un ospedale permanente per gli appestati, il primo di questo genere. Isolare i malati arrivati con navi ed equipaggi divenne una parte stabile dei controlli portuali veneziani."
+fiction_title_en = "An island for the sick"
+fiction_title_it = "Un'isola per i malati"
+fiction_en = "As plague returns, the city gives a lagoon island to the sick. Ships with fever aboard now land their people there before entering the port."
+fiction_it = "Mentre la peste ritorna, la città destina un'isola della laguna ai malati. Le navi con la febbre a bordo vi sbarcano la gente prima di entrare in porto."
+places = ["venezia"]
+date_note = "Wikipedia says the lazaretto was founded in October 1423 and was fully working from January 1424; it was enlarged in 1429. The chronology on History Walks Venice also places the foundation in the plague year 1423. The exact day of the decree was not verified."
+do = []
+who = "venetian"
+sources = [
+  { title = "Lazzaretto Vecchio (Wikipedia)", url = "https://en.wikipedia.org/wiki/Lazzaretto_Vecchio" },
+  { title = "History Walks Venice: A chronology of the black plague in Venice", url = "https://historywalksvenice.com/article/the-black-plague/a-chronology-of-the-black-plague-in-venice/" },
+]
+[[event.option]]
+id = "give"
+label_en = "Give 100 ducats to the new Lazzaretto"
+label_it = "Dare cento ducati al nuovo Lazzaretto"
+do = ["cash me add -100", "honour me add 1"]
+ai = 0.8
+[[event.option]]
+id = "keep"
+label_en = "Keep your ducats"
+label_it = "Tenersi i ducati"
+do = []
+ai = 1.0
+
+[[event]]
+id = "mamluk-conquest-of-cyprus"
+date = "1426-07-07"
+category = "mamluk"
+title_en = "Barsbay's army captures King Janus at Khirokitia"
+title_it = "L'esercito di Barsbay cattura re Giano a Chirokitia"
+text_en = "After raids on Limassol and the coast near Famagusta in 1424 and 1425, a Mamluk expedition sent by Sultan Barsbay defeated the Cypriot army at Khirokitia on 7 July 1426 and captured King Janus. Cyprus had to pay a 200,000-dinar ransom and an annual tribute to Cairo, and Cypriot attacks on Mamluk shipping stopped."
+text_it = "Dopo le incursioni su Limassol e sulla costa vicino a Famagosta nel 1424 e 1425, una spedizione mamelucca mandata dal sultano Barsbay sconfisse l'esercito cipriota a Chirokitia il 7 luglio 1426 e catturò re Giano. Cipro dovette pagare un riscatto di 200.000 dinari e un tributo annuo al Cairo, e cessarono gli attacchi ciprioti alle navi mamelucche."
+fiction_title_en = "The sultan's revenge on the island"
+fiction_title_it = "La vendetta del sultano sull'isola"
+fiction_en = "Tired of raids from a Christian island, the sultan lands an army, defeats its knights and carries its king off to his capital in chains."
+fiction_it = "Stanco delle scorrerie che partono da un'isola cristiana, il sultano vi sbarca un esercito, ne sconfigge i cavalieri e porta il re in catene nella sua capitale."
+places = ["famagosta", "rodi", "alessandria", "beirut"]
+date_note = "Mamluk raids in 1424 and July-August 1425; Limassol attacked on 1 July 1426; battle of Khirokitia 7 July 1426; the fleet left on 18 July 1426."
+do = ["risk levant mul 1.5 for 4", "price famagosta sugar mul 1.3 for 6"]
+sources = [
+  { title = "Battle of Khirokitia (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Khirokitia" },
+  { title = "Barsbay (Wikipedia)", url = "https://en.wikipedia.org/wiki/Barsbay" },
+]
+
+[[event]]
+id = "barsbay-spice-monopoly"
+date = "1428"
+category = "mamluk"
+title_en = "Sultan Barsbay makes pepper a state monopoly"
+title_it = "Il sultano Barsbay fa del pepe un monopolio di Stato"
+text_en = "In the later 1420s Sultan Barsbay pushed aside the Karimi merchants and made the sultan's agents the only sellers of pepper to Europeans in Alexandria and Syria, at prices he fixed. Venetian merchants were forced to buy set quantities above market price, and when they refused, consuls and merchants could be detained, which led to Venetian protests and threats to stop the galleys."
+text_it = "Alla fine degli anni Venti del Quattrocento il sultano Barsbay mise da parte i mercanti karimi e fece degli agenti del sultano gli unici venditori di pepe agli europei ad Alessandria e in Siria, a prezzi fissati da lui. I mercanti veneziani furono costretti a comprare quantità fisse sopra il prezzo di mercato e, se rifiutavano, consoli e mercanti potevano essere trattenuti, con proteste veneziane e minacce di sospendere le galere."
+fiction_title_en = "The sultan becomes the only seller"
+fiction_title_it = "Il sultano diventa l'unico venditore"
+fiction_en = "The ruler of the spice ports decrees that all pepper must be bought from his own storehouses, at his own price. Our merchants must pay or go home empty."
+fiction_it = "Il signore dei porti delle spezie decreta che tutto il pepe si compri dai suoi magazzini, al suo prezzo. I nostri mercanti devono pagare o tornare a mani vuote."
+places = ["alessandria", "beirut", "tripoli"]
+date_note = "Disputed. Scholars date the start of Barsbay's spice monopoly variously between 1426 and 1432 (the dates attributed to Ashtor 1426; Weil, Heyd, Darrag 1428; Labib 1429; Wiet 1432 are reported in a search summary of B. Meloy, Mamluk Studies Review 9/2, 2005, which I could not open). Darmawan et al. (2025) place it 'in the decade of the 1420s'. 1428 is used here as a middle value."
+do = ["price alessandria spice mul 1.35 for 20", "price beirut spice mul 1.25 for 20", "price venezia pepper mul 1.15 for 12"]
+who = "venetian"
+sources = [
+  { title = "Barsbay (Wikipedia)", url = "https://en.wikipedia.org/wiki/Barsbay" },
+  { title = "Darmawan, Shukor and Nazra, 'Maritime History: Mamluk and Italian Interactions in the Port City of Alexandria from 1250 to 1517', Khazanah 15/2 (2025)", url = "https://rjfahuinib.org/index.php/khazanah/article/download/2460/780/7571" },
+  { title = "Mamluk Sultanate (Wikipedia)", url = "https://en.wikipedia.org/wiki/Mamluk_Sultanate" },
+  { title = "Eliyahu Ashtor, Levant Trade in the Later Middle Ages (Princeton University Press, 1983)" },
+]
+[[event.option]]
+id = "comply"
+label_en = "Buy the Sultan's pepper at his price, to keep the peace"
+label_it = "Comprare il pepe del Sultano al suo prezzo, per la pace"
+do = ["cash me add -250", "honour me add 1"]
+ai = 0.8
+[[event.option]]
+id = "refuse"
+label_en = "Refuse, and let the consul protest"
+label_it = "Rifiutare, e lasciare che il console protesti"
+do = ["honour me add -1"]
+ai = 1.0
+
+[[event]]
+id = "fall-of-thessalonica-1430"
+date = "1430-03-29"
+category = "war-ottoman"
+title_en = "Thessalonica falls to Murad II"
+title_it = "Tessalonica cade in mano a Murad II"
+text_en = "On 29 March 1430 the Ottomans stormed Thessalonica, ending six and a half years of Venetian rule. In the peace of 1430 Venice accepted the loss, and passage through the Dardanelles was reopened to its ships."
+text_it = "Il 29 marzo 1430 gli Ottomani presero d'assalto Tessalonica, mettendo fine a sei anni e mezzo di dominio veneziano. Con la pace del 1430 Venezia accettò la perdita e il passaggio dei Dardanelli fu riaperto alle sue navi."
+fiction_title_en = "The city is stormed"
+fiction_title_it = "La città presa d'assalto"
+fiction_en = "The sultan's army storms the city we held for years. We make peace, keep our trading rights and count the cost."
+fiction_it = "L'esercito del sultano espugna la città che tenevamo da anni. Facciamo la pace, conserviamo i diritti di commercio e contiamo i danni."
+places = ["costantinopoli", "negroponte", "venezia"]
+date_note = "The sultan's army arrived on 26 March; the city was stormed at dawn on 29 March 1430. Peace signed in July 1430, ratified 4 September 1430."
+do = ["risk aegean mul 0.8 for 4", "honour venetian add -0.5"]
+sources = [
+  { title = "Siege of Thessalonica (1422-1430) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Thessalonica_(1422%E2%80%931430)" },
+]
+
+[[event]]
+id = "battle-of-rapallo-1431"
+date = "1431-08-27"
+category = "war-genoa"
+title_en = "Pietro Loredan defeats the Genoese off Rapallo"
+title_it = "Pietro Loredan sconfigge i genovesi a Rapallo"
+text_en = "In the war between Venice and Florence on one side and Milan, then lord of Genoa, on the other, Pietro Loredan's Venetian fleet defeated Francesco Spinola's Genoese galleys on the Ligurian coast on 27 August 1431. Venice briefly held the upper hand at sea in the Tyrrhenian."
+text_it = "Nella guerra tra Venezia e Firenze da una parte e Milano, allora signora di Genova, dall'altra, la flotta veneziana di Pietro Loredan sconfisse le galere genovesi di Francesco Spinola sulla costa ligure il 27 agosto 1431. Per un certo tempo Venezia ebbe la superiorità nel Tirreno."
+fiction_title_en = "Battle in the rival's waters"
+fiction_title_it = "Battaglia nelle acque della rivale"
+fiction_en = "Our fleet sails into the rival's own gulf and defeats its galleys within sight of its coast. Its merchant ships stay in port for the season."
+fiction_it = "La nostra flotta entra nel golfo della rivale e ne sconfigge le galere in vista della sua costa. Le sue navi mercantili restano in porto per tutta la stagione."
+places = ["genova", "pisa"]
+date_note = "Italian Wikipedia calls it the battle of Rapallo, 27 August 1431; English Wikipedia (Wars in Lombardy) dates a Venetian naval victory over Genoa 'at San Fruttuoso' (near Portofino) to the same day. The place name differs, not the date."
+do = ["risk tyrrhenian mul 1.8 for 8", "risk ionian mul 1.3 for 8", "trade fiandra mul 0.4 for 8"]
+sources = [
+  { title = "Battaglia di Rapallo (1431) (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Battaglia_di_Rapallo_(1431)" },
+  { title = "Wars in Lombardy (Wikipedia)", url = "https://en.wikipedia.org/wiki/Wars_in_Lombardy" },
+]
+
+[[event]]
+id = "peace-of-ferrara-1433"
+date = "1433-05"
+category = "war-genoa"
+title_en = "Peace of Ferrara"
+title_it = "Pace di Ferrara"
+text_en = "The Peace of Ferrara of 1433 ended this round of war between Venice and Florence and the Duke of Milan, and with it the hostilities between Venice and Milan's Genoese subjects. It confirmed an uneasy status quo rather than a lasting settlement."
+text_it = "La pace di Ferrara del 1433 chiuse questa fase della guerra tra Venezia e Firenze e il duca di Milano, e con essa le ostilità tra Venezia e i genovesi sudditi di Milano. Confermò un fragile equilibrio più che un accordo duraturo."
+fiction_title_en = "A truce signed in a neutral town"
+fiction_title_it = "Una tregua firmata in una città neutrale"
+fiction_en = "Envoys meet in a neutral court and sign a peace. Our galleys and the rival's can sail without fear, for now."
+fiction_it = "Gli ambasciatori si incontrano in una corte neutrale e firmano la pace. Le nostre galere e quelle della rivale possono navigare senza timore, per ora."
+places = ["venezia", "genova"]
+date_note = "Wikipedia (Wars in Lombardy) gives 'May 1433'. Some accounts date the signing to 26 April 1433; I could not verify that day. Not to be confused with the Peace of Ferrara of 18 April 1428."
+do = ["risk tyrrhenian mul 0.85 for 4"]
+sources = [
+  { title = "Wars in Lombardy (Wikipedia)", url = "https://en.wikipedia.org/wiki/Wars_in_Lombardy" },
+]
+
+[[event]]
+id = "genoa-revolts-against-milan"
+date = "1435-12-27"
+category = "genoa"
+title_en = "After Ponza, Genoa throws off Milanese rule"
+title_it = "Dopo Ponza, Genova si libera dal dominio milanese"
+text_en = "On 5 August 1435 a Genoese fleet defeated Alfonso V of Aragon off Ponza and captured him, but the Duke of Milan freed him and made him an ally. Outraged, the Genoese drove out the Milanese garrison on 27 December 1435 and restored their own doges."
+text_it = "Il 5 agosto 1435 una flotta genovese sconfisse Alfonso V d'Aragona al largo di Ponza e lo fece prigioniero, ma il duca di Milano lo liberò e ne fece un alleato. Indignati, i genovesi cacciarono la guarnigione milanese il 27 dicembre 1435 e tornarono ai propri dogi."
+fiction_title_en = "A victory thrown away"
+fiction_title_it = "Una vittoria buttata via"
+fiction_en = "The rival's sailors capture an enemy king, but their overlord sets him free as a friend. The city rises and expels the overlord's soldiers."
+fiction_it = "I marinai della rivale catturano un re nemico, ma il loro signore lo libera come amico. La città insorge e ne caccia i soldati."
+places = ["genova", "napoli", "barcellona", "valenza", "maiorca"]
+date_note = "Battle of Ponza 5 August 1435; the Genoese overthrew Milanese rule on 27 December 1435 (Wikipedia, Battle of Ponza). A Visconti governor was still being appointed on 16 December 1435."
+do = ["risk spain mul 1.4 for 12"]
+sources = [
+  { title = "Battle of Ponza (1435) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Ponza_(1435)" },
+  { title = "Dogi della Repubblica di Genova (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Dogi_della_Repubblica_di_Genova" },
+]
+
+[[event]]
+id = "barbary-galleys"
+date = "1436-12-10"
+category = "venice"
+title_en = "Venice starts the galleys of Barbary"
+title_it = "Venezia istituisce le galere di Barberia"
+text_en = "From 1436 the Senate auctioned a new line of state galleys to the Maghreb, calling at North African ports such as Tunis and continuing to Spain. It let Venice sell spices and cloth in North Africa and bring back gold, wool and leather."
+text_it = "Dal 1436 il Senato mise all'incanto una nuova linea di galere di Stato verso il Maghreb, che toccava porti nordafricani come Tunisi e proseguiva verso la Spagna. Permise a Venezia di vendere spezie e panni in Nordafrica e di riportare oro, lana e cuoio."
+fiction_title_en = "Galleys to the southern shore"
+fiction_title_it = "Galere verso la sponda sud"
+fiction_en = "The Council opens a state galley line along the southern shore of the sea. Gold from the desert caravans starts to come back with it."
+fiction_it = "Il Consiglio apre una linea di galere di Stato lungo la sponda meridionale del mare. Con essa comincia a tornare l'oro delle carovane del deserto."
+places = ["venezia", "tunisi", "tripoli", "algeri", "orano", "malaga", "valenza"]
+date_note = "Wikipedia (Muda) says the Barbary line was established on 10 December 1436 and ended in 1533; Horii (2003) also gives 1436 as the year galleys began to go to Barbary."
+do = ["route barberia on"]
+sources = [
+  { title = "Muda (convoy) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Muda_(convoy)" },
+  { title = "Yutaka Horii, 'The Mamluk Sultan Qansuh al-Ghawri (1501-16) and the Venetians in Alexandria', Orient 38 (2003)", url = "https://www.jstage.jst.go.jp/article/orient1960/38/0/38_0_178/_pdf" },
+]
+
+[[event]]
+id = "byzantines-sail-on-venetian-galleys"
+date = "1437-11-27"
+end = "1438-02"
+category = "papal"
+title_en = "The Byzantine emperor sails to Italy on Venetian galleys"
+title_it = "L'imperatore bizantino arriva in Italia sulle galere veneziane"
+text_en = "Pope Eugenius IV, himself a Venetian, hired Venetian great galleys to bring the Byzantine delegation to his council. Emperor John VIII, Patriarch Joseph and about 700 Greeks left Constantinople on 27 November 1437 and reached Venice in February 1438 on their way to Ferrara."
+text_it = "Papa Eugenio IV, veneziano anch'egli, noleggiò galere grosse veneziane per portare la delegazione bizantina al suo concilio. L'imperatore Giovanni VIII, il patriarca Giuseppe e circa 700 greci lasciarono Costantinopoli il 27 novembre 1437 e giunsero a Venezia nel febbraio 1438, diretti a Ferrara."
+fiction_title_en = "An emperor as passenger"
+fiction_title_it = "Un imperatore come passeggero"
+fiction_en = "The pontiff charters our great galleys to carry an eastern emperor and his court to a council. The fares are generous, and the city stages a splendid welcome."
+fiction_it = "Il pontefice noleggia le nostre galere grosse per portare a un concilio un imperatore d'oriente e la sua corte. I noli sono generosi e la città prepara un'accoglienza splendida."
+places = ["costantinopoli", "modone", "venezia"]
+date_note = "Halff (journal article, from Venetian and conciliar records): the emperor's party boarded the papal galleys from 24 November and left Constantinople on 27 November 1437; they arrived in Venice in early February 1438. The council had been moved to Ferrara on 8 January 1438 and the first solemn session there was on 9 April 1438."
+do = []
+who = "venetian"
+sources = [
+  { title = "Maarten Halff, 'The Pope's Agents in Constantinople: Eugenius IV's Legation on the Eve of the Council of Ferrara-Florence (1438-1439)'", url = "https://journals.uco.es/mediterranea/article/download/12254/11552/17821" },
+  { title = "Council of Florence (Wikipedia)", url = "https://en.wikipedia.org/wiki/Council_of_Florence" },
+]
+[[event.option]]
+id = "lend"
+label_en = "Put a galley of the house at the Emperor's service"
+label_it = "Mettere una galea della casa al servizio dell'Imperatore"
+do = ["cash me add 300", "honour me add 2"]
+ai = 0.8
+[[event.option]]
+id = "trade"
+label_en = "Keep to trade"
+label_it = "Badare ai traffici"
+do = []
+ai = 1.0
+
+[[event]]
+id = "union-of-florence"
+date = "1439-07-06"
+category = "papal"
+title_en = "The Union of the Churches at Florence"
+title_it = "L'unione delle Chiese a Firenze"
+text_en = "On 6 July 1439 Pope Eugenius IV and Emperor John VIII proclaimed the union of the Latin and Greek Churches with the decree Laetentur Caeli. The Byzantines hoped for Western help against the Ottomans; the union was widely rejected in Constantinople, and the help that came led to the disaster of Varna in 1444."
+text_it = "Il 6 luglio 1439 papa Eugenio IV e l'imperatore Giovanni VIII proclamarono l'unione delle Chiese latina e greca con il decreto Laetentur Caeli. I bizantini speravano in aiuti occidentali contro gli Ottomani; l'unione fu largamente respinta a Costantinopoli e l'aiuto che arrivò finì nel disastro di Varna del 1444."
+fiction_title_en = "Two churches made one, on paper"
+fiction_title_it = "Due chiese unite, sulla carta"
+fiction_en = "After long debates, the pontiff and the eastern emperor sign a union of their churches. The emperor's people reject it, and the promised crusade is still to come."
+fiction_it = "Dopo lunghi dibattiti, il pontefice e l'imperatore d'oriente firmano l'unione delle loro chiese. Il popolo dell'imperatore la rifiuta, e la crociata promessa deve ancora venire."
+places = ["costantinopoli", "venezia"]
+date_note = "The council opened at Ferrara in 1438 and moved to Florence in January 1439 because of plague and money problems; the union decree Laetentur Caeli was proclaimed on 6 July 1439."
+do = ["honour venetian add 0.5", "risk straits mul 1.2 for 12"]
+sources = [
+  { title = "Council of Florence (Wikipedia)", url = "https://en.wikipedia.org/wiki/Council_of_Florence" },
+  { title = "Maarten Halff, 'The Pope's Agents in Constantinople'", url = "https://journals.uco.es/mediterranea/article/download/12254/11552/17821" },
+]
+
+[[event]]
+id = "crusade-of-varna"
+date = "1444-11-10"
+category = "ottoman"
+title_en = "The crusade ends in disaster at Varna"
+title_it = "La crociata finisce nel disastro di Varna"
+text_en = "A crusade called by Pope Eugenius IV, led by King Władysław of Poland and Hungary, broke the Peace of Szeged and was crushed by Murad II at Varna on 10 November 1444. The king and the papal legate were killed, and no Western army tried to save Constantinople again."
+text_it = "Una crociata bandita da papa Eugenio IV e guidata dal re di Polonia e d'Ungheria Ladislao ruppe la pace di Seghedino e fu annientata da Murad II a Varna il 10 novembre 1444. Il re e il legato pontificio morirono, e nessun esercito occidentale tentò più di salvare Costantinopoli."
+fiction_title_en = "A crusade broken on the coast"
+fiction_title_it = "Una crociata spezzata sulla costa"
+fiction_en = "A crusading army breaks a fresh truce and marches to the sea, where the sultan destroys it. Its king dies on the field."
+fiction_it = "Un esercito crociato rompe una tregua appena firmata e marcia verso il mare, dove il sultano lo distrugge. Il suo re muore sul campo."
+places = ["costantinopoli", "pera"]
+date_note = "Crusading bull 1 January 1443; Peace of Szeged sworn 15 August 1444; Battle of Varna 10 November 1444. Wikipedia lists Venice and the Papal States among the belligerents but does not describe their fleet in the Straits, so that is left out here."
+do = ["risk straits mul 1.5 for 8", "risk blacksea mul 1.3 for 8"]
+who = "all"
+sources = [
+  { title = "Crusade of Varna (Wikipedia)", url = "https://en.wikipedia.org/wiki/Crusade_of_Varna" },
+]
+[[event.option]]
+id = "crusade"
+label_en = "Subscribe to the crusade's fleet"
+label_it = "Sottoscrivere per la flotta della crociata"
+do = ["loan me 0.05"]
+ai = 0.6
+[[event.option]]
+id = "keep"
+label_en = "Keep your ducats"
+label_it = "Tenersi i ducati"
+do = []
+ai = 1.0
+
+[[event]]
+id = "fall-of-constantinople"
+date = "1453-05-29"
+category = "ottoman"
+title_en = "Constantinople falls to Mehmed II"
+title_it = "Costantinopoli cade in mano a Maometto II"
+text_en = "On 29 May 1453 Mehmed II took Constantinople after a siege of nearly two months; Genoese under Giovanni Giustiniani and Venetians of the colony fought in its defence, and a Venetian Senate report counted 50 nobles and over 500 other Venetians killed. The Ottomans now held both shores of the Straits, the gateway to the Black Sea trade."
+text_it = "Il 29 maggio 1453 Maometto II prese Costantinopoli dopo quasi due mesi di assedio; genovesi guidati da Giovanni Giustiniani e veneziani della colonia combatterono in sua difesa, e una relazione del Senato veneziano contò 50 nobili e oltre 500 altri veneziani uccisi. Gli Ottomani controllavano ora entrambe le rive degli Stretti, porta del commercio del Mar Nero."
+fiction_title_en = "The great city of the Straits falls"
+fiction_title_it = "Cade la grande città degli Stretti"
+fiction_en = "A great city of the Straits falls to a besieging sultan; the colony's merchants flee with what they can carry, and the way to the northern sea now depends on his goodwill."
+fiction_it = "Una grande città degli Stretti cade sotto l'assedio di un sultano; i mercanti della colonia fuggono con ciò che possono portare, e la via verso il mare del nord dipende ora dalla sua benevolenza."
+places = ["costantinopoli", "pera", "caffa", "tana", "trebisonda"]
+date_note = "Siege from 6 April; the city fell on 29 May 1453. Sources agree."
+do = ["owner costantinopoli ottoman", "seize costantinopoli share 0.6", "close costantinopoli for 4", "risk straits mul 2.5 for 8", "risk blacksea mul 1.8 for 12", "price venezia silk mul 1.3 for 8", "price venezia wax mul 1.2 for 8"]
+who = "venetian"
+sources = [
+  { title = "Fall of Constantinople (Wikipedia)", url = "https://en.wikipedia.org/wiki/Fall_of_Constantinople" },
+]
+[[event.option]]
+id = "relief"
+label_en = "Lend to the Republic for a relief fleet"
+label_it = "Prestare alla Repubblica per una flotta di soccorso"
+do = ["loan me 0.08"]
+ai = 0.7
+[[event.option]]
+id = "keep"
+label_en = "Keep your ducats"
+label_it = "Tenersi i ducati"
+do = []
+ai = 1.0
+
+[[event]]
+id = "pera-capitulates"
+date = "1453-06-01"
+category = "genoa"
+title_en = "Genoese Pera surrenders to the sultan"
+title_it = "La Pera genovese si arrende al sultano"
+text_en = "Neutral during the siege, the Genoese colony of Pera (Galata) handed its keys to the Ottomans and received a treaty from Mehmed II dated 1 June 1453. The Genoese could stay and trade as subjects, but the colony lost its self-government and its walls were ordered pulled down; property of those who fled was confiscated unless they returned."
+text_it = "Neutrale durante l'assedio, la colonia genovese di Pera (Galata) consegnò le chiavi agli Ottomani e ricevette da Maometto II un trattato datato 1 giugno 1453. I genovesi poterono restare e commerciare come sudditi, ma la colonia perse l'autogoverno e se ne ordinò l'abbattimento delle mura; i beni di chi era fuggito furono confiscati, salvo ritorno."
+fiction_title_en = "The colony hands over its keys"
+fiction_title_it = "La colonia consegna le chiavi"
+fiction_en = "Across the harbour from the fallen city, the rival's colony surrenders. Its merchants may stay and trade, but only as the sultan's subjects."
+fiction_it = "Dall'altra parte del porto della città caduta, la colonia della rivale si arrende. I suoi mercanti possono restare e commerciare, ma solo come sudditi del sultano."
+places = ["pera", "costantinopoli", "genova", "caffa", "scio"]
+date_note = "The date of the treaty between the Genoese of Galata and Mehmed II is 1 June 1453 in the edition by Dalleggio d'Alessio (1940), cited by Mitler (1979). Mitler and some accounts place the handing over of the keys on 29 May. The podestà Angelo Giovanni Lomellino described the surrender in a letter of 23 June 1453."
+do = ["owner pera ottoman", "seize pera share 0.7", "risk straits mul 1.5 for 8", "toll caffa 3"]
+who = "genoese"
+sources = [
+  { title = "Galata (Wikipedia)", url = "https://en.wikipedia.org/wiki/Galata" },
+  { title = "Louis Mitler, 'The Genoese in Galata: 1453-1682', International Journal of Middle East Studies 10 (1979)", url = "https://cambridge.org/core/journals/international-journal-of-middle-east-studies/article/genoese-in-galata-14531682/2FD7C9288E65958658C05D0A40DD89D2" },
+  { title = "Giustina Olgiati, 'The Genoese Colonies in front of the Turkish advance (1453-1475)' (summary on Medievalists.net)", url = "https://www.medievalists.net/2011/06/the-genose-colonies-in-front-of-the-turkish-advance-1453-1475/" },
+]
+[[event.option]]
+id = "petition"
+label_en = "Petition the Sultan for the goods of your house"
+label_it = "Supplicare il Sultano per le merci della casa"
+do = ["cash me add -250", "honour me add 1"]
+ai = 0.7
+[[event.option]]
+id = "loss"
+label_en = "Write them off"
+label_it = "Darle per perse"
+do = []
+ai = 1.0
+
+[[event]]
+id = "san-giorgio-takes-colonies"
+date = "1453"
+category = "black-sea"
+title_en = "The Bank of San Giorgio takes over Genoa's colonies"
+title_it = "Il Banco di San Giorgio assume le colonie genovesi"
+text_en = "Unable to defend its distant possessions after the fall of Constantinople, the Genoese state handed the government of Caffa and the other Crimean colonies (Gazaria), and of Corsica, to the officials of the Bank of San Giorgio in 1453. The bank had to pay for their garrisons out of their trade and taxes."
+text_it = "Incapace di difendere i possedimenti lontani dopo la caduta di Costantinopoli, lo Stato genovese affidò nel 1453 il governo di Caffa e delle altre colonie di Crimea (la Gazaria), e della Corsica, agli ufficiali del Banco di San Giorgio. Il banco doveva pagarne le guarnigioni con i loro commerci e le loro imposte."
+fiction_title_en = "Colonies handed to the bankers"
+fiction_title_it = "Colonie affidate ai banchieri"
+fiction_en = "With the straits closed behind them, the rival republic gives its northern colonies to its great bank to run and defend. Taxes there rise."
+fiction_it = "Con gli stretti ormai chiusi alle spalle, la repubblica rivale affida al suo grande banco il governo e la difesa delle colonie del nord. Le tasse laggiù aumentano."
+places = ["caffa", "genova"]
+date_note = "Year from Wikipedia (Bank of Saint George). The month (often given as November 1453) was not verified."
+do = ["toll caffa 2"]
+sources = [
+  { title = "Bank of Saint George (Wikipedia)", url = "https://en.wikipedia.org/wiki/Bank_of_Saint_George" },
+]
+
+[[event]]
+id = "venetian-ottoman-treaty-1454"
+date = "1454-04-18"
+category = "venice"
+title_en = "Venice makes peace and trade terms with Mehmed II"
+title_it = "Venezia fa pace e accordi commerciali con Maometto II"
+text_en = "On 18 April 1454 Venice signed a treaty with Mehmed II that let its merchants keep trading in the Ottoman lands and the Eastern Mediterranean. It showed that Venice put its trade before any crusade, which strained its relations with the papacy."
+text_it = "Il 18 aprile 1454 Venezia firmò con Maometto II un trattato che permetteva ai suoi mercanti di continuare a commerciare nelle terre ottomane e nel Mediterraneo orientale. Mostrò che Venezia anteponeva i commerci a ogni crociata, guastando i rapporti con il papato."
+fiction_title_en = "Business with the conqueror"
+fiction_title_it = "Affari con il conquistatore"
+fiction_en = "A year after the great city fell, our envoy signs a treaty with its conqueror. Our merchants may return to its markets; the pontiff is displeased."
+fiction_it = "Un anno dopo la caduta della grande città, il nostro inviato firma un trattato con il suo conquistatore. I nostri mercanti possono tornare nei suoi mercati; il pontefice è scontento."
+places = ["costantinopoli", "venezia", "negroponte", "trebisonda", "tana"]
+date_note = "Wikipedia gives 18 April 1454; it was the first treaty Mehmed II signed after the conquest. The text was edited by S. Romanin."
+do = ["open costantinopoli", "toll romania 2"]
+sources = [
+  { title = "Treaty of Constantinople (1454) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1454)" },
+]
+
+[[event]]
+id = "phocaea-lost-chios-tributary"
+date = "1455"
+category = "genoa"
+title_en = "Genoa loses Phocaea's alum; Chios pays tribute"
+title_it = "Genova perde l'allume di Focea; Chio paga tributo"
+text_en = "The Maona of Chios, the Giustiniani company that had ruled Chios and Phocaea since 1346 and lived on mastic and alum, lost Phocaea and its alum mines to the Ottomans in 1455. Chios survived as a Genoese island by paying tribute to the sultan, and remained a key Genoese port in the Aegean until 1566."
+text_it = "La Maona di Chio, la compagnia dei Giustiniani che governava Chio e Focea dal 1346 e viveva di mastice e allume, perse nel 1455 Focea e le sue miniere di allume a favore degli Ottomani. Chio sopravvisse come isola genovese pagando tributo al sultano e rimase un porto genovese chiave nell'Egeo fino al 1566."
+fiction_title_en = "The alum mines are lost"
+fiction_title_it = "Perdute le miniere di allume"
+fiction_en = "The sultan takes the mainland town whose mines supplied dyers across the sea. The island company keeps its island only by paying him every year."
+fiction_it = "Il sultano prende la città di terraferma le cui miniere rifornivano i tintori d'oltremare. La compagnia dell'isola conserva l'isola solo pagandogli un tributo ogni anno."
+places = ["focea", "scio", "genova"]
+date_note = "Wikipedia (Phocaea) says the Turks took it in 1455. The tribute imposed on Chios after 1453 is mentioned by Olgiati without an amount."
+do = ["owner focea ottoman", "price all alum mul 1.15", "toll scio 1"]
+sources = [
+  { title = "Phocaea (Wikipedia)", url = "https://en.wikipedia.org/wiki/Phocaea" },
+  { title = "Maona of Chios and Phocaea (Wikipedia)", url = "https://en.wikipedia.org/wiki/Maona_of_Chios_and_Phocaea" },
+  { title = "Chios (Wikipedia)", url = "https://en.wikipedia.org/wiki/Chios" },
+  { title = "Giustina Olgiati, 'The Genoese Colonies in front of the Turkish advance (1453-1475)' (Medievalists.net)", url = "https://www.medievalists.net/2011/06/the-genose-colonies-in-front-of-the-turkish-advance-1453-1475/" },
+]
+
+[[event]]
+id = "london-anti-italian-riots"
+date = "1456"
+end = "1457-08-23"
+category = "west"
+title_en = "Anti-Italian riots in London; the Italians leave for Winchester"
+title_it = "Tumulti anti-italiani a Londra; gli italiani partono per Winchester"
+text_en = "In 1456 and 1457 London craftsmen and shopkeepers attacked Italian merchants, whom they blamed for taking their trade. In August 1457 the Venetians, Genoese, Florentines and Lucchese agreed to abandon London for Winchester and to boycott the city, while Italian shipping moved to Southampton."
+text_it = "Nel 1456 e nel 1457 artigiani e bottegai di Londra aggredirono i mercanti italiani, accusati di rubar loro il lavoro. Nell'agosto 1457 veneziani, genovesi, fiorentini e lucchesi si accordarono per lasciare Londra per Winchester e boicottare la città, mentre i traffici italiani si spostavano a Southampton."
+fiction_title_en = "Riots against the foreigners"
+fiction_title_it = "Tumulti contro i forestieri"
+fiction_en = "In a northern capital, angry shopkeepers attack the southern merchants. The foreign nations agree to leave the city together and trade from a quieter port."
+fiction_it = "In una capitale del nord, bottegai inferociti assalgono i mercanti venuti dal sud. Le nazioni forestiere decidono di lasciare insieme la città e commerciare da un porto più tranquillo."
+places = ["londra", "antona"]
+date_note = "Riots in London in 1456 (a letter of 15 May 1456 reports the tumult) and again in 1457. Venetian Senate decrees: 14 June 1456 (response to 'the extraordinary insult') and 23 August 1457 (Venetian, Genoese, Florentine and Lucchese merchants agree to leave London for Winchester). Basso says the Italians planned to stay away for three years."
+do = ["close londra for 6", "price antona wool mul 1.1 for 6"]
+sources = [
+  { title = "Calendar of State Papers, Venice, vol. 1: 1451-1460 (British History Online)", url = "https://www.british-history.ac.uk/cal-state-papers/venice/vol1/pp74-92" },
+  { title = "Enrico Basso, 'La presenza genovese in Inghilterra e le relazioni commerciali anglo-genovesi nella seconda metà del XV secolo'", url = "https://www.cisge.it/ojs/index.php/Volumi/article/download/768/771" },
+  { title = "Matthew Davies, 'Immigration, Crafts and Guilds in Late Medieval London' (republished on Brewminate)", url = "https://brewminate.com/immigration-crafts-and-guilds-in-late-medieval-london/" },
+]
+
+[[event]]
+id = "papal-licences-and-absolutions"
+date = "1458"
+end = "1464"
+category = "papal"
+title_en = "Papal licences and absolutions for trade with the 'Saracens'"
+title_it = "Licenze e assoluzioni papali per il commercio con i 'Saraceni'"
+text_en = "Since 1291 popes had forbidden trade with Mamluk Egypt and especially the sale of arms, timber and iron, but from the 14th century merchants could buy papal licences, and Venice's convoys to Alexandria sailed under them. In the 15th century the ban survived mainly as a source of fees and absolutions: the papal Penitentiary still absolved merchants who had traded with Muslims without licence in the years 1458-1464."
+text_it = "Dal 1291 i papi vietavano il commercio con l'Egitto mamelucco e in particolare la vendita di armi, legname e ferro, ma dal Trecento i mercanti potevano comprare licenze papali, e i convogli veneziani per Alessandria navigavano con esse. Nel Quattrocento il divieto sopravviveva soprattutto come fonte di tasse e assoluzioni: negli anni 1458-1464 la Penitenzieria apostolica assolveva ancora mercanti che avevano commerciato con i musulmani senza licenza."
+fiction_title_en = "A pardon for a price"
+fiction_title_it = "Un perdono a pagamento"
+fiction_en = "The holy see still forbids trade with the infidel ports, but its clerks sell licences and absolutions. Merchants pay, and the ships sail."
+fiction_it = "La santa sede vieta ancora il commercio con i porti degli infedeli, ma i suoi uffici vendono licenze e assoluzioni. I mercanti pagano e le navi partono."
+places = ["alessandria", "beirut", "venezia", "genova", "barcellona"]
+date_note = "Honest state of the evidence: the papal embargo on trade with the Mamluks (from 1291) and the system of paid papal licences are best documented for the 14th century (e.g. licences for Venetian convoys after 1344-1345; Hill's thesis). For the 15th century, Kirsi Salonen's study of the Apostolic Penitentiary, 1458-1464 (cited by Hill), shows the Penitentiary still handling licences and absolutions for illegal trade. By then Venetian state galleys sailed to Alexandria every year. The dates mark that record set, not a single decree."
+do = ["toll alessandria 1 for 24", "toll beirut 1 for 24"]
+who = "all"
+sources = [
+  { title = "J. Hill, The Papacy and the Eastern Mediterranean 1305-1362 (PhD thesis, University of Leeds)", url = "https://etheses.whiterose.ac.uk/id/eprint/19791/1/J%20Hill%20-%20The%20Papacy%20and%20the%20Eastern%20Mediterranean%201305-1362.pdf" },
+  { title = "Darmawan, Shukor and Nazra, 'Maritime History: Mamluk and Italian Interactions in the Port City of Alexandria' (Khazanah, 2025)", url = "https://rjfahuinib.org/index.php/khazanah/article/download/2460/780/7571" },
+  { title = "Kirsi Salonen, 'Unlicensed Pilgrims and Illegal Trade ... according to the Archives of the Apostolic Penitentiary 1458-1464', in Cultural Encounters during the Crusades (Odense, 2013)" },
+  { title = "Stefan K. Stantchev, Spiritual Rationality: Papal Embargo as Cultural Practice (Oxford University Press, 2014)" },
+]
+[[event.option]]
+id = "licence"
+label_en = "Buy a papal licence for the house's voyages"
+label_it = "Comprare una licenza papale per i viaggi della casa"
+do = ["cash me add -150"]
+ai = 1.0
+[[event.option]]
+id = "absolution"
+label_en = "Sail without one, and seek absolution later"
+label_it = "Navigare senza, e chiedere poi l'assoluzione"
+do = ["honour me add -1"]
+ai = 0.8
+
+[[event]]
+id = "galleys-al-trafego"
+date = "1460"
+category = "venice"
+title_en = "The galleys 'al trafego' begin"
+title_it = "Iniziano le galere 'al trafego'"
+text_en = "Venice added a state galley line that sailed to Tunis and then along the North African coast to Alexandria, carrying goods between Muslim ports as well as to and from Venice. It let Venetian galleys earn freight inside the southern Mediterranean, not just on the run home."
+text_it = "Venezia aggiunse una linea di galere di Stato che andava a Tunisi e poi lungo la costa nordafricana fino ad Alessandria, trasportando merci tra porti musulmani oltre che da e per Venezia. Permise alle galere veneziane di guadagnare noli all'interno del Mediterraneo meridionale, non solo sul viaggio di ritorno."
+fiction_title_en = "Galleys that carry for others"
+fiction_title_it = "Galere che trasportano per altri"
+fiction_en = "The Council creates a galley line that carries goods and pilgrims between foreign ports along the southern shore. Our crews earn freight even far from home."
+fiction_it = "Il Consiglio crea una linea di galere che porta merci e pellegrini tra porti stranieri lungo la sponda sud. Le nostre ciurme guadagnano noli anche lontano da casa."
+places = ["venezia", "tunisi", "tripoli", "alessandria"]
+date_note = "Wikipedia (Muda) gives 1460 for the Trafego line (Tunis, then along Africa to Alexandria); a search result for the Venetian navy says 'in the 1460s'. Horii (2003) instead writes that the 'al trafego' fleet began sailing in 1490. Sources disagree; 1460 follows the common account."
+do = ["route trafego on"]
+sources = [
+  { title = "Muda (convoy) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Muda_(convoy)" },
+  { title = "Yutaka Horii, 'The Mamluk Sultan Qansuh al-Ghawri (1501-16) and the Venetians in Alexandria', Orient 38 (2003)", url = "https://www.jstage.jst.go.jp/article/orient1960/38/0/38_0_178/_pdf" },
+]
+
+[[event]]
+id = "tolfa-alum"
+date = "1462"
+category = "papal"
+title_en = "Alum found at Tolfa; the pope bans Turkish alum"
+title_it = "Allume alla Tolfa; il papa vieta l'allume turco"
+text_en = "Giovanni da Castro found large alum deposits at Tolfa in the Papal States around 1461-1462, just after the Ottomans had taken the Aegean mines. The popes made Tolfa alum a monopoly, gave its sale to the Medici and devoted the profits to the crusade, and they threatened Christians who bought Ottoman alum with excommunication, though Venice, Genoa and others kept importing it."
+text_it = "Intorno al 1461-1462 Giovanni da Castro scoprì grandi giacimenti di allume alla Tolfa, nello Stato della Chiesa, proprio quando gli Ottomani avevano preso le miniere dell'Egeo. I papi fecero dell'allume della Tolfa un monopolio, ne affidarono la vendita ai Medici e destinarono i profitti alla crociata, minacciando di scomunica i cristiani che compravano allume ottomano, anche se Venezia, Genova e altri continuarono a importarlo."
+fiction_title_en = "A holy mineral"
+fiction_title_it = "Un minerale santo"
+fiction_en = "A mineral that cloth dyers cannot do without is found in the pontiff's hills. He forbids buying it from the infidel, and his bankers raise the price."
+fiction_it = "Nelle colline del pontefice si trova un minerale di cui i tintori di panni non possono fare a meno. Egli vieta di comprarlo dagli infedeli, e i suoi banchieri ne alzano il prezzo."
+places = ["venezia", "genova", "scio", "sluis", "londra", "anversa"]
+date_note = "Disputed by a year: Wikipedia (Tolfa) and Panorama give 1461 for the discovery; Gregorovius places it around April 1462, and Panorama says Giovanni da Castro set up the mining company in 1462. The ban on buying 'Turkish' alum on pain of excommunication is attributed to Pius II by Panorama, while Reason (2019) says Paul II declared it in 1464; a 1463 Easter bull is also mentioned in search results but I did not open its source."
+do = ["price focea alum mul 0.8", "price scio alum mul 0.85"]
+who = "genoese"
+sources = [
+  { title = "Tolfa (Wikipedia)", url = "https://en.wikipedia.org/wiki/Tolfa" },
+  { title = "Panorama: 'L'oro bianco dei papi: così un minerale finanziò il Rinascimento a suon di scomuniche'", url = "https://www.panorama.it/lifestyle/loro-bianco-dei-papi-cosi-un-minerale-finanzio-il-rinascimento-a-suon-di-scomuniche" },
+  { title = "Reason: 'Not Even the Pope Can Maintain a Monopoly' (2019)", url = "https://reason.com/2019/03/23/not-even-the-pope-can-maintain/" },
+]
+[[event.option]]
+id = "papal"
+label_en = "Buy the Pope's alum of Tolfa, as the Church commands"
+label_it = "Comprare l'allume papale della Tolfa, come vuole la Chiesa"
+do = ["cash me add -200"]
+ai = 0.8
+[[event.option]]
+id = "turkish"
+label_en = "Keep buying Turkish alum, and risk the censure"
+label_it = "Continuare a comprare allume turco, a rischio di censura"
+do = ["honour me add -2"]
+ai = 1.0
+
+[[event]]
+id = "ottoman-venetian-war-1463"
+date = "1463-07-28"
+end = "1479-01-25"
+category = "war-ottoman"
+title_en = "Venice goes to war with the Ottomans"
+title_it = "Venezia entra in guerra con gli Ottomani"
+text_en = "After Ottoman attacks on its positions in Greece, the Senate declared war on the Ottoman Empire on 28 July 1463. The war lasted sixteen years, cost Venice Negroponte and other bases, and brought heavy taxes, forced loans and a Venetian ban on trade with the Ottomans."
+text_it = "Dopo gli attacchi ottomani alle sue posizioni in Grecia, il 28 luglio 1463 il Senato dichiarò guerra all'Impero ottomano. La guerra durò sedici anni, costò a Venezia Negroponte e altre basi e portò tasse pesanti, prestiti forzosi e un divieto veneziano di commercio con gli Ottomani."
+fiction_title_en = "The long war begins"
+fiction_title_it = "Comincia la lunga guerra"
+fiction_en = "After raids on our forts, the Council declares war on the sultan. Our merchants must leave his ports, and the treasury calls on every citizen for loans."
+fiction_it = "Dopo gli assalti ai nostri forti, il Consiglio dichiara guerra al sultano. I nostri mercanti devono lasciare i suoi porti e l'erario chiede prestiti a ogni cittadino."
+places = ["costantinopoli", "negroponte", "modone", "corone", "trebisonda", "tana", "venezia"]
+date_note = "The Senate declared war on 28 July 1463; Ottoman attacks on Venetian positions had started in November 1462 at Lepanto. The war ended with the Treaty of Constantinople, 25 January 1479."
+do = ["close costantinopoli for 62", "route romania off", "risk aegean mul 1.8 for 62", "loan venetian 0.08"]
+sources = [
+  { title = "Ottoman-Venetian War (1463-1479) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Venetian_War_(1463%E2%80%931479)" },
+]
+
+[[event]]
+id = "famagusta-retaken-1464"
+date = "1464"
+category = "genoa"
+title_en = "James II takes Famagusta back from Genoa"
+title_it = "Giacomo II riprende Famagosta ai genovesi"
+text_en = "Famagusta, Cyprus's great port, had been Genoese since 1373-1374; in 1464 King James II, who had won the throne with Mamluk help, drove the Genoese out. He borrowed heavily from Venetian bankers, especially the Cornaro family, which prepared the way for Venetian rule over the island."
+text_it = "Famagosta, il grande porto di Cipro, era genovese dal 1373-1374; nel 1464 re Giacomo II, salito al trono con l'aiuto mamelucco, ne cacciò i genovesi. Si indebitò molto con banchieri veneziani, in particolare la famiglia Cornaro, preparando la strada al dominio veneziano sull'isola."
+fiction_title_en = "The island king retakes his port"
+fiction_title_it = "Il re dell'isola riprende il suo porto"
+fiction_en = "With borrowed money, the island's new king expels the rival's garrison from his chief port. His creditors in our city gain great influence over him."
+fiction_it = "Con denaro preso in prestito, il nuovo re dell'isola caccia dal suo porto principale la guarnigione della rivale. I suoi creditori nella nostra città acquistano grande influenza su di lui."
+places = ["famagosta", "genova", "venezia"]
+date_note = "Genoa seized Famagusta in 1373 and held it under the settlement of 1374; James II of Cyprus took it back in 1464 (month not verified). Sources used: a local-history site and Britannica (seen only in search results); Wikipedia's James II article confirms his position by autumn 1464 but not the siege."
+do = ["owner famagosta cyprus", "route famagosta off"]
+sources = [
+  { title = "Rome Art Lover: Cyprus (Famagusta)", url = "https://www.romeartlover.it/Cipro1.html" },
+  { title = "James II of Cyprus (Wikipedia)", url = "https://en.wikipedia.org/wiki/James_II_of_Cyprus" },
+  { title = "Catherine Cornaro (Wikipedia)", url = "https://en.wikipedia.org/wiki/Catherine_Cornaro" },
+]
+
+[[event]]
+id = "lazzaretto-nuovo"
+date = "1468"
+category = "plague"
+title_en = "Venice opens the Lazzaretto Nuovo"
+title_it = "Venezia apre il Lazzaretto Nuovo"
+text_en = "In 1468, with plague back in the city, the Senate turned the monastery island of Vigna Murada into a second lazaretto for quarantine. Crews from overseas and goods suspected of carrying plague were held there for forty days, in a long warehouse called the Tezon Grande."
+text_it = "Nel 1468, con la peste di nuovo in città, il Senato trasformò l'isola-monastero della Vigna Murada in un secondo lazzaretto per la contumacia. Gli equipaggi venuti d'oltremare e le merci sospette vi restavano quaranta giorni, nel lungo magazzino detto Tezon Grande."
+fiction_title_en = "Forty days on the island"
+fiction_title_it = "Quaranta giorni sull'isola"
+fiction_en = "The city opens a second island where ships' crews and their bales must wait forty days before landing. Fewer sicknesses get in, but cargo waits longer."
+fiction_it = "La città apre una seconda isola dove ciurme e balle di merce devono aspettare quaranta giorni prima di sbarcare. Entrano meno contagi, ma le merci aspettano di più."
+places = ["venezia"]
+date_note = "Year from Italian Wikipedia and the History Walks Venice chronology (plague returned in 1468). The day of the Senate decree was not verified. Ad hoc health commissions were also set up in 1459, 1460 and 1468."
+do = ["risk adriatic mul 0.95"]
+sources = [
+  { title = "Lazzaretto Nuovo (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Lazzaretto_Nuovo" },
+  { title = "History Walks Venice: A chronology of the black plague in Venice", url = "https://historywalksvenice.com/article/the-black-plague/a-chronology-of-the-black-plague-in-venice/" },
+  { title = "Magistrato alla Sanità (Wikipedia)", url = "https://en.wikipedia.org/wiki/Magistrato_alla_Sanit%C3%A0" },
+]
+
+[[event]]
+id = "fall-of-negroponte"
+date = "1470-07-12"
+category = "war-ottoman"
+title_en = "Negroponte falls to Mehmed II"
+title_it = "Negroponte cade in mano a Maometto II"
+text_en = "Led by Mehmed II in person, an Ottoman army and fleet besieged Negroponte (Chalkis) from mid-June 1470 and stormed it on 12 July, while the Venetian relief fleet under Nicolò Canal failed to break through. Venice lost its main base in the Aegean, and the Ottoman navy showed it could now challenge Venetian fleets."
+text_it = "Guidati da Maometto II in persona, un esercito e una flotta ottomani assediarono Negroponte (Calcide) da metà giugno 1470 e la presero d'assalto il 12 luglio, mentre la flotta di soccorso veneziana di Nicolò Canal non riuscì a sfondare. Venezia perse la sua base principale nell'Egeo, e la marina ottomana dimostrò di poter ormai sfidare le flotte veneziane."
+fiction_title_en = "The island fortress falls"
+fiction_title_it = "Cade la fortezza dell'isola"
+fiction_en = "The sultan bridges the channel to our island fortress and storms it while our relief fleet hesitates. Our ships lose their safe harbour in the eastern islands."
+fiction_it = "Il sultano getta un ponte sul canale verso la nostra fortezza dell'isola e la espugna mentre la flotta di soccorso esita. Le nostre navi perdono il loro porto sicuro tra le isole d'oriente."
+places = ["negroponte", "candia", "costantinopoli"]
+date_note = "The Ottoman fleet entered the Euripus on 14 June 1470; the final assault began on the night of 11 July and the city fell on 12 July 1470 (Wikipedia, Siege of Negroponte). The infobox of the war article gives a different span (10 July-5 August), so the dedicated article is followed."
+do = ["owner negroponte ottoman", "seize negroponte", "close negroponte", "risk aegean mul 1.3 for 12"]
+who = "venetian"
+sources = [
+  { title = "Siege of Negroponte (1470) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Siege_of_Negroponte_(1470)" },
+  { title = "Ottoman-Venetian War (1463-1479) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Venetian_War_(1463%E2%80%931479)" },
+]
+[[event.option]]
+id = "fleet"
+label_en = "Lend for a fleet to win it back"
+label_it = "Prestare per una flotta che la riprenda"
+do = ["loan me 0.06"]
+ai = 0.6
+[[event.option]]
+id = "keep"
+label_en = "Keep your ducats"
+label_it = "Tenersi i ducati"
+do = []
+ai = 1.0
+
+[[event]]
+id = "fall-of-caffa"
+date = "1475-06-06"
+category = "black-sea"
+title_en = "Caffa surrenders to the Ottomans"
+title_it = "Caffa si arrende agli Ottomani"
+text_en = "A large Ottoman fleet under Gedik Ahmed Pasha bombarded Caffa, the capital of Genoa's Crimean colonies, which capitulated in June 1475. The Ottomans took the inhabitants' wealth and 1,500 young people for the sultan's palace, and the Latin population was deported to Istanbul, ending two centuries of Genoese trade from the Crimea."
+text_it = "Una grande flotta ottomana al comando di Gedik Ahmed Pascià bombardò Caffa, capitale delle colonie genovesi di Crimea, che capitolò nel giugno 1475. Gli Ottomani presero le ricchezze degli abitanti e 1.500 giovani per il palazzo del sultano, e la popolazione latina fu deportata a Istanbul, chiudendo due secoli di commercio genovese dalla Crimea."
+fiction_title_en = "The northern colony falls"
+fiction_title_it = "Cade la colonia del nord"
+fiction_en = "The sultan's fleet appears before the rival's great northern colony and its walls give way within days. Its people are shipped to his capital, and the northern sea becomes his lake."
+fiction_it = "La flotta del sultano compare davanti alla grande colonia settentrionale della rivale e le mura cedono in pochi giorni. I suoi abitanti sono trasferiti nella sua capitale, e il mare del nord diventa il suo lago."
+places = ["caffa", "genova", "pera"]
+date_note = "Wikipedia (Caffa) gives the capitulation as 6 June 1475 (fleet arrived 1 June, bombardment from 2 June); Wikipedia (Crimean Campaign 1475) says the castle surrendered on 9 June. The Latin inhabitants were ordered to move to Istanbul on 8 July."
+do = ["owner caffa ottoman", "seize caffa", "close caffa", "route caffa off", "price venezia wax mul 1.2 for 8", "price genova wheat mul 1.2 for 8"]
+sources = [
+  { title = "Caffa (Wikipedia)", url = "https://en.wikipedia.org/wiki/Caffa" },
+  { title = "Crimean Campaign (1475) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Crimean_Campaign_(1475)" },
+]
+
+[[event]]
+id = "fall-of-tana"
+date = "1475"
+category = "black-sea"
+title_en = "The Ottomans take Tana"
+title_it = "Gli Ottomani prendono la Tana"
+text_en = "Tana, at the mouth of the Don, was where Venetian and Genoese merchants met the caravans of the steppe and bought salted fish, caviar, grain, furs and enslaved people; the Venetian merchant Giosafat Barbaro lived there from 1436 to 1452. It passed to the Ottomans during their Black Sea campaigns of the 1470s, usually dated 1475, and the Venetian Tana voyage ended."
+text_it = "La Tana, alla foce del Don, era il luogo dove mercanti veneziani e genovesi incontravano le carovane della steppa e compravano pesce salato, caviale, grano, pellicce e persone ridotte in schiavitù; il mercante veneziano Giosafat Barbaro vi visse dal 1436 al 1452. Passò agli Ottomani durante le loro campagne nel Mar Nero degli anni Settanta del Quattrocento, di solito datata al 1475, e il viaggio veneziano alla Tana finì."
+fiction_title_en = "The last steppe market closes"
+fiction_title_it = "Chiude l'ultimo mercato della steppa"
+fiction_en = "The furthest trading post, at the mouth of a great river, is taken by the sultan's men. The caviar and furs of the north now come, if at all, through his ports."
+fiction_it = "L'emporio più lontano, alla foce di un grande fiume, è preso dagli uomini del sultano. Il caviale e le pellicce del nord arrivano ormai, se arrivano, attraverso i suoi porti."
+places = ["tana", "venezia", "genova"]
+date_note = "Uncertain. The Crimean Campaign article says the Ottomans took Azov (Tana) after Caffa in 1475, and the Azov fortress is said to have been founded by the Ottomans in 1475; but Wikipedia's Azov article dates the Ottoman takeover to 1471, and scholarly reviews describe the date of Tana's capture as an open question ('the 1470s')."
+do = ["owner tana ottoman", "seize tana", "close tana"]
+sources = [
+  { title = "Crimean Campaign (1475) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Crimean_Campaign_(1475)" },
+  { title = "Azov (Wikipedia)", url = "https://en.wikipedia.org/wiki/Azov" },
+  { title = "Giosafat Barbaro (Wikipedia)", url = "https://en.wikipedia.org/wiki/Giosafat_Barbaro" },
+]
+
+[[event]]
+id = "end-of-italian-slave-trade-caffa"
+date = "1475"
+category = "black-sea"
+title_en = "The Italian slave trade from the Black Sea ends"
+title_it = "Finisce la tratta italiana dal Mar Nero"
+text_en = "With Caffa and Tana in Ottoman hands, Italian merchants no longer bought and shipped people from the Black Sea; the trade had already shrunk after 1453, with only 300 enslaved people registered from Caffa in 1472. The trade itself did not end: under the Crimean Khanate and the Ottomans, raids on Russian, Polish and Lithuanian lands fed the Caffa market for three more centuries."
+text_it = "Con Caffa e la Tana in mano ottomana, i mercanti italiani non comprarono né imbarcarono più persone dal Mar Nero; la tratta si era già ridotta dopo il 1453, con appena 300 persone ridotte in schiavitù registrate a Caffa nel 1472. La tratta in sé non finì: sotto il Khanato di Crimea e gli Ottomani, le razzie nelle terre russe, polacche e lituane alimentarono il mercato di Caffa per altri tre secoli."
+fiction_title_en = "The cruel trade changes hands"
+fiction_title_it = "La tratta crudele cambia mani"
+fiction_en = "When the northern colonies fall, our merchants no longer carry captives south. The market does not close: new masters take it over, and the raids go on."
+fiction_it = "Quando cadono le colonie del nord, i nostri mercanti non portano più prigionieri verso sud. Il mercato non chiude: lo prendono nuovi padroni, e le razzie continuano."
+places = ["caffa", "tana", "alessandria", "genova", "venezia"]
+date_note = "The decline began after 1453 when the Ottomans controlled the Straits; Wikipedia notes only 300 enslaved people registered from Caffa in 1472. After 1475 the trade continued under Ottoman and Crimean Tatar control, on a larger scale, into the 18th century."
+do = []
+sources = [
+  { title = "Black Sea slave trade (Wikipedia)", url = "https://en.wikipedia.org/wiki/Black_Sea_slave_trade" },
+  { title = "Crimean-Nogai slave raids in Eastern Europe (Wikipedia)", url = "https://en.wikipedia.org/wiki/Crimean%E2%80%93Nogai_slave_raids_in_Eastern_Europe" },
+  { title = "Caffa (Wikipedia)", url = "https://en.wikipedia.org/wiki/Caffa" },
+]
+
+[[event]]
+id = "peace-of-constantinople-1479"
+date = "1479-01-25"
+category = "war-ottoman"
+title_en = "Peace of Constantinople"
+title_it = "Pace di Costantinopoli"
+text_en = "On 25 January 1479 Venice made peace with Mehmed II, giving up Scutari, Lemnos and its claims to Negroponte, paying 100,000 ducats for alum-tax arrears and 10,000 ducats a year. In return Venetian merchants regained free trade in the Ottoman Empire and Venice kept a bailo with jurisdiction over its merchants in Constantinople."
+text_it = "Il 25 gennaio 1479 Venezia fece pace con Maometto II cedendo Scutari, Lemno e le pretese su Negroponte, pagando 100.000 ducati di arretrati sulla gabella dell'allume e 10.000 ducati l'anno. In cambio i mercanti veneziani riebbero libertà di commercio nell'Impero ottomano e Venezia mantenne a Costantinopoli un bailo con giurisdizione sui propri mercanti."
+fiction_title_en = "A costly peace"
+fiction_title_it = "Una pace costosa"
+fiction_en = "Exhausted, our republic signs a peace that costs it forts and a yearly payment. But its merchants may sail again to the sultan's capital."
+fiction_it = "Sfinita, la nostra repubblica firma una pace che le costa fortezze e un tributo annuo. Ma i suoi mercanti possono tornare a navigare verso la capitale del sultano."
+places = ["costantinopoli", "pera", "venezia", "modone", "corone"]
+date_note = "Sources agree on 25 January 1479. The 10,000-ducat yearly payment was abolished by Bayezid II in 1482."
+do = ["open costantinopoli", "route romania on", "loan venetian 0.03"]
+sources = [
+  { title = "Treaty of Constantinople (1479) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Treaty_of_Constantinople_(1479)" },
+]
+
+[[event]]
+id = "ottomans-at-otranto"
+date = "1480-07-28"
+end = "1481-09-10"
+category = "ottoman"
+title_en = "The Ottomans land at Otranto"
+title_it = "Gli Ottomani sbarcano a Otranto"
+text_en = "On 28 July 1480 Gedik Ahmed Pasha crossed the Strait of Otranto and took the city on 11 August, killing many of its inhabitants; it was retaken by Naples in September 1481 after Mehmed II's death. Venice, newly at peace with the sultan, stayed neutral and was suspected by other Italian states of having encouraged the attack."
+text_it = "Il 28 luglio 1480 Gedik Ahmed Pascià attraversò il canale d'Otranto e prese la città l'11 agosto, uccidendo molti abitanti; fu ripresa da Napoli nel settembre 1481, dopo la morte di Maometto II. Venezia, da poco in pace con il sultano, rimase neutrale e fu sospettata dagli altri Stati italiani di aver favorito l'attacco."
+fiction_title_en = "Landing at the heel of the peninsula"
+fiction_title_it = "Sbarco al tacco della penisola"
+fiction_en = "The sultan's fleet seizes a port at the mouth of the gulf. Neighbours accuse our republic of looking the other way."
+fiction_it = "La flotta del sultano si impadronisce di un porto all'imbocco del golfo. I vicini accusano la nostra repubblica di aver guardato altrove."
+places = ["napoli", "corfu", "venezia", "ragusa"]
+date_note = "Landing 28 July 1480, Otranto taken 11 August 1480, Ottoman garrison surrendered 10 September 1481."
+do = ["risk adriatic mul 1.6 for 4", "risk ionian mul 1.4 for 4"]
+sources = [
+  { title = "Ottoman invasion of Otranto (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman_invasion_of_Otranto" },
+]
+
+[[event]]
+id = "plague-1478-1485"
+date = "1485"
+category = "plague"
+title_en = "Plague kills a doge; Venice creates its health office"
+title_it = "La peste uccide un doge; Venezia crea l'ufficio di sanità"
+text_en = "Plague hit Venice hard in 1478, when it killed up to 240 people a day, and again in 1485, when Doge Giovanni Mocenigo died of it. On 7 January 1486 the Senate elected three provveditori alla sanità to fight the epidemic, and in 1490 the office became permanent, controlling lazarets, quarantine and ships' health papers."
+text_it = "La peste colpì duramente Venezia nel 1478, quando uccise fino a 240 persone al giorno, e di nuovo nel 1485, quando ne morì il doge Giovanni Mocenigo. Il 7 gennaio 1486 il Senato elesse tre provveditori alla sanità per combattere l'epidemia, e nel 1490 la magistratura divenne permanente, con il controllo di lazzaretti, contumacie e fedi di sanità delle navi."
+fiction_title_en = "The plague takes the prince"
+fiction_title_it = "La peste si porta via il principe"
+fiction_en = "The plague returns so fiercely that the ruler himself dies. The Council names magistrates of health with power over ships, goods and quarantine."
+fiction_it = "La peste torna così violenta che muore lo stesso principe. Il Consiglio nomina magistrati di sanità con potere su navi, merci e quarantene."
+places = ["venezia"]
+date_note = "A popular chronology (History Walks Venice) lists Venetian plague years 1400, 1423, 1428, 1439, 1468, 1478, 1485 and 1489 (and Giorgione's death of plague in 1510), with up to 240 deaths a day in 1478 and the death of Doge Giovanni Mocenigo in 1485. Wikipedia (Magistrato alla Sanità) confirms that the Senate created three provveditori alla sanità on 7 January 1486 (Venetian year 1485) against 'the second major outbreak', made permanent on 9 January 1490. The full list of years should be checked against Pullan or Vanzan Marchini."
+do = ["plague venezia for 3", "price venezia all mul 0.95 for 2"]
+sources = [
+  { title = "History Walks Venice: A chronology of the black plague in Venice", url = "https://historywalksvenice.com/article/the-black-plague/a-chronology-of-the-black-plague-in-venice/" },
+  { title = "Magistrato alla Sanità (Wikipedia)", url = "https://en.wikipedia.org/wiki/Magistrato_alla_Sanit%C3%A0" },
+]
+
+[[event]]
+id = "bruges-revolt-1488"
+date = "1488-02"
+end = "1488-05"
+category = "west"
+title_en = "Bruges imprisons Maximilian; merchants turn to Antwerp"
+title_it = "Bruges imprigiona Massimiliano; i mercanti si volgono ad Anversa"
+text_en = "In February 1488 the rebels of Bruges imprisoned Maximilian of Austria, regent of the Low Countries, and held him until May. The revolts and their repression, together with the silting of the Zwin, drove more and more foreign merchants from Bruges to Antwerp, which had backed Maximilian and became the new market of the North."
+text_it = "Nel febbraio 1488 i ribelli di Bruges imprigionarono Massimiliano d'Austria, reggente dei Paesi Bassi, e lo tennero fino a maggio. Le rivolte e la loro repressione, insieme all'interramento dello Zwin, spinsero sempre più mercanti stranieri da Bruges ad Anversa, che aveva sostenuto Massimiliano e divenne il nuovo mercato del Nord."
+fiction_title_en = "A prince held captive by his own city"
+fiction_title_it = "Un principe prigioniero della sua città"
+fiction_en = "The great northern market town rises and locks up its prince. Fighting and blockades follow, and foreign merchants move to a rival port up the river."
+fiction_it = "La grande città-mercato del nord insorge e imprigiona il suo principe. Seguono combattimenti e blocchi, e i mercanti forestieri si trasferiscono in un porto rivale sul fiume."
+places = ["sluis", "anversa"]
+date_note = "Maximilian was held in Bruges from about 31 January/1 February 1488 until a settlement in May 1488 (before 16 May). The Flemish revolts were suppressed by 1492. I found no source for a formal 1488 order moving foreign merchants to Antwerp; scholarly work says only that the revolts of the 1480s made more and more foreign merchants leave for Antwerp."
+do = ["close sluis for 2", "price sluis all mul 0.85 for 4"]
+sources = [
+  { title = "Flemish revolts against Maximilian of Austria (Wikipedia)", url = "https://en.wikipedia.org/wiki/Flemish_revolts_against_Maximilian_of_Austria" },
+  { title = "Dewilde, Dumolyn, Lambert and Vannieuwenhuyze, 'So one would notice the good navigability', Urban History 45 (2018)", url = "https://www.cambridge.org/core/product/9F1DF5482E5B8F9E0B6190BCA4ABD27F/core-reader" },
+  { title = "History of Antwerp (Wikipedia)", url = "https://en.wikipedia.org/wiki/History_of_Antwerp" },
+]
+
+[[event]]
+id = "dias-rounds-the-cape"
+date = "1488-02-04"
+end = "1488-12"
+category = "portugal"
+title_en = "Bartolomeu Dias rounds the Cape of Good Hope"
+title_it = "Bartolomeu Dias doppia il Capo di Buona Speranza"
+text_en = "Sailing for King John II of Portugal, Bartolomeu Dias was carried past Africa's southern tip and reached the coast beyond it in February 1488, then sighted the Cape of Good Hope on his way home. He proved that the Atlantic joined the Indian Ocean, opening a sea route to India that avoided Egypt and Venice."
+text_it = "Navigando per il re Giovanni II di Portogallo, Bartolomeu Dias fu spinto oltre la punta meridionale dell'Africa e raggiunse la costa al di là nel febbraio 1488, poi avvistò il Capo di Buona Speranza al ritorno. Dimostrò che l'Atlantico comunicava con l'Oceano Indiano, aprendo una via marittima per l'India che evitava l'Egitto e Venezia."
+fiction_title_en = "Beyond the southern cape"
+fiction_title_it = "Oltre il capo del sud"
+fiction_en = "Explorers from an Atlantic kingdom sail round the end of the southern continent. A sea road to the spice lands, outside our sea, now looks possible."
+fiction_it = "Esploratori di un regno atlantico doppiano l'estremità del continente meridionale. Una strada di mare verso le terre delle spezie, fuori dal nostro mare, sembra ora possibile."
+places = ["lisbona"]
+date_note = "Dias left Lisbon around July or August 1487; his ships reached the southern cape of Africa on 4 February 1488, went as far as Kwaaihoek (12 March 1488), sighted the Cape of Good Hope on the way back (May 1488) and returned to Lisbon in December 1488."
+do = ["price lisbona spice mul 0.95"]
+sources = [
+  { title = "Bartolomeu Dias (Wikipedia)", url = "https://en.wikipedia.org/wiki/Bartolomeu_Dias" },
+]
+
+[[event]]
+id = "venice-acquires-cyprus"
+date = "1489-02-26"
+category = "venice"
+title_en = "Caterina Cornaro cedes Cyprus to Venice"
+title_it = "Caterina Cornaro cede Cipro a Venezia"
+text_en = "Caterina Cornaro, the Venetian widow of King James II, had ruled Cyprus since 1473 under Venetian protection; in February-March 1489 Venice made her abdicate and took the island directly. Venice gained Famagusta and Cyprus's sugar, cotton and salt, and a base close to Syria and Egypt."
+text_it = "Caterina Cornaro, vedova veneziana di re Giacomo II, regnava su Cipro dal 1473 sotto la protezione di Venezia; tra febbraio e marzo 1489 Venezia la costrinse ad abdicare e prese l'isola direttamente. Venezia ottenne Famagosta, lo zucchero, il cotone e il sale di Cipro e una base vicina alla Siria e all'Egitto."
+fiction_title_en = "A queen gives up her island"
+fiction_title_it = "Una regina rinuncia alla sua isola"
+fiction_en = "The widowed queen of a rich island, born in our city, is persuaded to hand it to the republic. Our flag now flies over its sugar fields and its great port."
+fiction_it = "La regina vedova di una ricca isola, nata nella nostra città, è convinta a cederla alla repubblica. La nostra bandiera sventola ora sui suoi campi di zucchero e sul suo grande porto."
+places = ["famagosta", "venezia", "beirut", "alessandria"]
+date_note = "Wikipedia gives two dates: the infobox ends Catherine Cornaro's reign on 26 February 1489; the body text says she abdicated and sold the administration to Venice on 14 March 1489."
+do = ["owner famagosta venezia"]
+sources = [
+  { title = "Catherine Cornaro (Wikipedia)", url = "https://en.wikipedia.org/wiki/Catherine_Cornaro" },
+]
+
+[[event]]
+id = "granada-and-columbus-1492"
+date = "1492-01-02"
+end = "1492-10-12"
+category = "west"
+title_en = "Granada falls; Columbus sails west"
+title_it = "Cade Granada; Colombo naviga verso ovest"
+text_en = "On 2 January 1492 the Emirate of Granada surrendered to Ferdinand and Isabella, ending Muslim rule in Spain; in April, at the camp of Santa Fe, they agreed terms with the Genoese Christopher Columbus. He sailed from Palos on 3 August and reached an island of the Bahamas on 12 October, opening the Atlantic to Castile."
+text_it = "Il 2 gennaio 1492 l'Emirato di Granada si arrese a Ferdinando e Isabella, mettendo fine al dominio musulmano in Spagna; ad aprile, nell'accampamento di Santa Fe, i sovrani firmarono gli accordi con il genovese Cristoforo Colombo. Egli salpò da Palos il 3 agosto e il 12 ottobre raggiunse un'isola delle Bahamas, aprendo l'Atlantico alla Castiglia."
+fiction_title_en = "The last emirate falls; a ship sails west"
+fiction_title_it = "Cade l'ultimo emirato; una nave fa vela a ovest"
+fiction_en = "The last Muslim kingdom of the far west surrenders, and its conquerors send a foreign captain across the ocean. He returns with news of unknown lands."
+fiction_it = "L'ultimo regno musulmano del lontano occidente si arrende, e i suoi conquistatori mandano un capitano straniero oltre l'oceano. Egli torna con notizie di terre sconosciute."
+places = ["malaga", "cadice", "valenza", "lisbona", "genova"]
+date_note = "Treaty of Granada 25 November 1491; surrender 2 January 1492; Capitulations of Santa Fe 17 April 1492; Columbus left Palos 3 August and landed on 12 October 1492; he reached Lisbon on 4 March and Palos on 15 March 1493."
+do = ["owner malaga castile"]
+sources = [
+  { title = "Fall of Granada (Wikipedia)", url = "https://en.wikipedia.org/wiki/Fall_of_Granada" },
+  { title = "Voyages of Christopher Columbus (Wikipedia)", url = "https://en.wikipedia.org/wiki/Voyages_of_Christopher_Columbus" },
+]
+
+[[event]]
+id = "gama-reaches-calicut"
+date = "1498-05-20"
+end = "1499-09"
+category = "portugal"
+title_en = "Vasco da Gama reaches Calicut"
+title_it = "Vasco da Gama arriva a Calicut"
+text_en = "Vasco da Gama's fleet, sent round Africa by King Manuel I, anchored near Calicut on the Malabar coast on 20 May 1498. His ships returned to Lisbon in July-September 1499 with a small cargo of pepper and spices, proving that Portugal could buy spices at the source without passing through Egypt."
+text_it = "La flotta di Vasco da Gama, mandata da re Manuele I attorno all'Africa, gettò l'ancora vicino a Calicut, sulla costa del Malabar, il 20 maggio 1498. Le sue navi tornarono a Lisbona tra luglio e settembre 1499 con un piccolo carico di pepe e spezie, dimostrando che il Portogallo poteva comprare le spezie all'origine senza passare per l'Egitto."
+fiction_title_en = "Strangers reach the pepper coast"
+fiction_title_it = "Stranieri sulla costa del pepe"
+fiction_en = "Ships from the far west, having sailed round a continent, drop anchor at the pepper coast. When they return home, rumours reach our exchange."
+fiction_it = "Navi venute dal lontano occidente, dopo aver doppiato un continente, gettano l'ancora sulla costa del pepe. Quando tornano in patria, le voci arrivano alla nostra piazza."
+places = ["lisbona"]
+date_note = "Gama left Lisbon on 8 July 1497 and reached Kappad near Calicut on 20 May 1498. Nicolau Coelho's Berrio was back in Lisbon on 10 July 1499; Gama himself arrived on 29 August (Barros) or early September 1499."
+do = ["price venezia spice mul 1.1 for 4"]
+sources = [
+  { title = "Vasco da Gama (Wikipedia)", url = "https://en.wikipedia.org/wiki/Vasco_da_Gama" },
+]
+
+[[event]]
+id = "zonchio-and-lepanto-1499"
+date = "1499-08-12"
+end = "1499-08-25"
+category = "war-ottoman"
+title_en = "Defeat at Zonchio; Lepanto lost"
+title_it = "Sconfitta allo Zonchio; perduta Lepanto"
+text_en = "In August 1499 the Venetian fleet under Antonio Grimani failed to stop Kemal Reis's Ottoman fleet off Zonchio (Navarino); Andrea Loredan died when his carrack burned with an Ottoman ship. The Ottoman fleet reached Lepanto, which surrendered, and Grimani was brought home in chains."
+text_it = "Nell'agosto 1499 la flotta veneziana di Antonio Grimani non riuscì a fermare la flotta ottomana di Kemal Reis davanti allo Zonchio (Navarino); Andrea Loredan morì quando la sua caracca bruciò insieme a una nave ottomana. La flotta ottomana raggiunse Lepanto, che si arrese, e Grimani fu riportato a Venezia in catene."
+fiction_title_en = "A fleet that would not fight"
+fiction_title_it = "Una flotta che non volle combattere"
+fiction_en = "Our great fleet meets the sultan's off a sandy bay and, for lack of a firm command, lets it pass. A fortress on the gulf surrenders and the admiral comes home in chains."
+fiction_it = "La nostra grande flotta incontra quella del sultano presso una baia sabbiosa e, per mancanza di un comando deciso, la lascia passare. Una fortezza sul golfo si arrende e l'ammiraglio torna a casa in catene."
+places = ["modone", "corone", "corfu", "venezia"]
+date_note = "The battle of Zonchio (Sapienza) was fought on 12, 20, 22 and 25 August 1499. Lepanto surrendered soon after the Ottoman fleet entered its gulf on 25 August; no fetched source gives the day (one search result gives 24 August, others late August)."
+do = ["risk ionian mul 2 for 16", "risk aegean mul 1.8 for 16", "loan venetian 0.08", "trade alessandria mul 0.7 for 16", "close costantinopoli for 16"]
+sources = [
+  { title = "Battle of Zonchio (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Zonchio" },
+  { title = "Ottoman-Venetian War (1499-1503) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Venetian_War_(1499%E2%80%931503)" },
+  { title = "Seconda guerra turco-veneziana (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Seconda_guerra_turco-veneziana" },
+]
+
+[[event]]
+id = "modon-and-coron-lost"
+date = "1500-08-09"
+end = "1500-08-16"
+category = "war-ottoman"
+title_en = "Modon and Coron, the 'eyes of the Republic', are lost"
+title_it = "Perdute Modone e Corone, gli 'occhi della Repubblica'"
+text_en = "In August 1500 the Ottomans, led by Bayezid II and Kemal Reis, took Modon on 9 August and Coron on 16 August. The two ports had been the stopping place of every Venetian convoy to the Levant for three centuries, and their loss pushed galleys onto Corfu, Zante and Candia."
+text_it = "Nell'agosto 1500 gli Ottomani, guidati da Bayezid II e Kemal Reis, presero Modone il 9 agosto e Corone il 16 agosto. I due porti erano stati per tre secoli lo scalo di ogni convoglio veneziano diretto in Levante, e la loro perdita spinse le galere verso Corfù, Zante e Candia."
+fiction_title_en = "The two eyes are put out"
+fiction_title_it = "Si spengono i due occhi"
+fiction_en = "The twin harbours where every convoy stopped for water and news fall in a single week. Our galleys must find new havens on a longer, harder road."
+fiction_it = "I due porti gemelli dove ogni convoglio si fermava per l'acqua e le notizie cadono in una sola settimana. Le nostre galere devono trovare nuovi ripari su una strada più lunga e dura."
+places = ["modone", "corone", "corfu", "candia"]
+date_note = "Bombardment of Modon from 20 July; Modon capitulated on 9 August and Coron was captured on 16 August 1500 (Wikipedia, Battle of Modon 1500). Navarino also fell in August 1500 according to Italian Wikipedia."
+do = ["owner modone ottoman", "owner corone ottoman", "seize modone", "seize corone", "close modone", "close corone"]
+sources = [
+  { title = "Battle of Modon (1500) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Modon_(1500)" },
+  { title = "Seconda guerra turco-veneziana (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Seconda_guerra_turco-veneziana" },
+]
+
+[[event]]
+id = "first-portuguese-spice-fleet"
+date = "1501-06-23"
+end = "1501-07-27"
+category = "portugal"
+title_en = "Cabral's ships unload spices at Lisbon"
+title_it = "Le navi di Cabral scaricano spezie a Lisbona"
+text_en = "The ships of Pedro Álvares Cabral's armada returned to Lisbon in June and July 1501 with cargoes of pepper and other spices bought in India, despite the massacre of the Portuguese trading post at Calicut in December 1500. The spices were stored in the king's warehouses and sold at a large profit, and letters spread the news across Europe."
+text_it = "Le navi dell'armata di Pedro Álvares Cabral tornarono a Lisbona tra giugno e luglio 1501 con carichi di pepe e altre spezie comprate in India, nonostante il massacro della fattoria portoghese di Calicut nel dicembre 1500. Le spezie furono depositate nei magazzini del re e vendute con grande profitto, e le lettere diffusero la notizia in tutta Europa."
+fiction_title_en = "Pepper by the ocean road"
+fiction_title_it = "Pepe per la via dell'oceano"
+fiction_en = "A fleet returns to an Atlantic capital with holds full of pepper bought at the source. Northern buyers start to ask why they should still come to us."
+fiction_it = "Una flotta torna in una capitale atlantica con le stive piene di pepe comprato all'origine. I compratori del nord cominciano a chiedersi perché venire ancora da noi."
+places = ["lisbona", "anversa", "venezia"]
+date_note = "Cabral's fleet (left Lisbon 9 March 1500) came back in stages: Anunciada on 23 June 1501, Cabral on 21 July, others on 25 and 27 July 1501."
+do = ["price lisbona spice mul 0.6", "price sluis spice mul 0.85", "price antona spice mul 0.85", "price londra spice mul 0.85"]
+sources = [
+  { title = "2nd Portuguese India Armada (Cabral, 1500) (Wikipedia)", url = "https://en.wikipedia.org/wiki/2nd_Portuguese_India_Armada_(Cabral,_1500)" },
+]
+
+[[event]]
+id = "priuli-hears-the-news"
+date = "1501-07"
+category = "trade"
+title_en = "Priuli foresees the ruin of Venice's spice trade"
+title_it = "Priuli prevede la rovina del commercio veneziano delle spezie"
+text_en = "In July 1501, as news of the Portuguese voyages to India spread in Venice, the diarist Girolamo Priuli noted that many still doubted it. He wrote that if the voyages continued, the King of Portugal could become 'the king of money', since all Europe's merchants would buy spices at Lisbon, and Venice would be 'like a baby without his mother's milk'."
+text_it = "Nel luglio 1501, mentre a Venezia si diffondevano le notizie dei viaggi portoghesi in India, il diarista Girolamo Priuli annotava che molti ancora non ci credevano. Scrisse che, se i viaggi fossero continuati, il re di Portogallo sarebbe potuto diventare il 're dei denari', perché tutti i mercanti d'Europa avrebbero comprato le spezie a Lisbona, e Venezia sarebbe rimasta come un bambino senza il latte della madre."
+fiction_title_en = "Bad news on the exchange"
+fiction_title_it = "Brutte notizie sulla piazza"
+fiction_en = "Letters from the far west reach the exchange: spices have come by the ocean. A wise merchant writes in his diary that the city's fortune may be ending."
+fiction_it = "Arrivano in piazza lettere dal lontano occidente: le spezie sono giunte per l'oceano. Un mercante saggio scrive nel suo diario che la fortuna della città potrebbe finire."
+places = ["venezia", "lisbona"]
+date_note = "Giraudo (2025), citing Fulin's 1881 study of Priuli's diaries: rumours were recorded by Priuli in August 1499; the official report on Gama's voyage reached Venice only in March 1501; in July 1501 news circulated in Venice of the losses of Cabral's fleet; envoy Pietro Pasqualigo reported from Lisbon in June 1501. Priuli's well-known prophecy of Venice's ruin is quoted by Giraudo in translation."
+do = ["price venezia pepper mul 1.5 for 4", "trade alessandria mul 0.7", "trade beirut mul 0.8", "reserve alessandria add -500", "reserve beirut add -400"]
+sources = [
+  { title = "Alessandro Giraudo, 'Cannons, spices, timber and diplomacy: the conflict between Venice-Mamluks and the Portuguese Empire', Nuova Antologia Militare 23 (2025)", url = "https://www.nam-sism.org/Articoli/Articoli%202025/NAM%2023%20articoli/NAM%20n.23%20INS.%203%20GIRAUDO%20The%20Conflict%20between%20Venice-Mamluks%20and%20the%20Portuguese%20Empire.pdf" },
+  { title = "Girolamo Priuli (1476-1547) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Girolamo_Priuli_(1476%E2%80%931547)" },
+  { title = "Renato Fulin, 'Girolamo Priuli e i suoi diari', Archivio veneto 22 (1881)" },
+]
+
+[[event]]
+id = "giunta-alle-spezierie"
+date = "1502-12-05"
+category = "venice"
+title_en = "Venice creates a commission on the spice crisis"
+title_it = "Venezia crea la Giunta alle spezierie"
+text_en = "On 5 December 1502, with spices growing scarce in Alexandria and Beirut, Venice set up a special commission to advise the Council of Ten on the crisis. Its first step was to send Benedetto Sanudo to the Mamluk sultan to urge action against the Portuguese, but he obtained only words of friendship."
+text_it = "Il 5 dicembre 1502, mentre le spezie si facevano scarse ad Alessandria e Beirut, Venezia istituì una giunta speciale per consigliare il Consiglio dei Dieci sulla crisi. Il primo passo fu mandare Benedetto Sanudo dal sultano mamelucco per sollecitarlo ad agire contro i portoghesi, ma ottenne solo parole di amicizia."
+fiction_title_en = "A council for the spice crisis"
+fiction_title_it = "Un consiglio per la crisi delle spezie"
+fiction_en = "The government forms a secret committee to save the spice trade. Its envoy to the sultan returns with fine words and nothing more."
+fiction_it = "Il governo forma un comitato segreto per salvare il commercio delle spezie. Il suo inviato presso il sultano torna con belle parole e nient'altro."
+places = ["venezia", "alessandria"]
+date_note = "Date from Giraudo (2025). Venetian documents use the more veneto calendar (year starting 1 March), but December dates are not affected. Its envoy Benedetto Sanudo met the sultan in May 1503."
+do = []
+who = "venetian"
+sources = [
+  { title = "Alessandro Giraudo, 'Cannons, spices, timber and diplomacy' (Nuova Antologia Militare, 2025)", url = "https://www.nam-sism.org/Articoli/Articoli%202025/NAM%2023%20articoli/NAM%20n.23%20INS.%203%20GIRAUDO%20The%20Conflict%20between%20Venice-Mamluks%20and%20the%20Portuguese%20Empire.pdf" },
+]
+[[event.option]]
+id = "envoy"
+label_en = "Pay towards the Giunta's envoy to the Sultan"
+label_it = "Contribuire all'ambasciatore della Giunta presso il Sultano"
+do = ["cash me add -150", "honour me add 1"]
+ai = 0.6
+[[event.option]]
+id = "keep"
+label_en = "Keep your ducats"
+label_it = "Tenersi i ducati"
+do = []
+ai = 1.0
+
+[[event]]
+id = "peace-with-bayezid-1503"
+date = "1503-05-20"
+category = "war-ottoman"
+title_en = "Peace with Bayezid II"
+title_it = "Pace con Bayezid II"
+text_en = "The war of 1499-1503 ended with a peace sworn by the sultan in March and by Doge Agostino Barbarigo on 20 May 1503. Venice recognised the loss of Modon, Coron, Lepanto and Durazzo, kept Cephalonia and Ithaca, and reopened its trade with the Ottoman Empire."
+text_it = "La guerra del 1499-1503 si chiuse con una pace giurata dal sultano a marzo e dal doge Agostino Barbarigo il 20 maggio 1503. Venezia riconobbe la perdita di Modone, Corone, Lepanto e Durazzo, conservò Cefalonia e Itaca e riaprì i commerci con l'Impero ottomano."
+fiction_title_en = "Peace sworn on two books"
+fiction_title_it = "Una pace giurata su due libri"
+fiction_en = "The sultan swears on his holy book and our prince on his. The lost harbours stay lost, but the ships can sail again."
+fiction_it = "Il sultano giura sul suo libro sacro e il nostro principe sul suo. I porti perduti restano perduti, ma le navi possono tornare a navigare."
+places = ["costantinopoli", "corfu", "candia", "venezia"]
+date_note = "English Wikipedia: armistice by the end of 1502, peace in 1503. Italian Wikipedia: the sultan swore the peace in Constantinople on 20 March 1503 and Doge Agostino Barbarigo in Venice on 20 May 1503. Some accounts date the signing to 14 December 1502 (not verified). English Wikipedia lists Cephalonia and Ithaca as going to Venice; Italian Wikipedia's wording on the islands is ambiguous and mentions a yearly tribute of 500 ducats."
+do = ["open costantinopoli"]
+sources = [
+  { title = "Ottoman-Venetian War (1499-1503) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Ottoman%E2%80%93Venetian_War_(1499%E2%80%931503)" },
+  { title = "Seconda guerra turco-veneziana (Wikipedia, Italian)", url = "https://it.wikipedia.org/wiki/Seconda_guerra_turco-veneziana" },
+]
+
+[[event]]
+id = "empty-galleys-and-suez-canal"
+date = "1504-02-05"
+end = "1504-03"
+category = "trade"
+title_en = "Galleys come home empty; Venice thinks of a Suez canal"
+title_it = "Le galere tornano vuote; Venezia pensa a un canale di Suez"
+text_en = "On 5 February 1504 three Venetian galleys came back from Alexandria without spices, causing panic on the Rialto. In March the Council of Ten prepared a secret proposal to the Mamluk sultan to dig a canal from the Red Sea toward the Nile and the Mediterranean, guarded by two fortresses, but at the last moment the clause was withdrawn for fear of scandal."
+text_it = "Il 5 febbraio 1504 tre galere veneziane tornarono da Alessandria senza spezie, seminando il panico a Rialto. A marzo il Consiglio dei Dieci preparò una proposta segreta al sultano mamelucco per scavare un canale dal Mar Rosso verso il Nilo e il Mediterraneo, difeso da due fortezze, ma all'ultimo momento la clausola fu ritirata per timore di scandalo."
+fiction_title_en = "Empty holds and a bold plan"
+fiction_title_it = "Stive vuote e un piano audace"
+fiction_en = "The spice galleys return with empty holds. In secret, the council drafts a plan to cut a canal between two seas, then loses its nerve."
+fiction_it = "Le galere delle spezie tornano con le stive vuote. In segreto, il consiglio prepara un piano per tagliare un canale tra due mari, poi si tira indietro."
+places = ["alessandria", "beirut", "venezia"]
+date_note = "Giraudo (2025): on 5 February 1504 three Venetian galleys returned with no spices from Alexandria; on 9 March the Giunta decided to send agents to Lisbon and Cairo; on 24 March the Council of Ten drew up instructions including a canal from the Red Sea, but the canal clause was struck out before delivery. Venetian dates of January-February may be more veneto (Venetian year), so '5 February 1504' could in theory mean 1505; Giraudo presents it as 1504. Horii (2003) separately records high prices in 1503-1504."
+do = ["price alessandria spice mul 2 for 2", "trade alessandria mul 0.3 for 2", "trade beirut mul 0.5 for 2"]
+sources = [
+  { title = "Alessandro Giraudo, 'Cannons, spices, timber and diplomacy' (Nuova Antologia Militare, 2025)", url = "https://www.nam-sism.org/Articoli/Articoli%202025/NAM%2023%20articoli/NAM%20n.23%20INS.%203%20GIRAUDO%20The%20Conflict%20between%20Venice-Mamluks%20and%20the%20Portuguese%20Empire.pdf" },
+  { title = "Yutaka Horii, 'The Mamluk Sultan Qansuh al-Ghawri (1501-16) and the Venetians in Alexandria', Orient 38 (2003)", url = "https://www.jstage.jst.go.jp/article/orient1960/38/0/38_0_178/_pdf" },
+]
+
+[[event]]
+id = "alexandria-crisis-1505"
+date = "1505-05"
+end = "1507"
+category = "mamluk"
+title_en = "Venetian consul chained in Cairo; galleys flee Alexandria empty"
+title_it = "Il console veneziano in catene al Cairo; le galere fuggono vuote da Alessandria"
+text_en = "Sultan Qansuh al-Ghawri, short of money as the Portuguese cut the spice supply, demanded that the Venetian galleys buy his pepper at 192 ducats a sporta, far above the market. When they refused he had the consul and merchants chained and imprisoned in Cairo; the galleys slipped away without cargo, reaching Venice in May 1505, and trade stopped until a settlement in 1507."
+text_it = "Il sultano Qansuh al-Ghawri, a corto di denaro mentre i portoghesi tagliavano i rifornimenti di spezie, pretese che le galere veneziane comprassero il suo pepe a 192 ducati la sporta, molto sopra il mercato. Al rifiuto fece incatenare e imprigionare al Cairo il console e i mercanti; le galere fuggirono senza carico, arrivando a Venezia nel maggio 1505, e i commerci si fermarono fino a un accordo nel 1507."
+fiction_title_en = "Merchants in chains"
+fiction_title_it = "Mercanti in catene"
+fiction_en = "The sultan demands an impossible price for his pepper. When our merchants refuse, he chains our consul; the galleys escape under the guns of his fortress with empty holds."
+fiction_it = "Il sultano pretende per il suo pepe un prezzo impossibile. Quando i nostri mercanti rifiutano, fa incatenare il console; le galere fuggono sotto i cannoni della sua fortezza con le stive vuote."
+places = ["alessandria", "venezia"]
+date_note = "Horii (2003, from Venetian archives): the galleys sent at the end of 1504 were ordered to buy 460 sporte of the sultan's pepper at 192 ducats; al-Ghawri detained them, and the consul and merchants were taken to Cairo, chained and imprisoned. The galley captain left without clearance and with no cargo, reaching Venice in May 1505; trade was interrupted until an agreement in 1507 (new consul arrived 9 September 1507)."
+do = ["close alessandria for 8", "seize alessandria share 0.5"]
+sources = [
+  { title = "Yutaka Horii, 'The Mamluk Sultan Qansuh al-Ghawri (1501-16) and the Venetians in Alexandria', Orient 38 (2003)", url = "https://www.jstage.jst.go.jp/article/orient1960/38/0/38_0_178/_pdf" },
+]
+
+[[event]]
+id = "league-of-cambrai"
+date = "1508-12-10"
+category = "venice"
+title_en = "The League of Cambrai is formed against Venice"
+title_it = "Si forma la Lega di Cambrai contro Venezia"
+text_en = "On 10 December 1508 the Emperor Maximilian, Louis XII of France, Ferdinand of Aragon and Pope Julius II, joined by Ferrara, Mantua and others, agreed at Cambrai to attack Venice and divide its mainland and Apulian ports among themselves. In April 1509 the pope placed Venice under interdict."
+text_it = "Il 10 dicembre 1508 l'imperatore Massimiliano, Luigi XII di Francia, Ferdinando d'Aragona e papa Giulio II, con Ferrara, Mantova e altri, si accordarono a Cambrai per attaccare Venezia e dividersi i suoi domini di terraferma e i porti pugliesi. Nell'aprile 1509 il papa colpì Venezia con l'interdetto."
+fiction_title_en = "All against the republic"
+fiction_title_it = "Tutti contro la repubblica"
+fiction_en = "The great powers, old enemies of one another, sign a secret pact to partition our lands. The pontiff adds his curse."
+fiction_it = "Le grandi potenze, nemiche tra loro da sempre, firmano un patto segreto per spartirsi le nostre terre. Il pontefice aggiunge la sua maledizione."
+places = ["venezia"]
+date_note = "Sources agree on 10 December 1508. Julius II put Venice under interdict on 27 April 1509."
+do = ["loan venetian 0.1", "risk adriatic mul 1.3", "price venezia all mul 0.95 for 4"]
+sources = [
+  { title = "League of Cambrai (Wikipedia)", url = "https://en.wikipedia.org/wiki/League_of_Cambrai" },
+]
+
+[[event]]
+id = "battle-of-diu-1509"
+date = "1509-02-03"
+category = "portugal"
+title_en = "The Portuguese destroy the Mamluk fleet at Diu"
+title_it = "I portoghesi distruggono la flotta mamelucca a Diu"
+text_en = "A Mamluk fleet, built with ships, shipwrights and gunners supplied by Venice and joined by Gujarati and Calicut vessels, was destroyed by the Portuguese viceroy Francisco de Almeida at Diu on 3 February 1509. Portugal won control of the Indian Ocean sea lanes, and the Red Sea spice route to Alexandria never recovered its old volume."
+text_it = "Una flotta mamelucca, costruita con navi, maestri d'ascia e bombardieri forniti da Venezia e affiancata da navi del Gujarat e di Calicut, fu distrutta dal viceré portoghese Francisco de Almeida a Diu il 3 febbraio 1509. Il Portogallo ottenne il controllo delle rotte dell'Oceano Indiano, e la via delle spezie del Mar Rosso verso Alessandria non tornò più ai volumi di prima."
+fiction_title_en = "Defeat in the far ocean"
+fiction_title_it = "Sconfitta nell'oceano lontano"
+fiction_en = "The sultan's fleet, built with our help, is destroyed by the westerners in a distant harbour. The spice road through his lands will not come back."
+fiction_it = "La flotta del sultano, costruita con il nostro aiuto, è distrutta dagli occidentali in un porto lontano. La via delle spezie attraverso le sue terre non tornerà più."
+places = ["alessandria", "beirut", "lisbona", "venezia"]
+date_note = "Sources agree on 3 February 1509."
+do = ["price alessandria spice mul 1.3", "price beirut spice mul 1.2", "trade alessandria mul 0.8"]
+sources = [
+  { title = "Battle of Diu (1509) (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Diu_(1509)" },
+]
+
+[[event]]
+id = "battle-of-agnadello"
+date = "1509-05-14"
+category = "venice"
+title_en = "Venice is routed at Agnadello"
+title_it = "Venezia è sconfitta ad Agnadello"
+text_en = "On 14 May 1509 the French army of Louis XII destroyed the Venetian army at Agnadello, killing more than 4,000 men; within weeks Venice lost most of its mainland empire. Venetian state bonds fell from 102 to 40 per cent of face value, and the republic had to fight for its survival."
+text_it = "Il 14 maggio 1509 l'esercito francese di Luigi XII distrusse quello veneziano ad Agnadello, uccidendo oltre 4.000 uomini; in poche settimane Venezia perse gran parte dei domini di terraferma. I titoli del debito veneziano scesero dal 102 al 40 per cento del valore nominale, e la repubblica dovette lottare per sopravvivere."
+fiction_title_en = "Disaster on land"
+fiction_title_it = "Disastro in terraferma"
+fiction_en = "Our army is broken in a single afternoon on the plain. Cities on the mainland open their gates to the enemy, and our bonds lose half their value."
+fiction_it = "Il nostro esercito è spezzato in un solo pomeriggio nella pianura. Le città di terraferma aprono le porte al nemico, e i nostri titoli perdono metà del loro valore."
+places = ["venezia"]
+date_note = "Sources agree on 14 May 1509."
+do = ["loan venetian 0.1", "price venezia all mul 0.9 for 4"]
+sources = [
+  { title = "Battle of Agnadello (Wikipedia)", url = "https://en.wikipedia.org/wiki/Battle_of_Agnadello" },
+  { title = "League of Cambrai (Wikipedia)", url = "https://en.wikipedia.org/wiki/League_of_Cambrai" },
+]

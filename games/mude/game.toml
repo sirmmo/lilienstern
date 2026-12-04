@@ -1,0 +1,144 @@
+# Le Mude: Venetian and Genoese sea trade, about 1400 to 1509.
+#
+# The houses players and the computer play, the numbers of the game (every one a parameter), and
+# the later starts. The world (ports, lanes, voyages, goods, history) is in world/, shared with
+# other games. See docs/MUDE.md for the rules and the sources.
+
+[params]
+start_ducats = 8000        # a substantial merchant: Andrea Barbarigo left about 15,000 (Lane 1944)
+honour_value = 75          # ducats an honour point counts for in the final standing
+spread = 0.04              # between buying and selling
+impact = 0.3               # how much buying a market's depth moves its price
+reversion = 0.3            # prices go back this share of the way each season
+volatility = 0.05
+muda_premium = 0.10        # "fleets and fairs": prices up while the galleys are in port (Lane 1966)
+commission = 0.04          # a commission agent's cut (no fattore of one's own)
+fattore_commission = 0.015  # a fattore's (Lane 1944: commissions of 1-3%)
+fattore_outfit = 150
+fattore_salary = 60        # a season; half in one's own city's colonies
+overdraft = 0.03           # a season, on a negative balance
+monte_interest = 0.0125    # a season (5% a year) on forced loans
+monte_value = 0.6          # what Monte credits fetched on the market
+stop_days = 2
+hazard = 0.002             # trouble on a day at sea, before the sea's danger and the season
+winter = 2.5
+convoy_guard = 0.45        # armed galleys in convoy
+storm_share = 0.6
+storm_sinks = 0.2
+corsairs_take_galley = 0.12
+corsairs_take_ship = 0.25
+premium_margin = 1.35      # underwriters: about 3% for galleys, 10% for ships (Doumerc 1996)
+premium_fee = 0.01
+bid_step = 25
+end_goods = 0.9
+plague_kills_fattore = 0.2
+quarantine_days = 20       # the Lazzaretto (1423)
+
+
+# Starts: the year a game may begin (always in spring), and the situation then.
+[[start]]
+year = 1400
+title_en = "After Chioggia"
+title_it = "Dopo Chioggia"
+text_en = "Venice and Genoa are recovering from the War of Chioggia, Genoa is ruled by a French governor, and both republics still trade freely through the Straits to Pera, Caffa and Tana. In Syria, Timur's army is about to sack Aleppo and Damascus, and plague has returned to the Adriatic."
+text_it = "Venezia e Genova si stanno riprendendo dalla guerra di Chioggia, Genova è retta da un governatore francese e le due repubbliche commerciano ancora liberamente attraverso gli Stretti fino a Pera, Caffa e la Tana. In Siria l'esercito di Tamerlano sta per saccheggiare Aleppo e Damasco, e la peste è tornata nell'Adriatico."
+
+[[start]]
+year = 1430
+title_en = "Monopoly and lost Thessalonica"
+title_it = "Monopolio e Tessalonica perduta"
+text_en = "Venice has just lost Thessalonica to Murad II and must make peace, while Sultan Barsbay forces its merchants in Alexandria to buy his pepper at fixed prices. Genoa belongs to the Duke of Milan, and a new war between Venice and Milan's Genoese fleet is close."
+text_it = "Venezia ha appena perso Tessalonica a favore di Murad II e deve fare la pace, mentre il sultano Barsbay costringe i suoi mercanti ad Alessandria a comprare il suo pepe a prezzi fissi. Genova appartiene al duca di Milano, e una nuova guerra tra Venezia e la flotta genovese di Milano è vicina."
+
+[[start]]
+year = 1450
+title_en = "On the eve"
+title_it = "Alla vigilia"
+text_en = "Constantinople is a shrunken city under its last emperor, with Venetian and Genoese quarters on either side of the Golden Horn; the young Mehmed II will soon be sultan. Pepper is cheap at Venice, the galleys sail every year, and the Genoese of Pera and Caffa still hold the Black Sea trade."
+text_it = "Costantinopoli è una città ridotta sotto il suo ultimo imperatore, con i quartieri veneziano e genovese sulle due rive del Corno d'Oro; il giovane Maometto II sarà presto sultano. Il pepe a Venezia costa poco, le galee partono ogni anno, e i Genovesi di Pera e Caffa tengono ancora il commercio del Mar Nero."
+
+[[start]]
+year = 1470
+title_en = "The long Turkish war"
+title_it = "La lunga guerra turca"
+text_en = "Venice has been at war with the Ottomans since 1463, its trade in Ottoman ports is cut off, and Negroponte is about to fall. The pope sells Tolfa alum and forbids Turkish alum, while Caffa and Tana have only a few years left."
+text_it = "Venezia è in guerra con gli Ottomani dal 1463, i suoi commerci nei porti ottomani sono interrotti e Negroponte sta per cadere. Il papa vende l'allume della Tolfa e vieta quello turco, mentre a Caffa e alla Tana restano pochi anni."
+
+[[start]]
+year = 1490
+title_en = "Venetian Cyprus, Portuguese Cape"
+title_it = "Cipro veneziana, Capo portoghese"
+text_en = "Venice has just taken Cyprus from Caterina Cornaro and its galleys reach Alexandria, Beirut, Barbary and Flanders, but Dias has shown that ships can sail round Africa. Bruges is in decline after its revolt against Maximilian, and in two years Granada will fall and Columbus will sail."
+text_it = "Venezia ha appena preso Cipro da Caterina Cornaro e le sue galere raggiungono Alessandria, Beirut, la Barberia e le Fiandre, ma Dias ha dimostrato che si può circumnavigare l'Africa. Bruges è in declino dopo la rivolta contro Massimiliano, e tra due anni cadrà Granada e Colombo prenderà il mare."
+
+# Houses: real merchant families of Venice and Genoa, as rival houses (not their history). The
+# shields are simplified from the families' arms: a partition and two tinctures.
+[[house]]
+id = "contarini"
+name = "Ca' Contarini"
+city = "venezia"
+color = "#2b5c9e"
+arms = "bendy:or:azure"
+
+[[house]]
+id = "corner"
+name = "Ca' Corner"
+city = "venezia"
+color = "#b8892a"
+arms = "perfess:or:azure"
+
+[[house]]
+id = "morosini"
+name = "Ca' Morosini"
+city = "venezia"
+color = "#6a3d9a"
+arms = "bend:or:azure"
+
+[[house]]
+id = "dandolo"
+name = "Ca' Dandolo"
+city = "venezia"
+color = "#a3302a"
+arms = "perfess:argent:gules"
+
+[[house]]
+id = "pisani"
+name = "Ca' Pisani"
+city = "venezia"
+color = "#2d7a55"
+arms = "perpale:argent:gules"
+
+[[house]]
+id = "barbarigo"
+name = "Ca' Barbarigo"
+city = "venezia"
+color = "#3f8a96"
+arms = "bend:argent:azure"
+
+[[house]]
+id = "doria"
+name = "Casa Doria"
+city = "genova"
+color = "#222222"
+arms = "perfess:or:argent:eagle"
+
+[[house]]
+id = "spinola"
+name = "Casa Spinola"
+city = "genova"
+color = "#c2562b"
+arms = "fesschequy:or:gules"
+
+[[house]]
+id = "grimaldi"
+name = "Casa Grimaldi"
+city = "genova"
+color = "#8c2b4b"
+arms = "lozengy:argent:gules"
+
+[[house]]
+id = "fieschi"
+name = "Casa Fieschi"
+city = "genova"
+color = "#4b6a9b"
+arms = "bendy:argent:azure"

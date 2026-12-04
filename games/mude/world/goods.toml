@@ -1,0 +1,457 @@
+# The goods of Le Mude: each with the unit it was traded in (and its rough weight), whether it was
+# a fine good (merci sottili, reserved to the galleys for Venetians), the depth of its markets
+# (units a season before a purchase moves the price by about a third) and its price at each port
+# where it was traded, ducats a unit, about 1450. The timeline moves them (Barsbay's monopoly, the
+# Portuguese pepper). Spices and silver rest on published prices (Lane 1968, Ashtor 1976, Arbel
+# 2004); most others are the game's estimates, said so in each note. No people: the slave trade
+# of Tana and Caffa is acknowledged in the history and the docs, never traded.
+
+[[good]]
+id = "pepper"
+name_en = "Pepper"
+name_it = "Pepe"
+unit_en = "carica"
+unit_it = "carica"
+kg = 120
+fine = true
+group = "spice"
+depth = 600
+note = "A carica is 400 libbre sottili, about 120 kg. At Venice 40-55 ducats from the 1440s to the 1470s, rarely above 55 before 1499, then 70 (1499), 90 (1500), 130 (February 1501). At Alexandria about 35-45 a carica in ordinary years (Lane 1968; Ashtor 1976)."
+sources = [{ title = "Lane, 'Pepper Prices Before Da Gama', JEH 28 (1968)", url = "https://www.cambridge.org/core/journals/journal-of-economic-history/article/pepper-prices-before-da-gama/6C850DB458DB453869EB8F41791F02BF" }, { title = "Ashtor, 'Spice Prices in the Near East in the 15th Century', JRAS (1976)", url = "https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/spice-prices-in-the-near-east-in-the-15th-century/91D05F45BE0AF9F1D3AAB50EAE3D449E" }]
+[good.price]
+alessandria = 36
+beirut = 38
+costantinopoli = 50
+venezia = 52
+genova = 53
+sluis = 64
+antona = 66
+londra = 67
+aiguesmortes = 55
+barcellona = 56
+valenza = 56
+tunisi = 54
+tripoli = 54
+orano = 56
+lisbona = 62
+cadice = 60
+pisa = 50
+
+[[good]]
+id = "ginger"
+name_en = "Ginger"
+name_it = "Zenzero"
+unit_en = "carica"
+unit_it = "carica"
+kg = 120
+fine = true
+group = "spice"
+depth = 300
+note = "From near parity with pepper to three times its price (Freedman 2005, after Melis and Ashtor). The game's figures are estimates in that range."
+sources = [{ title = "Freedman, Spices and Late-Medieval European Ideas of Scarcity and Value, Speculum 80 (2005)" }]
+[good.price]
+alessandria = 34
+beirut = 36
+venezia = 52
+genova = 54
+sluis = 64
+antona = 66
+londra = 66
+valenza = 60
+barcellona = 60
+aiguesmortes = 60
+
+[[good]]
+id = "cinnamon"
+name_en = "Cinnamon"
+name_it = "Cannella"
+unit_en = "carica"
+unit_it = "carica"
+kg = 120
+fine = true
+group = "spice"
+depth = 150
+note = "No published series: an estimate, 1.5-3 times pepper."
+[good.price]
+alessandria = 75
+beirut = 80
+venezia = 115
+genova = 118
+sluis = 135
+londra = 138
+valenza = 130
+barcellona = 130
+
+[[good]]
+id = "cloves"
+name_en = "Cloves"
+name_it = "Garofani"
+unit_en = "carica"
+unit_it = "carica"
+kg = 120
+fine = true
+group = "spice"
+depth = 60
+note = "5-20 times pepper by weight (Freedman 2005); Ashtor found a 72% gross markup on cloves in 1418-20. The game's figures are estimates."
+[good.price]
+alessandria = 300
+beirut = 280
+venezia = 470
+genova = 480
+sluis = 540
+londra = 550
+valenza = 520
+barcellona = 520
+
+[[good]]
+id = "nutmeg"
+name_en = "Nutmeg and mace"
+name_it = "Noci moscate e macis"
+unit_en = "carica"
+unit_it = "carica"
+kg = 120
+fine = true
+group = "spice"
+depth = 60
+note = "Ashtor found a 220% markup on nutmeg in 1496-98 in some deals; the game keeps a gentler one."
+[good.price]
+alessandria = 220
+beirut = 230
+venezia = 360
+genova = 365
+sluis = 420
+londra = 430
+valenza = 400
+
+[[good]]
+id = "sugar"
+name_en = "Sugar"
+name_it = "Zucchero"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 225
+fine = false
+group = "food"
+depth = 300
+note = "The Cyprus quintal, about 225 kg. No published series: an estimate. Cyprus sugar (the Corner family's plantations at Episkopi) and Sicilian sugar."
+[good.price]
+famagosta = 19
+alessandria = 24
+beirut = 24
+candia = 24
+venezia = 33
+genova = 34
+sluis = 42
+antona = 43
+londra = 44
+valenza = 36
+palermo = 22
+
+[[good]]
+id = "cotton"
+name_en = "Cotton"
+name_it = "Cotone"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 185
+fine = false
+group = "raw"
+depth = 500
+note = "The cantaro of Syria, about 185 kg; raw cotton went on the cotton cogs in spring and autumn. Estimate (Ashtor 1983 has a series of Syrian prices, not seen)."
+[good.price]
+beirut = 17
+famagosta = 20
+alessandria = 22
+venezia = 31
+genova = 32
+
+[[good]]
+id = "silk"
+name_en = "Raw silk"
+name_it = "Seta greggia"
+unit_en = "cento libbre"
+unit_it = "cento libbre"
+kg = 30
+fine = true
+group = "luxury"
+depth = 80
+note = "A hundred libbre sottili, about 30 kg: Persian silk by Tabriz to Trebizond, Tana and Beirut. Estimate: 1-2 ducats a pound in the Levant, 1.5-3 at Venice."
+[good.price]
+tana = 105
+caffa = 110
+costantinopoli = 135
+pera = 135
+beirut = 130
+scio = 130
+venezia = 185
+genova = 185
+
+[[good]]
+id = "alum"
+name_en = "Alum"
+name_it = "Allume"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 47.6
+fine = false
+group = "raw"
+depth = 6000
+note = "The Genoese cantaro, about 47.6 kg. The dyers' mordant: Genoa's monopoly from Phocaea under the Maona of Chios, until the papal alum of Tolfa (1462). Estimate: 0.5-1.5 a cantaro at Chios, 1.5-3 in Flanders."
+[good.price]
+focea = 0.75
+scio = 0.95
+costantinopoli = 1.2
+pera = 1.2
+genova = 1.55
+venezia = 1.6
+pisa = 1.6
+sluis = 2.4
+antona = 2.3
+londra = 2.4
+cadice = 1.9
+lisbona = 2.0
+
+[[good]]
+id = "mastic"
+name_en = "Mastic"
+name_it = "Mastice"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 48
+fine = false
+group = "luxury"
+depth = 120
+note = "The resin of Chios, sold by the Maona's monopoly. No figure found: an estimate."
+[good.price]
+scio = 16
+costantinopoli = 26
+pera = 26
+alessandria = 34
+genova = 32
+venezia = 33
+sluis = 40
+antona = 40
+
+[[good]]
+id = "wax"
+name_en = "Wax"
+name_it = "Cera"
+unit_en = "migliaio"
+unit_it = "migliaio"
+kg = 477
+fine = false
+group = "raw"
+depth = 40
+note = "The migliaio grosso, 1,000 heavy pounds, about 477 kg. Estimate: 40-80 at Tana, 70-120 at Venice."
+[good.price]
+tana = 45
+caffa = 50
+costantinopoli = 60
+pera = 60
+tunisi = 55
+orano = 52
+venezia = 90
+genova = 88
+
+[[good]]
+id = "wheat"
+name_en = "Wheat"
+name_it = "Frumento"
+unit_en = "staio"
+unit_it = "staio"
+kg = 62
+fine = false
+group = "food"
+depth = 8000
+note = "The Venetian staio, about 83 litres (some 62 kg of wheat). Roughly 0.5-1 ducat in Venice in normal years, two or more in famine."
+[good.price]
+caffa = 0.32
+tana = 0.3
+costantinopoli = 0.5
+pera = 0.5
+palermo = 0.42
+messina = 0.48
+candia = 0.55
+alessandria = 0.55
+venezia = 0.85
+genova = 0.9
+
+[[good]]
+id = "malmsey"
+name_en = "Malmsey"
+name_it = "Malvasia"
+unit_en = "botte"
+unit_it = "botte"
+kg = 500
+fine = false
+group = "food"
+depth = 300
+note = "The sweet wine of Crete and the Morea. Freight alone from Crete to England fell from 8 to 3-4 ducats a barrel after about 1455 (Doumerc 1996); the prices are estimates."
+[good.price]
+candia = 6
+modone = 6.5
+venezia = 11
+genova = 11.5
+antona = 16
+londra = 17
+sluis = 16
+
+[[good]]
+id = "cloth"
+name_en = "Woollen cloth"
+name_it = "Panni di lana"
+unit_en = "pezza"
+unit_it = "pezza"
+kg = 30
+fine = false
+group = "cloth"
+depth = 500
+note = "A piece of English broadcloth, about 22 m and 30 kg: about 2-3 pounds sterling (9-14 ducats) at export in the mid-15th century; Florentine and Venetian cloth dearer."
+[good.price]
+sluis = 11.5
+londra = 10.5
+antona = 10.8
+barcellona = 13
+valenza = 13.5
+aiguesmortes = 13
+venezia = 16
+genova = 16
+alessandria = 22
+beirut = 22
+costantinopoli = 21
+pera = 21
+caffa = 22
+tana = 23
+tunisi = 19
+tripoli = 19
+orano = 19
+famagosta = 20
+scio = 19.5
+
+[[good]]
+id = "wool"
+name_en = "Wool"
+name_it = "Lana"
+unit_en = "sacco"
+unit_it = "sacco"
+kg = 165
+fine = false
+group = "raw"
+depth = 300
+note = "The English sack of 364 lb, about 165 kg: roughly 5-13 pounds sterling (25-60 ducats); Spanish wool from Valencia and Catalonia cheaper."
+[good.price]
+antona = 33
+londra = 32
+valenza = 28
+barcellona = 30
+aiguesmortes = 31
+venezia = 55
+genova = 52
+pisa = 56
+
+[[good]]
+id = "silver"
+name_en = "Silver"
+name_it = "Argento"
+unit_en = "marca"
+unit_it = "marca"
+kg = 0.2385
+fine = true
+group = "metal"
+depth = 60000
+note = "The Venetian mark, about 238.5 g, worth some 5-6.5 ducats; silver ingots sold in Alexandria at 4-5% profit (Arbel 2004). The Levant trade ran on bullion: over 240,000 ducats on the Alexandria galleys of 1498."
+sources = [{ title = "Arbel, 'The Last Decades of Venice's Trade with the Mamluks', Mamluk Studies Review 8/2 (2004)", url = "https://doi.org/10.6082/M1BG2M39" }]
+[good.price]
+venezia = 5.9
+genova = 5.95
+alessandria = 6.3
+beirut = 6.3
+costantinopoli = 6.2
+pera = 6.2
+tana = 6.35
+tunisi = 6.15
+famagosta = 6.2
+
+[[good]]
+id = "copper"
+name_en = "Copper"
+name_it = "Rame"
+unit_en = "migliaio"
+unit_it = "migliaio"
+kg = 477
+fine = false
+group = "metal"
+depth = 60
+note = "German and Flemish copper by the migliaio grosso (about 477 kg); about 954 tons were left at Alexandria in 1496 (Arbel 2004). Prices estimated."
+[good.price]
+venezia = 52
+genova = 56
+sluis = 46
+antona = 48
+alessandria = 78
+beirut = 76
+costantinopoli = 68
+tunisi = 66
+
+[[good]]
+id = "glass"
+name_en = "Murano glass"
+name_it = "Vetri di Murano"
+unit_en = "cassa"
+unit_it = "cassa"
+kg = 50
+fine = false
+group = "luxury"
+depth = 300
+note = "A crate; no price series: an estimate."
+[good.price]
+venezia = 15
+alessandria = 24
+beirut = 24
+costantinopoli = 22
+sluis = 23
+londra = 24
+antona = 23
+tunisi = 20
+valenza = 21
+
+[[good]]
+id = "dyes"
+name_en = "Dyes"
+name_it = "Tinte"
+unit_en = "cantaro"
+unit_it = "cantaro"
+kg = 45
+fine = true
+group = "dye"
+depth = 200
+note = "Indigo and brazilwood; no series: an estimate (indigo was among the dearer goods)."
+[good.price]
+alessandria = 20
+beirut = 21
+valenza = 27
+venezia = 32
+genova = 33
+sluis = 38
+londra = 39
+
+[[good]]
+id = "hides"
+name_en = "Hides"
+name_it = "Cuoi"
+unit_en = "balla"
+unit_it = "balla"
+kg = 100
+fine = false
+group = "raw"
+depth = 400
+note = "A bale of hides of the Maghreb and the Black Sea: an estimate."
+[good.price]
+tunisi = 6
+tripoli = 6
+orano = 5.5
+caffa = 5.5
+tana = 5
+venezia = 10
+genova = 10
+valenza = 8.5

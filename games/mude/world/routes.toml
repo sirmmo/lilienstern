@@ -1,0 +1,481 @@
+# The voyages of Le Mude: the seas (how dangerous each is), the legs between ports (each in a
+# sea; their lengths come from lanes.geojson), the Republic's galley lines (the mude, auctioned
+# at the incanto) and the private lines (chartered ships: the Genoese way, and Venice's cotton
+# cogs). Dates, calendars, galleys a year and cargoes follow Doumerc 1996, Hocquet 1997 and Judde
+# de Larivière 2008 (see docs/MUDE.md); freight, wages, other merchants' tonnage and reserves are
+# the game's estimates, set so that a galley's value at the incanto falls through the century as
+# the bids did (Flanders about 920 ducats a galley in 1398-1402 and 1,610 in 1424-29; Barbary from
+# its first voyage in 1436 needing a state subsidy).
+
+[[region]]
+id = "adriatic"
+name_en = "The Adriatic"
+name_it = "L'Adriatico"
+danger = 0.6
+corsairs = 0.8
+
+[[region]]
+id = "ionian"
+name_en = "The Ionian Sea"
+name_it = "Il mar Ionio"
+danger = 1.0
+corsairs = 1.2
+
+[[region]]
+id = "aegean"
+name_en = "The Archipelago"
+name_it = "L'Arcipelago"
+danger = 1.2
+corsairs = 1.6
+
+[[region]]
+id = "straits"
+name_en = "The Straits"
+name_it = "Gli Stretti"
+danger = 0.8
+corsairs = 1.0
+
+[[region]]
+id = "blacksea"
+name_en = "The Black Sea"
+name_it = "Il mar Maggiore"
+danger = 1.3
+corsairs = 0.6
+
+[[region]]
+id = "levant"
+name_en = "The Levant"
+name_it = "Il Levante"
+danger = 1.0
+corsairs = 1.1
+
+[[region]]
+id = "egypt"
+name_en = "The sea of Egypt"
+name_it = "Il mare d'Egitto"
+danger = 0.9
+corsairs = 1.0
+
+[[region]]
+id = "sicily"
+name_en = "The Sicilian channel"
+name_it = "Il canale di Sicilia"
+danger = 1.0
+corsairs = 1.3
+
+[[region]]
+id = "tyrrhenian"
+name_en = "The Tyrrhenian"
+name_it = "Il Tirreno"
+danger = 0.9
+corsairs = 1.2
+
+[[region]]
+id = "barbary"
+name_en = "The Barbary coast"
+name_it = "La costa di Barberia"
+danger = 1.3
+corsairs = 1.8
+
+[[region]]
+id = "spain"
+name_en = "The sea of Spain"
+name_it = "Il mare di Spagna"
+danger = 1.0
+corsairs = 1.4
+
+[[region]]
+id = "atlantic"
+name_en = "The Ocean"
+name_it = "L'Oceano"
+danger = 1.6
+corsairs = 0.8
+
+[[region]]
+id = "channel"
+name_en = "The Channel and Flanders"
+name_it = "La Manica e la Fiandra"
+danger = 1.2
+corsairs = 1.0
+
+[legs]
+"venezia-parenzo" = "adriatic"
+"parenzo-zara" = "adriatic"
+"zara-ragusa" = "adriatic"
+"parenzo-ragusa" = "adriatic"
+"ragusa-corfu" = "adriatic"
+"corfu-modone" = "ionian"
+"modone-corone" = "ionian"
+"modone-candia" = "aegean"
+"corone-negroponte" = "aegean"
+"negroponte-scio" = "aegean"
+"scio-focea" = "aegean"
+"scio-costantinopoli" = "straits"
+"scio-pera" = "straits"
+"negroponte-costantinopoli" = "straits"
+"costantinopoli-pera" = "straits"
+"costantinopoli-caffa" = "blacksea"
+"pera-caffa" = "blacksea"
+"caffa-tana" = "blacksea"
+"costantinopoli-trebisonda" = "blacksea"
+"caffa-trebisonda" = "blacksea"
+"candia-alessandria" = "egypt"
+"candia-rodi" = "aegean"
+"rodi-famagosta" = "levant"
+"famagosta-beirut" = "levant"
+"beirut-alessandria" = "levant"
+"rodi-scio" = "aegean"
+"candia-scio" = "aegean"
+"corfu-siracusa" = "ionian"
+"corfu-messina" = "ionian"
+"siracusa-messina" = "sicily"
+"messina-napoli" = "tyrrhenian"
+"messina-palermo" = "tyrrhenian"
+"palermo-tunisi" = "sicily"
+"siracusa-tripoli" = "barbary"
+"tripoli-tunisi" = "barbary"
+"tripoli-alessandria" = "barbary"
+"tunisi-algeri" = "barbary"
+"algeri-orano" = "barbary"
+"orano-malaga" = "spain"
+"malaga-cadice" = "atlantic"
+"cadice-lisbona" = "atlantic"
+"lisbona-antona" = "atlantic"
+"antona-sluis" = "channel"
+"sluis-londra" = "channel"
+"antona-londra" = "channel"
+"sluis-anversa" = "channel"
+"palermo-maiorca" = "spain"
+"maiorca-valenza" = "spain"
+"maiorca-barcellona" = "spain"
+"valenza-malaga" = "spain"
+"barcellona-aiguesmortes" = "spain"
+"aiguesmortes-marsiglia" = "spain"
+"marsiglia-genova" = "tyrrhenian"
+"genova-pisa" = "tyrrhenian"
+"pisa-napoli" = "tyrrhenian"
+"maiorca-algeri" = "barbary"
+"valenza-orano" = "barbary"
+"tunisi-maiorca" = "barbary"
+"genova-maiorca" = "spain"
+"napoli-palermo" = "tyrrhenian"
+"modone-siracusa" = "ionian"
+"rodi-alessandria" = "egypt"
+
+# ---------------------------------------------------------------- the Republic's galleys
+
+[[route]]
+id = "alessandria"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Alexandria"
+name_it = "Le galee d'Alessandria"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "modone", "candia", "alessandria"]
+pass = ["ragusa"]
+from = 1345
+to = 1564
+galleys = [3, 4]
+incanto = "spring"   # auctioned around May
+sail = "summer"      # out at the end of August, back for the Christmas fair
+stay = 28
+capacity = 240
+speed = 70
+freight_out = 5
+freight_back = 14
+reserve = [400, -300]
+wages = 1300
+trade = [51, 136]
+note = "Pepper above all, ginger, cinnamon, cloves, nutmeg, sugar, dyes; out, silver and gold, copper, cloth."
+
+[[route]]
+id = "beirut"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Beirut"
+name_it = "Le galee di Barutti"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "modone", "candia", "rodi", "famagosta", "beirut"]
+pass = ["ragusa", "rodi"]
+markets = ["famagosta", "beirut"]
+from = 1374
+to = 1570
+galleys = [3, 5]
+incanto = "spring"
+sail = "summer"
+stay = 25
+capacity = 240
+speed = 70
+freight_out = 5
+freight_back = 13
+reserve = [300, -300]
+wages = 1300
+trade = [51, 119]
+note = "Spices of Damascus, Persian silk, cotton, Cyprus sugar; out, bullion, copper, woollens."
+
+[[route]]
+id = "romania"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Romania and the Black Sea"
+name_it = "Le galee di Romania e del mar Maggiore"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "modone", "corone", "negroponte", "costantinopoli", "caffa", "tana"]
+pass = ["ragusa", "caffa"]
+markets = ["costantinopoli", "tana"]
+from = 1329
+to = 1499
+galleys = [3, 5]
+incanto = "spring"   # late May or early June
+sail = "summer"      # out in late July
+stay = 20
+capacity = 240
+speed = 65
+freight_out = 5
+freight_back = 11
+reserve = [250, -300]
+wages = 1200
+trade = [51, 102]
+note = "Silk of Persia, wax, furs and hides, alum; out, silver, cloth, copper. (Tana and Caffa also sold enslaved people: the game does not trade them; see the history.)"
+
+[[route]]
+id = "fiandra"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Flanders"
+name_it = "Le galee di Fiandra"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "siracusa", "messina", "palermo", "maiorca", "valenza", "malaga", "cadice", "lisbona", "antona", "sluis"]
+pass = ["ragusa", "siracusa", "valenza", "cadice"]
+markets = ["antona", "sluis"]
+from = 1315
+to = 1533
+galleys = [3, 5]
+incanto = "winter"   # early in the year
+sail = "spring"
+stay = 45
+capacity = 240
+speed = 60
+freight_out = 10
+freight_back = 9
+reserve = [500, -500]
+wages = 1600
+trade = [128, 119]
+note = "Spices, silk cloth, sweet wines, sugar and glass out; English wool and cloth, Flemish cloth, tin and copper back. A year and more away."
+
+[[route]]
+id = "aiguesmortes"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Aigues-Mortes"
+name_it = "Le galee d'Acquemorte"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "messina", "napoli", "pisa", "genova", "marsiglia", "aiguesmortes", "barcellona"]
+pass = ["ragusa", "genova", "marsiglia"]
+markets = ["aiguesmortes", "barcellona"]
+from = 1402
+to = 1494
+galleys = [1, 2]
+incanto = "winter"
+sail = "spring"
+stay = 25
+capacity = 220
+speed = 60
+freight_out = 9
+freight_back = 6
+reserve = [300, -300]
+wages = 900
+trade = [94, 60]
+note = "Spices out to Languedoc, Provence and Catalonia; wool and cloth back."
+
+[[route]]
+id = "barberia"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys of Barbary"
+name_it = "Le galee di Barberia"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "siracusa", "tripoli", "tunisi", "algeri", "orano", "malaga", "valenza"]
+pass = ["ragusa", "algeri"]
+markets = ["tripoli", "tunisi", "orano", "valenza"]
+from = 1436
+to = 1533
+galleys = [2, 3]
+incanto = "autumn"
+sail = "winter"      # at Valencia in February
+stay = 15
+capacity = 220
+speed = 60
+freight_out = 8
+freight_back = 6
+reserve = [-1200, -1500]   # the first voyage already needed a state subsidy of 1,200 ducats
+wages = 1000
+trade = [68, 68]
+note = "Spices, cloth and metals out; North African gold, hides, wax, Spanish wool and indigo back."
+
+[[route]]
+id = "trafego"
+kind = "muda"
+city = "venezia"
+name_en = "The galleys al trafego"
+name_it = "Le galee al trafego"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "messina", "palermo", "tunisi", "tripoli", "alessandria"]
+pass = ["ragusa", "palermo"]
+markets = ["tunisi", "tripoli", "alessandria"]
+from = 1460
+to = 1533
+galleys = [2, 3]
+incanto = "summer"
+sail = "autumn"
+stay = 18
+capacity = 220
+speed = 55
+freight_out = 5
+freight_back = 8
+reserve = [-200, -500]
+wages = 900
+trade = [60, 76]
+note = "The slowest of the mude: the shuttle of Muslim merchants' goods between the Maghreb and Egypt."
+
+# ---------------------------------------------------------------- private ships
+
+[[route]]
+id = "cotoni"
+kind = "private"
+city = "venezia"
+name_en = "A cotton cog to Syria"
+name_it = "Una cocca dei cotoni in Siria"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "modone", "candia", "rodi", "famagosta", "beirut"]
+pass = ["ragusa", "rodi"]
+markets = ["famagosta", "beirut"]
+from = 1300
+sail = "spring"
+stay = 25
+capacity = 400
+speed = 50
+trade = [60, 160]
+hire = 3
+risk = 1.0
+note = "Venice's cotton fleets (mude dei cotoni) of private round ships, in spring and autumn. Venetian law kept spices and fine goods for the galleys."
+
+[[route]]
+id = "candia"
+kind = "private"
+city = "venezia"
+name_en = "A round ship to Crete"
+name_it = "Una nave a Candia"
+ports = ["venezia", "parenzo", "ragusa", "corfu", "modone", "candia"]
+pass = ["ragusa"]
+from = 1300
+sail = "autumn"
+stay = 20
+capacity = 350
+speed = 50
+trade = [60, 120]
+hire = 2.5
+note = "Malmsey, sugar, cheese and grain of Venice's island."
+
+[[route]]
+id = "scio"
+kind = "private"
+city = "genova"
+name_en = "A carrack to Chios"
+name_it = "Una nave a Scio"
+ports = ["genova", "pisa", "napoli", "messina", "siracusa", "modone", "candia", "scio", "focea"]
+pass = ["pisa", "siracusa", "modone", "candia"]
+markets = ["scio", "focea"]
+from = 1346
+sail = "spring"
+stay = 25
+capacity = 600
+speed = 50
+trade = [100, 220]
+hire = 2.5
+note = "Alum of Phocaea and Chios mastic, under the Maona of the Giustiniani."
+
+[[route]]
+id = "caffa"
+kind = "private"
+city = "genova"
+name_en = "A carrack to Pera and Caffa"
+name_it = "Una nave a Pera e Caffa"
+ports = ["genova", "pisa", "napoli", "messina", "siracusa", "modone", "candia", "scio", "pera", "caffa"]
+pass = ["pisa", "siracusa", "modone", "candia"]
+markets = ["scio", "pera", "caffa"]
+from = 1300
+to = 1475
+sail = "spring"
+stay = 25
+capacity = 600
+speed = 50
+trade = [100, 220]
+hire = 3
+risk = 1.1
+note = "Grain, silk, wax, hides and furs of the Black Sea. (Caffa was also a great market of enslaved people: the game does not trade them.)"
+
+[[route]]
+id = "ponente"
+kind = "private"
+city = "genova"
+name_en = "A carrack to Southampton and Bruges"
+name_it = "Una nave in Ponente"
+ports = ["genova", "maiorca", "valenza", "malaga", "cadice", "lisbona", "antona", "sluis"]
+pass = ["maiorca", "valenza", "malaga"]
+markets = ["cadice", "lisbona", "antona", "sluis"]
+from = 1298
+sail = "spring"
+stay = 40
+capacity = 700
+speed = 50
+trade = [150, 200]
+hire = 3
+risk = 1.0
+note = "Alum and mastic of Chios, sweet wines and spices out; English wool and cloth, Flemish cloth back. Ten or eleven Genoese carracks reached Southampton every year in 1421-1458."
+
+[[route]]
+id = "levante"
+kind = "private"
+city = "genova"
+name_en = "A carrack to Alexandria"
+name_it = "Una nave ad Alessandria"
+ports = ["genova", "pisa", "napoli", "messina", "siracusa", "modone", "candia", "alessandria"]
+pass = ["pisa", "siracusa", "modone", "candia"]
+from = 1300
+sail = "summer"
+stay = 25
+capacity = 600
+speed = 50
+trade = [90, 200]
+hire = 3
+risk = 1.1
+note = "Spices for Genoa: the Genoese traded at Alexandria with their own ships."
+
+[[route]]
+id = "tunisi"
+kind = "private"
+city = "genova"
+name_en = "A ship to Tunis"
+name_it = "Una nave a Tunisi"
+ports = ["genova", "maiorca", "tunisi"]
+from = 1300
+sail = "autumn"
+stay = 20
+capacity = 400
+speed = 50
+trade = [60, 120]
+hire = 2
+risk = 1.2
+note = "Gold, hides, wax and wool of the Maghreb."
+
+[[route]]
+id = "famagosta"
+kind = "private"
+city = "genova"
+name_en = "A carrack to Famagusta"
+name_it = "Una nave a Famagosta"
+ports = ["genova", "pisa", "napoli", "messina", "siracusa", "modone", "candia", "rodi", "famagosta", "beirut"]
+pass = ["pisa", "siracusa", "modone", "candia", "rodi"]
+markets = ["famagosta", "beirut"]
+from = 1374
+sail = "summer"
+stay = 25
+capacity = 600
+speed = 50
+trade = [90, 200]
+hire = 3
+risk = 1.1
+note = "Cyprus sugar and cotton, from Genoa's Famagusta (1374-1464), and the goods of Syria."

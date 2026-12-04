@@ -16,7 +16,9 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - run: cargo build --release --target wasm32-unknown-unknown -p lilienstern-web
+      - run: cargo build --release --target wasm32-unknown-unknown -p lilienstern-web -p mude
+      - name: Play Le Mude briefly with the computer
+        run: cargo run --release -p mude --bin mude-sim -- --games 2 --years 3 > /dev/null
       - name: Run every experiment briefly
         run: |
           cargo build --release

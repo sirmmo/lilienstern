@@ -8,7 +8,7 @@ writes web/<game>/app/icon.svg (the icon, on a rounded square) and web/<game>/ap
 or a squircle). The PNGs next to them (icon-192, icon-512, maskable-512, apple-touch-icon at 180,
 favicon-32) are these SVGs rendered by a browser at 512 pixels and scaled down.
 
-Marches: a castle tower with a pennant. Italia: the outline of the game's Italy (the provinces
+Le Mude: a galley under a lateen sail over the waves, with St Mark's red pennant. Marches: a castle tower with a pennant. Italia: the outline of the game's Italy (the provinces
 of 1871, from games/italia/maps). Gangland: a hat and the city's letters, in each city's colour.
 Standard library only.
 """
@@ -107,6 +107,17 @@ def gang(band, letters, color):
   font-size="138" letter-spacing="6" fill="{color}">{letters}</text>"""
 
 
+def galley(fg, sail, accent):
+    """A Venetian galley: a long low hull, a bank of oars, a lateen sail and a pennant."""
+    oars = "".join(f'<line x1="{x}" y1="318" x2="{x - 26}" y2="384" stroke="{fg}" stroke-width="9" stroke-linecap="round"/>' for x in range(150, 390, 30))
+    return f"""<path d="M70 300 Q84 340 150 342 L380 342 Q440 334 456 286 Z" fill="{fg}"/>
+{oars}
+<path d="M262 300 V96" stroke="{fg}" stroke-width="12" stroke-linecap="round"/>
+<path d="M150 286 L404 70 Q330 200 300 300 Z" fill="{sail}" stroke="{fg}" stroke-width="8" stroke-linejoin="round"/>
+<path d="M262 100 L340 118 L262 138 Z" fill="{accent}"/>
+<path d="M60 420 Q110 398 160 420 T260 420 T360 420 T460 420" fill="none" stroke="{sail}" stroke-width="12" stroke-linecap="round"/>"""
+
+
 def svg(bg, emblem, maskable):
     # The icon fills a rounded square; the maskable one a full square, with the emblem at 75%
     # (inside the central 80% that every mask keeps).
@@ -119,6 +130,7 @@ def main():
     games = {
         "marches": ("#8c2f1b", tower(CREAM, "#e0a33a", "#5a1d10")),
         "italia": ("#2f5d7c", italy(CREAM)),
+        "mude": ("#1f3a57", galley(INK, CREAM, "#c0392b")),
     }
     for city, (bg, band, letters, color) in GANGLAND.items():
         games[f"gangland-{city}"] = (bg, gang(band, letters, color))
