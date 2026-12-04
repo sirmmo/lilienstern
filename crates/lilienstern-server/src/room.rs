@@ -51,9 +51,11 @@ pub type Out = Vec<(u64, Value)>;
 /// work, lend, sell or give one back (a return), and answer an event's question. At a big table, a
 /// curator the clock has overtaken twice is played by the computer (the browsers decide it alike from
 /// the log): they take their seat back with `claim` (their page asks for it when they come back), and
-/// the host may give it back with `wake` (the seat). The room only keeps them in order; the game's
-/// rules (in every browser) say who may.
-const OPS: [(&str, &[&str]); 27] = [
+/// the host may give it back with `wake` (the seat). Le Mude's merchant houses bid for a galley at the
+/// incanto (`bid`), load goods on a convoy, trade at home or through a fattore, insure a convoy's
+/// cargo, send or recall a fattore, charter a private ship and answer an event. The room only keeps
+/// them in order; the game's rules (in every browser) say who may.
+const OPS: [(&str, &[&str]); 32] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
@@ -83,6 +85,15 @@ const OPS: [(&str, &[&str]); 27] = [
     // host retiring the museums (the table checks that it is the host).
     ("fund", &["project"]),
     ("retire", &[]),
+    // Le Mude's merchant houses (they also `bid` for a galley at the incanto, and `answer` an
+    // event): goods loaded on a convoy, out from home or back from a market; buying and selling
+    // at home or through a fattore; insurance cover on a convoy; a fattore sent to a port or
+    // called home; a private ship chartered for a voyage.
+    ("load", &["convoy", "good", "qty", "port", "way"]),
+    ("trade", &["port", "good", "qty"]),
+    ("insure", &["convoy", "cover"]),
+    ("fattore", &["port", "on"]),
+    ("charter", &["route"]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -900,6 +911,105 @@ mod tests {
         assert!(r.log.is_empty(), "6 seconds were left");
         r.tick(now + Duration::from_secs(67), &mut out);
         assert_eq!(r.log.len(), 1);
+    }
+
+    /// Le Mude: an incanto between two houses and their merchants' moves, kept with only their
+    /// own fields, in the order they came; the season runs when both have ended it.
+    #[test]
+    fn le_mude_merchants_moves() {
+        let now = Instant::now();
+        let mut r = Room::new(
+            "MUDE1".into(),
+            "mude".into(),
+            "host".into(),
+            json!({ "start": 1450, "years": 10, "incanto": "sealed" }),
+            3,
+            "v1".into(),
+            (0..6)
+                .map(|i| json!({ "i": i, "name": format!("Ca' {i}"), "color": "#9e2a2b" }))
+                .collect(),
+            0,
+            "wait".into(),
+            now,
+        );
+        let mut out = Out::new();
+        r.join(1, "host", 0, now, &mut out);
+        r.join(2, "guest", 0, now, &mut out);
+        r.pick(2, "guest", 1, now, &mut out);
+        r.begin(1, "host", now, &mut out);
+        out.clear();
+        for (who, id, cmd) in [
+            (
+                "host",
+                1,
+                json!({ "op": "bid", "lot": 3, "amount": 650, "secret": 1 }),
+            ),
+            ("guest", 2, json!({ "op": "bid", "lot": 3, "amount": 700 })),
+            (
+                "guest",
+                2,
+                json!({ "op": "trade", "port": "venezia", "good": "cloth", "qty": 40, "price": 1 }),
+            ),
+            (
+                "guest",
+                2,
+                json!({ "op": "load", "convoy": 0, "good": "cloth", "qty": 40, "port": "alessandria", "way": "out", "faction": 0 }),
+            ),
+            (
+                "guest",
+                2,
+                json!({ "op": "load", "convoy": 0, "good": "pepper", "qty": -5, "way": "back" }),
+            ),
+            (
+                "host",
+                1,
+                json!({ "op": "insure", "convoy": 0, "cover": 80 }),
+            ),
+            (
+                "host",
+                1,
+                json!({ "op": "fattore", "port": "alessandria", "on": 1 }),
+            ),
+            (
+                "host",
+                1,
+                json!({ "op": "charter", "route": "cotoni", "ship": "big" }),
+            ),
+            (
+                "guest",
+                2,
+                json!({ "op": "answer", "event": 4, "option": "ransom" }),
+            ),
+        ] {
+            r.request(id, who, &cmd, &mut out);
+        }
+        let cmds: Vec<Value> = of(&out, 2, "cmd")
+            .into_iter()
+            .map(|m| m["cmd"].clone())
+            .collect();
+        assert_eq!(
+            cmds,
+            vec![
+                json!({ "op": "bid", "faction": 0, "lot": 3, "amount": 650 }),
+                json!({ "op": "bid", "faction": 1, "lot": 3, "amount": 700 }),
+                json!({ "op": "trade", "faction": 1, "port": "venezia", "good": "cloth", "qty": 40 }),
+                json!({ "op": "load", "faction": 1, "convoy": 0, "good": "cloth", "qty": 40, "port": "alessandria", "way": "out" }),
+                json!({ "op": "load", "faction": 1, "convoy": 0, "good": "pepper", "qty": -5, "way": "back" }),
+                json!({ "op": "insure", "faction": 0, "convoy": 0, "cover": 80 }),
+                json!({ "op": "fattore", "faction": 0, "port": "alessandria", "on": 1 }),
+                json!({ "op": "charter", "faction": 0, "route": "cotoni" }),
+                json!({ "op": "answer", "faction": 1, "event": 4, "option": "ransom" }),
+            ]
+        );
+        r.end_day("host", now, &mut out);
+        assert_ne!(
+            r.log.last().unwrap()["op"],
+            "step",
+            "the guest has not ended the season"
+        );
+        r.end_day("guest", now, &mut out);
+        assert_eq!(r.log.last().unwrap()["op"], "step");
+        assert_eq!(r.log.len(), 10);
     }
 
     /// Twenty cabinets: twenty families, every seat taken, every person's `claim` and the host's
