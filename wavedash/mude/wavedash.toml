@@ -3,6 +3,6 @@
 # `wavedash project create --title "Le Mude" --team-id <TEAM_ID>`.
 # WAVEDASH_GAME_ID overrides it (the CLI reads it); tools/wavedash.sh also takes WAVEDASH_GAME_ID_MUDE
 # (in CI, the repository variable of that name), so the id need not be committed.
-game_id = "SET-ME"
+game_id = "j976ct7sf4178d4z1pmp815gw98kf88j"
 upload_dir = "build"
 entrypoint = "index.html"
