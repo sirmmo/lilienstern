@@ -120,6 +120,11 @@ footer a { color: inherit; }
       <div class="big" id="days">–</div>
       <dl class="rows" id="trafficRows"></dl>
     </div>
+    <div class="tile wide">
+      <h2>Realtime rooms (/rt)</h2>
+      <div class="big" id="rtPeople">–</div>
+      <dl class="rows" id="rtRows"></dl>
+    </div>
   </section>
 
   <section class="charts">
@@ -299,6 +304,23 @@ function render(s) {
     ['Requests turned down', n(t.errors)],
     (t.refused || t.floods) && ['Pages / floods turned away', `${n(t.refused)} / ${n(t.floods)}`],
   ]);
+
+  const rt = s.realtime;
+  if (rt) {
+    const q = rt.traffic;
+    $('rtPeople').innerHTML = `${n(rt.peers)} <small>${rt.peers === 1 ? 'person' : 'people'} in ${n(rt.rooms)} ${rt.rooms === 1 ? 'room' : 'rooms'}</small>`;
+    rows('rtRows', [
+      ['Connections now', n(rt.connections)],
+      ...Object.entries(rt.by_game).map(([g, c]) => [title(g), `${n(c)} ${c === 1 ? 'room' : 'rooms'}`]),
+      ['Rooms opened', n(q.rooms_opened)],
+      ['States in / out', `${n(q.states_in)} / ${n(q.states_out)}`],
+      ['Outside interest', n(q.filtered)],
+      ['Events · claims', `${n(q.events)} · ${n(q.claims)}`],
+      ['Data in / out', `${bytes(q.bytes_in)} / ${bytes(q.bytes_out)}`],
+      (q.dropped || q.refused) && ['States dropped / refused', `${n(q.dropped)} / ${n(q.refused)}`],
+      (q.floods || q.lagging) && ['Floods / too slow', `${n(q.floods)} / ${n(q.lagging)}`],
+    ]);
+  }
 
   const hs = s.history;
   chart('cCpu', hs.at, hs.cpu, (v, axis) => axis ? v + '%' : v.toFixed(1) + ' %', 1);

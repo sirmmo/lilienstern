@@ -18,6 +18,11 @@
 //!
 //! Plain HTTP on the same port: `/` is a page of stats (stats.html), `/stats.json` its numbers,
 //! `/health` says ok.
+//!
+//! The same process serves the realtime rooms (crate lilienstern-realtime, docs/REALTIME.md) at
+//! `/rt`: for games where things move continuously, each browser publishes its own player's
+//! state many times a second and shares the rest through an ordered stream of events and
+//! first-come-wins claims. Every other WebSocket path is a lockstep room, as described above.
 
 mod room;
 mod stats;
@@ -41,6 +46,7 @@ use tokio_tungstenite::tungstenite::http::StatusCode;
 use tokio_tungstenite::tungstenite::protocol::WebSocketConfig;
 use tokio_tungstenite::tungstenite::Message;
 
+use lilienstern_realtime as realtime;
 use room::{Out, Room, PACES};
 
 const MAX_MESSAGE: usize = 64 * 1024;
@@ -373,7 +379,14 @@ fn allowed(origin: &str, origins: &[String]) -> bool {
 const STATS_PAGE: &str = include_str!("stats.html");
 
 /// Answers a plain HTTP request: the stats page and its numbers.
-async fn http(mut stream: TcpStream, len: usize, method: &str, path: &str, hub: &Mutex<Hub>) {
+async fn http(
+    mut stream: TcpStream,
+    len: usize,
+    method: &str,
+    path: &str,
+    hub: &Mutex<Hub>,
+    rt: &Mutex<realtime::Hub>,
+) {
     let mut head = vec![0u8; len];
     if stream.read_exact(&mut head).await.is_err() {
         return;
@@ -385,7 +398,9 @@ async fn http(mut stream: TcpStream, len: usize, method: &str, path: &str, hub: 
         }
         ("GET" | "HEAD", "/stats.json") => {
             let h = hub.lock().unwrap();
-            let r = stats::report(&h.monitor, h.rooms_report(), h.data.as_deref());
+            let mut r = stats::report(&h.monitor, h.rooms_report(), h.data.as_deref());
+            drop(h);
+            r["realtime"] = rt.lock().unwrap().report();
             ("200 OK", "application/json", r.to_string())
         }
         ("GET" | "HEAD", "/health") => ("200 OK", "text/plain", "ok\n".to_string()),
@@ -408,13 +423,19 @@ async fn http(mut stream: TcpStream, len: usize, method: &str, path: &str, hub: 
 
 // The handshake's refusal is tungstenite's own type, large as it is.
 #[allow(clippy::result_large_err)]
-async fn connection(stream: TcpStream, hub: Arc<Mutex<Hub>>, id: u64, origins: Arc<Vec<String>>) {
+async fn connection(
+    stream: TcpStream,
+    hub: Arc<Mutex<Hub>>,
+    rt: Arc<Mutex<realtime::Hub>>,
+    id: u64,
+    origins: Arc<Vec<String>>,
+) {
     let head = tokio::time::timeout(Duration::from_secs(10), peek_head(&stream)).await;
     let Ok(Some((len, method, path, ws))) = head else {
         return;
     };
     if !ws {
-        return http(stream, len, &method, &path, &hub).await;
+        return http(stream, len, &method, &path, &hub, &rt).await;
     }
     let check = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         match req.headers().get("origin").and_then(|o| o.to_str().ok()) {
@@ -427,15 +448,24 @@ async fn connection(stream: TcpStream, hub: Arc<Mutex<Hub>>, id: u64, origins: A
             _ => Ok(resp),
         }
     };
-    let config = WebSocketConfig {
-        max_message_size: Some(MAX_MESSAGE),
-        max_frame_size: Some(MAX_MESSAGE),
-        ..Default::default()
+    // `/rt` is a realtime room (lilienstern-realtime), anything else a lockstep room.
+    let is_realtime = path == "/rt";
+    let config = if is_realtime {
+        realtime::config()
+    } else {
+        WebSocketConfig {
+            max_message_size: Some(MAX_MESSAGE),
+            max_frame_size: Some(MAX_MESSAGE),
+            ..Default::default()
+        }
     };
     let Ok(ws) = tokio_tungstenite::accept_hdr_async_with_config(stream, check, Some(config)).await
     else {
         return;
     };
+    if is_realtime {
+        return realtime::serve(ws, rt, id).await;
+    }
     stats::CONNECTIONS.add(1);
     let (mut sink, mut source) = ws.split();
     let (tx, mut rx) = unbounded_channel::<Message>();
@@ -521,6 +551,8 @@ async fn main() {
         counter: 0,
         monitor: stats::Monitor::new(),
     }));
+    let rt = Arc::new(Mutex::new(realtime::Hub::new()));
+    tokio::spawn(realtime::tick_forever(rt.clone()));
     let listener = TcpListener::bind(&addr).await.expect("cannot listen");
     eprintln!(
         "lilienstern-server on {addr}; rooms in {}; pages from {}",
@@ -574,7 +606,7 @@ async fn main() {
                 if let Ok((stream, _)) = accepted {
                     let _ = stream.set_nodelay(true);
                     let id = next.fetch_add(1, Ordering::Relaxed);
-                    tokio::spawn(connection(stream, hub.clone(), id, origins.clone()));
+                    tokio::spawn(connection(stream, hub.clone(), rt.clone(), id, origins.clone()));
                 }
             }
             _ = term.recv() => break,
