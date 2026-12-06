@@ -207,6 +207,12 @@ from `LIL_ORIGINS`). A page uses another server with `?server=ws://localhost:808
 `tools/deploy-server.sh`. One server holds thousands of games: a room is a few kilobytes of
 commands, and the server does no simulation.
 
+**Realtime rooms**: the same server also has rooms for games where things move continuously
+(`wss://lilienstern.fantasymaps.org/rt`, crate `crates/lilienstern-realtime`): each browser
+publishes its own player's state many times a second, and the rest goes through an ordered stream
+of events with first-come-wins claims. The browser library is `web/realtime/realtime.js`; see
+[docs/REALTIME.md](docs/REALTIME.md).
+
 **Stats**: the server's own address shows how it is doing, for the public one
 [lilienstern.fantasymaps.org](https://lilienstern.fantasymaps.org/): games stored and under way,
 players connected, processor and memory, with the last hour in charts. `/stats.json` has the
@@ -225,6 +231,8 @@ publishes both crates, with no stored token (crates.io trusted publishing).
   rules, events, decisions, modifiers, the AI, troops and terrain.
 * [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md): writing experiments, and Gangland's and Marches'
   results.
+* [docs/REALTIME.md](docs/REALTIME.md): the realtime rooms: the protocol, the limits, the browser
+  library.
 
 ## Layout
 

@@ -24,6 +24,7 @@ PAGES = [
     ("docs/DESIGN.md", "design.html", "Design"),
     ("docs/SCRIPTING.md", "scripting.html", "Writing a game"),
     ("docs/EXPERIMENTS.md", "experiments.html", "Experiments"),
+    ("docs/REALTIME.md", "realtime.html", "Realtime rooms"),
     ("games/gangland/maps/README.md", "maps.html", "Maps"),
     ("games/italia/maps/README.md", "italia-maps.html", "Italia's maps"),
     ("docs/MUDE.md", "mude.html", "Le Mude"),
@@ -157,6 +158,9 @@ def main():
         with open(os.path.join(out, page), "w") as f:
             f.write(TEMPLATE.format(title=html.escape(full_title), nav=nav(page), escaped=html.escape(md, quote=False), repo=REPO, src=src))
     shutil.copy(os.path.join(ROOT, "docs", "gangland.png"), out)
+    # The realtime rooms' browser library, for games to fetch or copy (docs/REALTIME.md).
+    os.makedirs(os.path.join(out, "realtime"))
+    shutil.copy(os.path.join(ROOT, "web", "realtime", "realtime.js"), os.path.join(out, "realtime"))
 
     # Gangland is the Marches page (app.js, net.js, app.css, icons) with its own start screen and
     # its crews' portraits (web/gangland-bologna/icons, for every city), one page per city.
