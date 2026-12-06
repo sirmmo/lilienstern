@@ -198,10 +198,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "lilienstern-realtime"
+version = "0.1.0"
+dependencies = [
+ "futures-util",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite",
+]
+
+[[package]]
 name = "lilienstern-server"
 version = "0.1.0"
 dependencies = [
  "futures-util",
+ "lilienstern-realtime",
  "serde_json",
  "tokio",
  "tokio-tungstenite",
