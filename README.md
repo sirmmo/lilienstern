@@ -213,6 +213,10 @@ publishes its own player's state many times a second, and the rest goes through 
 of events with first-come-wins claims. The browser library is `web/realtime/realtime.js`; see
 [docs/REALTIME.md](docs/REALTIME.md).
 
+**Scores**: small leaderboards for the games' daily challenges, on the same port
+(`GET`/`POST /scores/<game>/<board>`, one line a player a board, bounded and rate-limited, kept in
+`LIL_DATA/scores`); Rider's day's challenge uses them, opt-in. See [docs/SCORES.md](docs/SCORES.md).
+
 **Stats**: the server's own address shows how it is doing, for the public one
 [lilienstern.fantasymaps.org](https://lilienstern.fantasymaps.org/): games stored and under way,
 players connected, processor and memory, with the last hour in charts. `/stats.json` has the
@@ -233,6 +237,7 @@ publishes both crates, with no stored token (crates.io trusted publishing).
   results.
 * [docs/REALTIME.md](docs/REALTIME.md): the realtime rooms: the protocol, the limits, the browser
   library.
+* [docs/SCORES.md](docs/SCORES.md): the daily challenges' leaderboards: the requests, the limits.
 
 ## Layout
 
