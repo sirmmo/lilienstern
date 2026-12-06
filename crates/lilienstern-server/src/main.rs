@@ -17,7 +17,8 @@
 //! * `LIL_VERSION`: what the stats page calls this build (the deploy sets the image's tag).
 //!
 //! Plain HTTP on the same port: `/` is a page of stats (stats.html), `/stats.json` its numbers,
-//! `/health` says ok.
+//! `/health` says ok, and `/scores/<game>/<board>` the games' small leaderboards (scores.rs,
+//! docs/SCORES.md: GET the top, POST a score; the same pages as the WebSockets may call them).
 //!
 //! The same process serves the realtime rooms (crate lilienstern-realtime, docs/REALTIME.md) at
 //! `/rt`: for games where things move continuously, each browser publishes its own player's
@@ -25,6 +26,7 @@
 //! first-come-wins claims. Every other WebSocket path is a lockstep room, as described above.
 
 mod room;
+mod scores;
 mod stats;
 mod store;
 
@@ -378,7 +380,17 @@ fn allowed(origin: &str, origins: &[String]) -> bool {
 
 const STATS_PAGE: &str = include_str!("stats.html");
 
-/// Answers a plain HTTP request: the stats page and its numbers.
+/// A header's value in a request's head (the first, case-insensitive).
+fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
+    head.lines().skip(1).find_map(|l| {
+        l.split_once(':')
+            .filter(|(k, _)| k.trim().eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.trim())
+    })
+}
+
+/// Answers a plain HTTP request: the stats page and its numbers, the leaderboards.
+#[allow(clippy::too_many_arguments)]
 async fn http(
     mut stream: TcpStream,
     len: usize,
@@ -386,10 +398,16 @@ async fn http(
     path: &str,
     hub: &Mutex<Hub>,
     rt: &Mutex<realtime::Hub>,
+    scores: &Mutex<scores::Scores>,
+    origins: &[String],
 ) {
     let mut head = vec![0u8; len];
     if stream.read_exact(&mut head).await.is_err() {
         return;
+    }
+    let head = String::from_utf8_lossy(&head).to_string();
+    if let Some(rest) = path.strip_prefix("/scores/") {
+        return scores_http(stream, &head, method, rest, scores, origins).await;
     }
     let (status, kind, body) = match (method, path) {
         ("GET" | "HEAD", "/" | "/stats") => {
@@ -401,6 +419,7 @@ async fn http(
             let mut r = stats::report(&h.monitor, h.rooms_report(), h.data.as_deref());
             drop(h);
             r["realtime"] = rt.lock().unwrap().report();
+            r["scores"] = scores.lock().unwrap().report();
             ("200 OK", "application/json", r.to_string())
         }
         ("GET" | "HEAD", "/health") => ("200 OK", "text/plain", "ok\n".to_string()),
@@ -421,6 +440,93 @@ async fn http(
     let _ = stream.shutdown().await;
 }
 
+/// `/scores/<game>/<board>`: GET its top, POST a score (JSON, at most scores::MAX_BODY bytes),
+/// OPTIONS for a browser's preflight. Pages from the allowed origins get CORS headers.
+async fn scores_http(
+    mut stream: TcpStream,
+    head: &str,
+    method: &str,
+    rest: &str,
+    scores: &Mutex<scores::Scores>,
+    origins: &[String],
+) {
+    let origin = header(head, "origin").filter(|o| allowed(o, origins));
+    let cors = origin.map_or(String::new(), |o| {
+        format!("Access-Control-Allow-Origin: {o}\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Max-Age: 600\r\n")
+    });
+    let parts: Vec<&str> = rest.split('/').collect();
+    let (game, board) = if parts.len() == 2 {
+        (parts[0], parts[1])
+    } else {
+        ("", "")
+    };
+    let now = Instant::now();
+    let refuse = |(code, word): scores::Refusal| (code, json!({ "error": word }));
+    let (code, body) = match method {
+        "OPTIONS" => (204, Value::Null),
+        "GET" | "HEAD" => scores
+            .lock()
+            .unwrap()
+            .top(game, board, now)
+            .map_or_else(refuse, |v| (200, v)),
+        "POST" => {
+            let len = header(head, "content-length")
+                .and_then(|v| v.parse::<usize>().ok())
+                .unwrap_or(0);
+            if len == 0 || len > scores::MAX_BODY {
+                (413, json!({ "error": "size" }))
+            } else {
+                let mut body = vec![0u8; len];
+                let read =
+                    tokio::time::timeout(Duration::from_secs(5), stream.read_exact(&mut body))
+                        .await;
+                match (read, serde_json::from_slice::<Value>(&body)) {
+                    (Ok(Ok(_)), Ok(v)) => {
+                        // Behind the proxy, the address is the one it forwards.
+                        let peer = stream
+                            .peer_addr()
+                            .map(|a| a.ip().to_string())
+                            .unwrap_or_default();
+                        let addr = header(head, "x-forwarded-for")
+                            .and_then(|v| v.rsplit(',').next())
+                            .map_or(peer, |v| v.trim().to_string());
+                        scores
+                            .lock()
+                            .unwrap()
+                            .post(game, board, &v, &addr, now)
+                            .map_or_else(refuse, |v| (200, v))
+                    }
+                    _ => (400, json!({ "error": "json" })),
+                }
+            }
+        }
+        _ => (405, json!({ "error": "method" })),
+    };
+    let status = match code {
+        200 => "200 OK",
+        204 => "204 No Content",
+        400 => "400 Bad Request",
+        404 => "404 Not Found",
+        413 => "413 Payload Too Large",
+        429 => "429 Too Many Requests",
+        _ => "405 Method Not Allowed",
+    };
+    let text = if body.is_null() {
+        String::new()
+    } else {
+        body.to_string()
+    };
+    let mut reply = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n{cors}Connection: close\r\n\r\n",
+        if method == "HEAD" { 0 } else { text.len() }
+    );
+    if method != "HEAD" {
+        reply.push_str(&text);
+    }
+    let _ = stream.write_all(reply.as_bytes()).await;
+    let _ = stream.shutdown().await;
+}
+
 // The handshake's refusal is tungstenite's own type, large as it is.
 #[allow(clippy::result_large_err)]
 async fn connection(
@@ -429,13 +535,14 @@ async fn connection(
     rt: Arc<Mutex<realtime::Hub>>,
     id: u64,
     origins: Arc<Vec<String>>,
+    scores: Arc<Mutex<scores::Scores>>,
 ) {
     let head = tokio::time::timeout(Duration::from_secs(10), peek_head(&stream)).await;
     let Ok(Some((len, method, path, ws))) = head else {
         return;
     };
     if !ws {
-        return http(stream, len, &method, &path, &hub, &rt).await;
+        return http(stream, len, &method, &path, &hub, &rt, &scores, &origins).await;
     }
     let check = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         match req.headers().get("origin").and_then(|o| o.to_str().ok()) {
@@ -552,6 +659,8 @@ async fn main() {
         monitor: stats::Monitor::new(),
     }));
     let rt = Arc::new(Mutex::new(realtime::Hub::new()));
+    let scores = Arc::new(Mutex::new(scores::Scores::new(data.as_deref())));
+    let board = scores.clone();
     tokio::spawn(realtime::tick_forever(rt.clone()));
     let listener = TcpListener::bind(&addr).await.expect("cannot listen");
     eprintln!(
@@ -574,6 +683,7 @@ async fn main() {
                 if let Some(d) = &data {
                     store::prune(d);
                 }
+                board.lock().unwrap().prune(Instant::now());
             }
         }
     });
@@ -606,7 +716,7 @@ async fn main() {
                 if let Ok((stream, _)) = accepted {
                     let _ = stream.set_nodelay(true);
                     let id = next.fetch_add(1, Ordering::Relaxed);
-                    tokio::spawn(connection(stream, hub.clone(), rt.clone(), id, origins.clone()));
+                    tokio::spawn(connection(stream, hub.clone(), rt.clone(), id, origins.clone(), scores.clone()));
                 }
             }
             _ = term.recv() => break,
