@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/downtime.declare.schema.json",
+  "title": "Tabula: the body of downtime.declare",
+  "description": "A character takes a downtime activity from the system model's catalogue (or the group's own).",
+  "type": "object",
+  "required": [
+    "seat",
+    "character",
+    "activity"
+  ],
+  "properties": {
+    "seat": {
+      "$ref": "../common.schema.json#/$defs/seat"
+    },
+    "character": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "activity": {
+      "$ref": "../common.schema.json#/$defs/slug"
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "params": {
+      "type": "object",
+      "maxProperties": 16
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/quantity"
+      },
+      "maxItems": 16
+    },
+    "holding": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "text": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

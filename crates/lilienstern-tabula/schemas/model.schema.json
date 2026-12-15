@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/model.schema.json",
+  "title": "Tabula: a system model",
+  "description": "What the protocol knows about one game system: how to read and write each known sheet format (projections), its calendar, its table tracks, its downtime activities, its holdings and what its master can send. SPEC.md, System models.",
+  "type": "object",
+  "required": ["tabula", "id", "version", "name", "compatibility", "family", "rulesets", "content", "canonical", "formats", "calendar", "activities", "holdings", "masterSends", "byob"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "tabula": { "const": "0.1" },
+    "id": { "$ref": "common.schema.json#/$defs/modelId" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "name": { "type": "string", "maxLength": 120, "description": "A plain name for the model; a game's name appears only to state compatibility." },
+    "compatibility": { "type": "string", "maxLength": 600 },
+    "family": { "$ref": "common.schema.json#/$defs/slug" },
+    "rulesets": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/slug" }, "description": "AOTM Ruleset slugs this model serves." },
+    "content": {
+      "description": "What this model ships, under which licence (SPDX id, or `structure` for field slots and generic words only).",
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["what", "licence"],
+        "properties": {
+          "what": { "type": "string", "maxLength": 600 },
+          "licence": { "type": "string", "maxLength": 120 },
+          "source": { "type": "string", "maxLength": 400 },
+          "attribution": { "type": "string", "maxLength": 1200 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "canonical": {
+      "type": "object",
+      "required": ["level", "currencies", "tracks"],
+      "properties": {
+        "level": { "type": "object", "required": ["kind"], "properties": { "kind": { "enum": ["level", "tier", "rank", "none"] }, "label": { "type": "string" } }, "additionalProperties": false },
+        "role": { "type": "object", "properties": { "label": { "type": "string" } }, "additionalProperties": false },
+        "currencies": { "$ref": "#/$defs/slots" },
+        "stash": { "$ref": "#/$defs/slots" },
+        "tracks": { "$ref": "#/$defs/slots" },
+        "conditions": { "$ref": "#/$defs/slots" },
+        "experience": { "type": "object", "properties": { "label": { "type": "string" }, "tracks": { "$ref": "#/$defs/slots" } }, "additionalProperties": false },
+        "visibility": {
+          "description": "Who sees each canonical field of a character (default in SPEC.md, Visibility).",
+          "type": "object",
+          "propertyNames": { "enum": ["name", "role", "level", "currencies", "stash", "inventory", "tracks", "conditions", "experience", "relationships"] },
+          "additionalProperties": { "enum": ["public", "table", "own"] }
+        }
+      },
+      "additionalProperties": false
+    },
+    "formats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/format" } },
+    "calendar": {
+      "type": "object",
+      "required": ["units", "phases", "start"],
+      "properties": {
+        "units": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/slug" },
+              "label": { "type": "string" },
+              "base": { "type": "object", "required": ["unit", "n"], "properties": { "unit": { "$ref": "common.schema.json#/$defs/slug" }, "n": { "type": "integer", "minimum": 1 } }, "additionalProperties": false, "description": "This unit is n of another (a week is 7 days); not a counter of its own." },
+              "phase": { "$ref": "common.schema.json#/$defs/slug", "description": "Advancing this unit enters this phase." }
+            },
+            "additionalProperties": false
+          }
+        },
+        "phases": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/slot" } },
+        "start": { "$ref": "common.schema.json#/$defs/gameTime" },
+        "byob": { "type": "string", "description": "What a group may add: a setting's named months, a date format." }
+      },
+      "additionalProperties": false
+    },
+    "tableTracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "scope", "min", "max"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/slug" },
+          "label": { "type": "string" },
+          "scope": { "enum": ["party", "holding"] },
+          "min": { "type": "number" },
+          "max": { "type": "number" },
+          "start": { "type": "number" },
+          "overflow": { "type": "object", "required": ["into"], "properties": { "into": { "$ref": "common.schema.json#/$defs/slug" }, "rollover": { "type": "boolean" } }, "additionalProperties": false, "description": "Reaching max adds 1 to another track and clears this one (keeping the excess when rollover)." },
+          "visibility": { "enum": ["public", "table", "master"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "activities": { "type": "array", "items": { "$ref": "#/$defs/activity" } },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "label", "engine"],
+        "properties": {
+          "type": { "$ref": "common.schema.json#/$defs/slug" },
+          "label": { "type": "string" },
+          "engine": { "type": "string", "pattern": "^[a-z0-9-]+/[0-9]+$" },
+          "package": { "type": "string", "description": "A package file in this model's folder (engine tabula-glassbox/1), or the package id the external engine loads." },
+          "text": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "masterSends": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "kind"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/slug" },
+          "label": { "type": "string" },
+          "kind": { "enum": ["track", "clock", "event", "check", "effect"] },
+          "tracks": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/slug" } },
+          "target": { "enum": ["party", "character", "holding", "any"] },
+          "text": { "type": "string" },
+          "byob": { "type": "boolean", "description": "Its table or text comes from the group's book." }
+        },
+        "additionalProperties": false
+      }
+    },
+    "byob": {
+      "description": "Slots a group fills from its own book, privately: never shipped.",
+      "type": "array",
+      "items": { "type": "object", "required": ["slot", "what"], "properties": { "slot": { "$ref": "common.schema.json#/$defs/slug" }, "what": { "type": "string" } }, "additionalProperties": false }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": { "id": { "$ref": "common.schema.json#/$defs/slug" }, "label": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" } },
+      "additionalProperties": false
+    },
+    "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+    "rule": {
+      "description": "A projection rule: where a canonical field is in a raw sheet (SPEC.md, Projection rules).",
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "all": { "type": "boolean" },
+        "first": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "sum": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "concat": { "type": "array", "items": { "$ref": "#/$defs/rule" } },
+        "r20keys": { "type": "array", "items": { "type": "string" } },
+        "prefix": { "type": "string" },
+        "strip": { "type": "string" },
+        "each": { "type": "string" },
+        "r20rep": { "type": "string" },
+        "map": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } },
+        "keysWhere": { "type": "string" },
+        "equals": {},
+        "r20": { "type": "string" },
+        "r20f": { "type": "string" },
+        "field": { "enum": ["current", "max"] },
+        "const": {},
+        "count": { "type": "string" },
+        "nonEmpty": { "type": "array", "items": { "type": "string" } },
+        "as": { "enum": ["int", "number", "string", "bool", "list"] },
+        "default": {},
+        "lookup": { "type": "object", "description": "Maps raw values to canonical ones (a stance, a condition id)." }
+      },
+      "additionalProperties": false
+    },
+    "write": {
+      "description": "How a canonical change becomes JSON Patch operations on this format (SPEC.md, Writing to sheets).",
+      "type": "object",
+      "properties": {
+        "pointer": { "type": "string" },
+        "r20": { "type": "string" },
+        "field": { "enum": ["current", "max"] },
+        "as": { "enum": ["int", "number", "string"] },
+        "array": { "type": "string" },
+        "r20rep": { "type": "string" },
+        "template": { "type": ["object", "string"] },
+        "match": { "type": "object", "description": "For removal: which element is the item (by a field equal to the item's name or id)." },
+        "qty": { "type": "string", "description": "Path inside an element holding its quantity, if the format has one." }
+      },
+      "additionalProperties": false
+    },
+    "format": {
+      "type": "object",
+      "required": ["id", "label", "source", "detect", "project", "write", "writable"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^(foundry|roll20|aotm):[A-Za-z0-9 ._-]{1,80}$" },
+        "label": { "type": "string" },
+        "source": { "type": "string", "description": "Where its field names were verified." },
+        "detect": {
+          "type": "object",
+          "properties": {
+            "path": { "type": "string" },
+            "equals": {},
+            "in": { "type": "array" },
+            "r20has": { "type": "array", "items": { "type": "string" } },
+            "all": { "type": "array", "items": { "$ref": "#/$defs/format/properties/detect" } },
+            "any": { "type": "array", "items": { "$ref": "#/$defs/format/properties/detect" } }
+          },
+          "additionalProperties": false
+        },
+        "project": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "$ref": "#/$defs/rule" },
+            "role": { "$ref": "#/$defs/rule" },
+            "level": { "$ref": "#/$defs/rule" },
+            "currencies": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } },
+            "stash": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } },
+            "inventory": { "$ref": "#/$defs/rule" },
+            "tracks": { "type": "object", "additionalProperties": { "type": "object", "properties": { "value": { "$ref": "#/$defs/rule" }, "max": { "$ref": "#/$defs/rule" } }, "required": ["value"], "additionalProperties": false } },
+            "conditions": { "$ref": "#/$defs/rule" },
+            "experience": { "type": "object", "properties": { "value": { "$ref": "#/$defs/rule" }, "max": { "$ref": "#/$defs/rule" }, "tracks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } } }, "additionalProperties": false },
+            "relationships": { "$ref": "#/$defs/rule" }
+          },
+          "additionalProperties": false
+        },
+        "write": { "type": "object", "propertyNames": { "pattern": "^(currencies|stash|tracks|experience)(\\.[a-z0-9-]+)?$|^(inventory|conditions)\\.(add|remove)$" }, "additionalProperties": { "$ref": "#/$defs/write" } },
+        "writable": { "type": "array", "items": { "type": "string" }, "description": "JSON Pointer patterns (* is one segment, - the end of an array) a character.patch may touch." },
+        "selfService": { "type": "array", "items": { "type": "string" }, "description": "Patterns a player may commit on their own character without the master." },
+        "required": { "type": "array", "items": { "type": "string" }, "description": "Paths that must still exist after a patch." }
+      },
+      "additionalProperties": false
+    },
+    "activity": {
+      "type": "object",
+      "required": ["id", "label", "resolve"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" },
+        "label": { "type": "string" },
+        "text": { "type": "string", "maxLength": 1200 },
+        "phase": { "$ref": "common.schema.json#/$defs/slug" },
+        "cues": { "type": "array", "items": { "type": "string" }, "description": "Generic words that suggest it in a transcript." },
+        "params": { "type": "object", "additionalProperties": { "type": "object", "properties": { "type": { "enum": ["integer", "number", "string", "item"] }, "default": {}, "label": { "type": "string" } }, "additionalProperties": false } },
+        "costs": { "type": "array", "items": { "type": "object" } },
+        "byob": { "type": "boolean" },
+        "resolve": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": { "enum": ["roll", "fixed", "master"] },
+            "dice": { "type": "string", "description": "A dice expression; `{=expr}` inside it is computed (e.g. `{=$param.tier}d6`)." },
+            "read": { "enum": ["highest", "lowest", "sum", "fitd", "successes"] },
+            "target": { "type": "string" },
+            "bands": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["outcome"],
+                "properties": { "outcome": { "$ref": "common.schema.json#/$defs/slug" }, "min": { "type": "integer" }, "max": { "type": "integer" }, "critical": { "type": "boolean" } },
+                "additionalProperties": false
+              }
+            },
+            "effects": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "object", "required": ["op"] } } }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

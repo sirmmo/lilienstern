@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/resource.transfer.schema.json",
+  "title": "Tabula: the body of resource.transfer",
+  "description": "Currencies, items or resources move between characters, holdings, the party and the world.",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "items"
+  ],
+  "properties": {
+    "from": {
+      "$ref": "../common.schema.json#/$defs/endpoint"
+    },
+    "to": {
+      "$ref": "../common.schema.json#/$defs/endpoint"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/quantity"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "reason": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

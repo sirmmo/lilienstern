@@ -1,0 +1,25 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-1",
+  "party": "p1",
+  "type": "time.advance",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "*"
+  ],
+  "at": {
+    "real": "2026-12-12T20:00:00.000Z"
+  },
+  "body": {
+    "by": [
+      {
+        "unit": "day",
+        "n": 1
+      }
+    ]
+  }
+}

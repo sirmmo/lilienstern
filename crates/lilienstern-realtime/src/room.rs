@@ -157,6 +157,11 @@ pub struct Room {
     bytes: usize,
     /// The last event's number.
     pub seq: u64,
+    /// A room the server itself holds for one of its services (Tabula's party rooms): no peer
+    /// is ever its host, so nobody sends others away or changes its meta but the server.
+    pub server_held: bool,
+    /// Event types only the server writes in this room (beyond [`RESERVED`]).
+    pub server_types: Vec<String>,
 }
 
 impl Room {
@@ -188,7 +193,20 @@ impl Room {
             events: VecDeque::new(),
             bytes: 0,
             seq: 0,
+            server_held: false,
+            server_types: Vec::new(),
         }
+    }
+
+    /// An event the server writes itself (`from` 0), to everyone connected.
+    pub fn server_event(&mut self, kind: &str, data: Value, now: u64, out: &mut Out) {
+        self.push_event(0, kind, data, now, 0, out);
+    }
+
+    /// The server changes a room it holds: its meta, as a `meta` event.
+    pub fn server_meta(&mut self, meta: Value, now: u64, out: &mut Out) {
+        self.meta = meta.clone();
+        self.push_event(0, "meta", meta, now, 0, out);
     }
 
     /// Peers on a connection now.
@@ -309,7 +327,7 @@ impl Room {
                 let presence = p.presence();
                 self.peers.insert(id, p);
                 self.broadcast(&presence, id, out);
-                if first_ever {
+                if first_ever && !self.server_held {
                     self.host = id; // the one who opened it
                 }
                 let data = json!({ "name": who.name, "color": who.color, "back": back });
@@ -318,7 +336,7 @@ impl Room {
             }
         };
         self.empty_since = None;
-        if !self.peers.contains_key(&self.host) {
+        if !self.server_held && !self.peers.contains_key(&self.host) {
             self.host = id;
             self.push_event(0, "host", json!({ "id": id }), now, id, out);
         }
@@ -405,7 +423,7 @@ impl Room {
                 "An event's type is a word of at most 24 letters.",
             ));
         }
-        if RESERVED.contains(&kind) {
+        if RESERVED.contains(&kind) || self.server_types.iter().any(|t| t == kind) {
             return Err(no(
                 "bad",
                 format!("Only the server writes {kind:?} events."),
@@ -599,7 +617,7 @@ impl Room {
                 out,
             );
         }
-        if self.host == id {
+        if self.host == id && !self.server_held {
             let next = self
                 .peers
                 .values()

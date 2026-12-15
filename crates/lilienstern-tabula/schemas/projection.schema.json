@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/projection.schema.json",
+  "title": "Tabula: a character's projection",
+  "description": "The canonical fields every app can read, computed from a raw sheet by its system model's projection for that sheet's format. Which fields a reader sees depends on its role (SPEC.md, Visibility).",
+  "type": "object",
+  "required": ["model", "format", "name"],
+  "properties": {
+    "model": { "$ref": "common.schema.json#/$defs/modelId" },
+    "format": { "type": "string", "maxLength": 120 },
+    "name": { "type": "string", "maxLength": 300 },
+    "role": { "type": ["string", "null"], "maxLength": 200, "description": "Class, playbook, assignment: the model says which." },
+    "level": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["level", "tier", "rank", "none"] },
+        "value": { "type": ["integer", "string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "currencies": { "$ref": "#/$defs/amounts" },
+    "stash": { "$ref": "#/$defs/amounts" },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "qty"],
+        "properties": {
+          "id": { "type": ["string", "null"] },
+          "name": { "type": "string", "maxLength": 300 },
+          "qty": { "type": "number", "minimum": 0 },
+          "kind": { "type": ["string", "null"], "maxLength": 80 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tracks": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/slug" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value"],
+        "properties": { "value": { "type": ["number", "null"] }, "max": { "type": ["number", "null"] } },
+        "additionalProperties": false
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "maxLength": 80 },
+          "label": { "type": ["string", "null"], "maxLength": 300 },
+          "value": { "type": ["number", "string", "boolean", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "experience": {
+      "type": "object",
+      "properties": { "value": { "type": ["number", "null"] }, "max": { "type": ["number", "null"] }, "tracks": { "$ref": "#/$defs/amounts" } },
+      "additionalProperties": false
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 300 },
+          "stance": { "enum": ["friend", "rival", "ally", "enemy", "contact", "other", null] },
+          "note": { "type": ["string", "null"], "maxLength": 1000 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "amounts": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
+      "additionalProperties": { "type": ["number", "null"] }
+    }
+  }
+}

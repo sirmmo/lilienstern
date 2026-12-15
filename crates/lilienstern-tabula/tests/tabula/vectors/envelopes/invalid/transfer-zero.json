@@ -1,0 +1,32 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-1",
+  "party": "p1",
+  "type": "resource.transfer",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "*"
+  ],
+  "at": {
+    "real": "2026-12-12T20:00:00.000Z"
+  },
+  "body": {
+    "from": {
+      "holding": "h1"
+    },
+    "to": {
+      "character": "c1"
+    },
+    "items": [
+      {
+        "kind": "item",
+        "id": "srd:rope",
+        "qty": 0
+      }
+    ]
+  }
+}

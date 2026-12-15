@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/holding.report.schema.json",
+  "title": "Tabula: the body of holding.report",
+  "description": "What a holding did after a time.advance (or an order): its fingerprint, stores and changes. Anyone with the engine can check it by replay.",
+  "type": "object",
+  "required": [
+    "holding",
+    "through",
+    "tick",
+    "fingerprint"
+  ],
+  "properties": {
+    "holding": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "through": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16,64}$"
+    },
+    "stores": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "delta": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "maxItems": 32
+    }
+  },
+  "additionalProperties": false
+}

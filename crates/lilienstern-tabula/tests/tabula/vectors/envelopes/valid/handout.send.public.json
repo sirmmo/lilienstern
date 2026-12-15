@@ -1,0 +1,26 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-4",
+  "party": "p1",
+  "type": "handout.send",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-12T20:03:00.000Z"
+  },
+  "body": {
+    "title": "A map of the docks",
+    "public": {
+      "text": "Drawn in charcoal.",
+      "media": [
+        "https://example.org/docks.png"
+      ]
+    }
+  }
+}

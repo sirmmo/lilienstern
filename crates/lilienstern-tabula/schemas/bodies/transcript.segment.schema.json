@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/transcript.segment.schema.json",
+  "title": "Tabula: the body of transcript.segment",
+  "description": "A transcribed stretch of speech (from TTT), its speaker mapped to a seat and character.",
+  "type": "object",
+  "required": [
+    "session",
+    "segment",
+    "speaker",
+    "text",
+    "t0"
+  ],
+  "properties": {
+    "session": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "segment": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "speaker": {
+      "type": "object",
+      "required": [
+        "label",
+        "index"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seat": {
+          "$ref": "../common.schema.json#/$defs/seat"
+        },
+        "character": {
+          "$ref": "../common.schema.json#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "master",
+            "player",
+            "other"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "t0": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "t1": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lang": {
+      "type": "string",
+      "maxLength": 16
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": false
+}

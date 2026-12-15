@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/character.patch.schema.json",
+  "title": "Tabula: the body of character.patch",
+  "description": "A JSON Patch to a character's raw sheet, in that sheet's own format, checked by the system model's adapter; or, with origin external, the diff of an edit made outside the log.",
+  "type": "object",
+  "required": [
+    "character",
+    "format",
+    "base",
+    "ops"
+  ],
+  "properties": {
+    "character": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "format": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "base": {
+      "type": "object",
+      "required": [
+        "rev"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash": {
+          "$ref": "../common.schema.json#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ops": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/patchOp"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "reason": {
+      "$ref": "../common.schema.json#/$defs/text"
+    },
+    "origin": {
+      "enum": [
+        "table",
+        "external"
+      ],
+      "description": "external: an edit made outside the log (a sheet app, a VTT, an import), recorded by AOTM as the diff (SPEC §12.5)."
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 80,
+      "description": "Where an external edit was made: foundry, roll20, charsheet, import..."
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "rev",
+        "hash"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash": {
+          "$ref": "../common.schema.json#/$defs/hash"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "origin": {
+        "const": "external"
+      }
+    },
+    "required": [
+      "origin"
+    ]
+  },
+  "then": {
+    "required": [
+      "source",
+      "result"
+    ]
+  }
+}

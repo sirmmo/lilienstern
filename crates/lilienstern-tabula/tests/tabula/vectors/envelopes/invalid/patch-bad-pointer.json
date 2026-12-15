@@ -1,0 +1,31 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-1",
+  "party": "p1",
+  "type": "character.patch",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "*"
+  ],
+  "at": {
+    "real": "2026-12-12T20:00:00.000Z"
+  },
+  "body": {
+    "character": "c1",
+    "format": "foundry:dnd5e",
+    "base": {
+      "rev": 0
+    },
+    "ops": [
+      {
+        "op": "replace",
+        "path": "system/currency/gp",
+        "value": 1
+      }
+    ]
+  }
+}

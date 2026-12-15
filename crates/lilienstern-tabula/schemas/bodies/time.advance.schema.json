@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/time.advance.schema.json",
+  "title": "Tabula: the body of time.advance",
+  "description": "In-game time passes, in the system model's calendar units. Holdings step by their tick unit; downtime phases open and close.",
+  "type": "object",
+  "required": [
+    "by"
+  ],
+  "properties": {
+    "by": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "unit",
+          "n"
+        ],
+        "properties": {
+          "unit": {
+            "$ref": "../common.schema.json#/$defs/slug"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "phase": {
+      "$ref": "../common.schema.json#/$defs/slug"
+    },
+    "reason": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

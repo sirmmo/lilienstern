@@ -1,0 +1,28 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-5",
+  "party": "p1",
+  "type": "event.raise",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-12T20:04:00.000Z"
+  },
+  "body": {
+    "event": "clock",
+    "clocks": [
+      {
+        "clock": "bluecoat-case",
+        "ticks": 2,
+        "size": 8,
+        "label": "The Bluecoats build a case"
+      }
+    ]
+  }
+}

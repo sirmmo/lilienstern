@@ -1,0 +1,24 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-2",
+  "party": "p1",
+  "type": "reject",
+  "mode": "commit",
+  "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+  },
+  "to": [
+    "master",
+    "seat:s1"
+  ],
+  "at": {
+    "real": "2026-12-12T20:01:00.000Z"
+  },
+  "body": {
+    "ref": "e-ana-007",
+    "code": "withdrawn",
+    "why": "Changed my mind."
+  }
+}

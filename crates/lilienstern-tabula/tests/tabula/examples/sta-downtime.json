@@ -1,0 +1,1701 @@
+{
+  "about": "A downtime between two sessions with the sta model: the master (mira) lets time pass, the holding works and reports, ana declares an activity, bo's comes from a TTT transcript suggestion, the master resolves both, an item goes from the holding to a sheet, and a handout is sealed for one seat. Users and characters are invented.",
+  "model": "sta",
+  "party": "p3",
+  "users": {
+    "master": "mira",
+    "seats": {
+      "s1": {
+        "user": "ana",
+        "character": "c1"
+      },
+      "s2": {
+        "user": "bo",
+        "character": "c2"
+      }
+    }
+  },
+  "speakers": [
+    {
+      "label": "GM",
+      "role": "master"
+    },
+    {
+      "label": "Lt. Imre Castellan",
+      "role": "player",
+      "seat": "s1",
+      "character": "c1"
+    },
+    {
+      "label": "Ensign Talo Mirren",
+      "role": "player",
+      "seat": "s2",
+      "character": "c2"
+    }
+  ],
+  "sheets": {
+    "c1": {
+      "format": "foundry:sta",
+      "rev": 0,
+      "data": {
+        "name": "Lt. Imre Castellan",
+        "type": "character",
+        "game": "sta1e",
+        "system": {
+          "assignment": "Science Officer",
+          "rank": "Lieutenant",
+          "reputation": 10,
+          "determination": {
+            "value": 1,
+            "max": 3
+          },
+          "stress": {
+            "value": 7,
+            "max": 11
+          },
+          "milestones": "",
+          "species": "Human",
+          "traits": "Human",
+          "attributes": {
+            "control": {
+              "value": "10"
+            },
+            "daring": {
+              "value": "8"
+            },
+            "fitness": {
+              "value": "8"
+            },
+            "insight": {
+              "value": "10"
+            },
+            "presence": {
+              "value": "9"
+            },
+            "reason": {
+              "value": "11"
+            }
+          },
+          "disciplines": {
+            "command": {
+              "value": "2"
+            },
+            "conn": {
+              "value": "1"
+            },
+            "engineering": {
+              "value": "3"
+            },
+            "security": {
+              "value": "1"
+            },
+            "science": {
+              "value": "4"
+            },
+            "medicine": {
+              "value": "2"
+            }
+          }
+        },
+        "items": [
+          {
+            "_id": "St1aaaaaaaaaaaaa",
+            "name": "Field scanner",
+            "type": "item",
+            "system": {
+              "description": "",
+              "quantity": 1
+            }
+          },
+          {
+            "_id": "St2bbbbbbbbbbbbb",
+            "name": "Field rations",
+            "type": "item",
+            "system": {
+              "description": "",
+              "quantity": 4
+            }
+          },
+          {
+            "_id": "St3ccccccccccccc",
+            "name": "Sidearm",
+            "type": "characterweapon",
+            "system": {}
+          },
+          {
+            "_id": "St4ddddddddddddd",
+            "name": "Sprained wrist",
+            "type": "injury",
+            "system": {
+              "quantity": 1
+            }
+          },
+          {
+            "_id": "St5eeeeeeeeeeeee",
+            "name": "First contact report",
+            "type": "milestone",
+            "system": {}
+          },
+          {
+            "_id": "St6fffffffffffff",
+            "name": "Curiosity before caution",
+            "type": "value",
+            "system": {
+              "description": "",
+              "used": false
+            }
+          }
+        ],
+        "_stats": {
+          "systemId": "sta",
+          "systemVersion": "1.1.9",
+          "coreVersion": "10.291"
+        },
+        "aotm": "c1"
+      }
+    },
+    "c2": {
+      "format": "roll20:Star Trek Adventures",
+      "rev": 0,
+      "data": {
+        "schema_version": 2,
+        "name": "Ensign Talo Mirren",
+        "game": "sta1e",
+        "attribs": [
+          {
+            "name": "character_name",
+            "current": "Ensign Talo Mirren",
+            "max": ""
+          },
+          {
+            "name": "rank",
+            "current": "Ensign",
+            "max": ""
+          },
+          {
+            "name": "assignment",
+            "current": "Flight Controller",
+            "max": ""
+          },
+          {
+            "name": "determination",
+            "current": "2",
+            "max": ""
+          },
+          {
+            "name": "stress",
+            "current": "9",
+            "max": "10"
+          },
+          {
+            "name": "reputation",
+            "current": "10",
+            "max": ""
+          },
+          {
+            "name": "privilege",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "responsibility",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "injuries",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "normal",
+            "current": "2",
+            "max": ""
+          },
+          {
+            "name": "spotlight",
+            "current": "0",
+            "max": ""
+          },
+          {
+            "name": "arc",
+            "current": "0",
+            "max": ""
+          },
+          {
+            "name": "repeating_weapons_-Tw1aaaaaaaaaaaaaa_weapon_name",
+            "current": "Hand sidearm",
+            "max": ""
+          }
+        ],
+        "abilities": [],
+        "aotm": "c2"
+      }
+    }
+  },
+  "entries": [
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rs20dq6o5z8",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:01:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "2d20 crew and vessel (structure): a test table",
+          "ruleset": "sta1e",
+          "model": "sta"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": []
+      },
+      "seq": 1,
+      "prev": null,
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:02:00.000Z"
+      },
+      "hash": "0230a625be2a5ce2ab2098ccacd76137d30c59bedc3c6e0153fe8cbdb636f355"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rs40emqyuy8",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:03:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "2d20 crew and vessel (structure): a test table",
+          "ruleset": "sta1e",
+          "model": "sta"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:sta",
+              "rev": 0,
+              "name": "Lt. Imre Castellan"
+            }
+          }
+        ]
+      },
+      "seq": 2,
+      "prev": "0230a625be2a5ce2ab2098ccacd76137d30c59bedc3c6e0153fe8cbdb636f355",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:04:00.000Z"
+      },
+      "hash": "92847b83bef75b85f30a58c8c645d37584009d04cd3fd8a88612f6aada51053e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rs50fqlu1qp",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:05:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "2d20 crew and vessel (structure): a test table",
+          "ruleset": "sta1e",
+          "model": "sta"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:sta",
+              "rev": 0,
+              "name": "Lt. Imre Castellan"
+            }
+          },
+          {
+            "seat": "s2",
+            "user": "bo",
+            "character": {
+              "id": "c2",
+              "format": "roll20:Star Trek Adventures",
+              "rev": 0,
+              "name": "Ensign Talo Mirren"
+            }
+          }
+        ]
+      },
+      "seq": 3,
+      "prev": "92847b83bef75b85f30a58c8c645d37584009d04cd3fd8a88612f6aada51053e",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:06:00.000Z"
+      },
+      "hash": "9ba8606315355392538d04de53f735416a2db8ff4189a27c48e1d20b0da924b8"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:07:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "mira-k1",
+            "ecdh": "BDyGNDcHK2RkxPqUIAsUbVShH/LxHDeW6AI42IYcIF9hDRhmJWtMo1sYgFHLxpSDHMCTxLpM12TdCjRa4x4SBt0=",
+            "ecdsa": "BAmnMmTtllCj1Wec1poSZtetGK8pz/uJUQG+bv32Mp5pboRB30K5aP3MYr+P+7D95LPTfFUQn/2wRmXOHbkLOJ4=",
+            "device": "mira's phone"
+          }
+        ]
+      },
+      "seq": 4,
+      "prev": "9ba8606315355392538d04de53f735416a2db8ff4189a27c48e1d20b0da924b8",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:08:00.000Z"
+      },
+      "hash": "d5e9fd6fd370940c04352803e55a318e5e1179162f72fef933e03ff8e6b70751"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:09:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "ana-k1",
+            "ecdh": "BPdqg/ffwUBCzmoPawZsUf1kmiSMOEJT3NkjDTCXrBV+RS4wJyg77Q7JXgAh7v4ds4MSBquUVilR4PJTXsE9ofQ=",
+            "ecdsa": "BCHAPEVp6zET6jKJHfxtyRc6KdJ+TNzgXUT6QxEPLryoVu+Ci1a/i0KxbVXo3GOWVH8csveyMcJ65ljzxi2RPTE=",
+            "device": "ana's phone"
+          }
+        ]
+      },
+      "seq": 5,
+      "prev": "d5e9fd6fd370940c04352803e55a318e5e1179162f72fef933e03ff8e6b70751",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:10:00.000Z"
+      },
+      "hash": "f13c0a24c4e6d1381fa41f89113d9b1fb8b9d3a59d48d3c8a25fd87ae1bbaf4b"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:11:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "bo-k1",
+            "ecdh": "BPTAQRWo8QAAfITi/X54j4L70xveLyzxb/y3AVFzqjelsrd4O66eqd/ISC2nrXQ8HeO83Yy/FONhRUv28Yt56Z8=",
+            "ecdsa": "BOQgoo7MKPctzz5ee5zJfY/gqV29zNsJ8gk0y3bkxzd1ESSi9iXCKF9gBVnacDniCiNrmg4rhYeyjhtekLUYPII=",
+            "device": "bo's phone"
+          }
+        ]
+      },
+      "seq": 6,
+      "prev": "f13c0a24c4e6d1381fa41f89113d9b1fb8b9d3a59d48d3c8a25fd87ae1bbaf4b",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:12:00.000Z"
+      },
+      "hash": "5fb3e8f5e014b2771d3bef7362d4a92fc6653c63230a34855c5697fcc06d5dbb"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-002-session-start",
+      "party": "p3",
+      "type": "session.start",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:13:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "number": 1,
+        "room": {
+          "url": "wss://lilienstern.fantasymaps.org/rt",
+          "game": "tabula",
+          "code": "T0001"
+        }
+      },
+      "seq": 7,
+      "prev": "5fb3e8f5e014b2771d3bef7362d4a92fc6653c63230a34855c5697fcc06d5dbb",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:14:00.000Z"
+      },
+      "hash": "49d0b21ae6f83f95c3143793f7848d0202bc26b8365af7ecb3dff1ee45ea6337"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-003-holding-attach",
+      "party": "p3",
+      "type": "holding.attach",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:15:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": {
+          "id": "h-vessel",
+          "type": "vessel",
+          "name": "Survey vessel Kestrel",
+          "engine": "tabula-glassbox/1",
+          "package": {
+            "id": "tabula-vessel",
+            "version": "0.1.0"
+          },
+          "owners": [
+            "party"
+          ],
+          "init": {
+            "seed": "kestrel",
+            "stores": {
+              "Spares": 10,
+              "Samples": 3
+            }
+          }
+        }
+      },
+      "seq": 8,
+      "prev": "49d0b21ae6f83f95c3143793f7848d0202bc26b8365af7ecb3dff1ee45ea6337",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:16:00.000Z"
+      },
+      "hash": "0aa8e1c0a22060b34ab90b18c19677f2e924032ce6f4daa9f23f249eab829846"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-004-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:17:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "build",
+          "part": "engineering"
+        }
+      },
+      "seq": 9,
+      "prev": "0aa8e1c0a22060b34ab90b18c19677f2e924032ce6f4daa9f23f249eab829846",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:18:00.000Z"
+      },
+      "hash": "61a451acf95fac64f0ef346adc22af659b37d520e6b469e88f2e41697dd30a35"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-005-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:19:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "order",
+          "slot": "p1",
+          "order": "repair"
+        }
+      },
+      "seq": 10,
+      "prev": "61a451acf95fac64f0ef346adc22af659b37d520e6b469e88f2e41697dd30a35",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:20:00.000Z"
+      },
+      "hash": "23efe7a0126d26c8f151ec17197e386b26d4e24b79ad7c3fc7451e6ba11f29ce"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-006-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:21:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "build",
+          "part": "medical"
+        }
+      },
+      "seq": 11,
+      "prev": "23efe7a0126d26c8f151ec17197e386b26d4e24b79ad7c3fc7451e6ba11f29ce",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:22:00.000Z"
+      },
+      "hash": "07668f1aab2fab0141da9cf23743464b554d92921b92cd29ef9a3201ef029f4b"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-007-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:23:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "order",
+          "slot": "p2",
+          "order": "prepare"
+        }
+      },
+      "seq": 12,
+      "prev": "07668f1aab2fab0141da9cf23743464b554d92921b92cd29ef9a3201ef029f4b",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:24:00.000Z"
+      },
+      "hash": "9bca5e38ec4c155fd26c088ad31de50d33286075aab08ba528fc691b17adfdb0"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-002-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:25:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "build",
+          "part": "lab"
+        }
+      },
+      "seq": 13,
+      "prev": "9bca5e38ec4c155fd26c088ad31de50d33286075aab08ba528fc691b17adfdb0",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:26:00.000Z"
+      },
+      "hash": "4bcf4752c3d2bea344ee18c0a5fbf7bfbb2e5cb738a503acf3d707d0facc4eab"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-008-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:27:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "ref": "ana-002-holding-order"
+      },
+      "causes": [
+        "ana-002-holding-order"
+      ],
+      "seq": 14,
+      "prev": "4bcf4752c3d2bea344ee18c0a5fbf7bfbb2e5cb738a503acf3d707d0facc4eab",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:28:00.000Z"
+      },
+      "hash": "ca3bc4f7c075eafa61bf3a2e4f3c203f12ada0b8d32011a58addfda44ecc5efb"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-009-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:29:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "order": {
+          "op": "order",
+          "slot": "p3",
+          "order": "analyse"
+        }
+      },
+      "seq": 15,
+      "prev": "ca3bc4f7c075eafa61bf3a2e4f3c203f12ada0b8d32011a58addfda44ecc5efb",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:30:00.000Z"
+      },
+      "hash": "86744642be8e2369e1c8bd2da08ec75bdf5ce3ab72f2b873c793c193a7f80827"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-010-session-end",
+      "party": "p3",
+      "type": "session.end",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:31:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "number": 1,
+        "summary": "Session over; downtime begins."
+      },
+      "seq": 16,
+      "prev": "86744642be8e2369e1c8bd2da08ec75bdf5ce3ab72f2b873c793c193a7f80827",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:32:00.000Z"
+      },
+      "hash": "0199d3d6140cf65f1be8462f32d0c9bc5004a64e43f9d3283291acfa1501bc0a"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-011-time-advance",
+      "party": "p3",
+      "type": "time.advance",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:33:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "by": [
+          {
+            "unit": "mission",
+            "n": 1
+          },
+          {
+            "unit": "day",
+            "n": 4
+          }
+        ],
+        "reason": "Four days at the starbase after the mission."
+      },
+      "seq": 17,
+      "prev": "0199d3d6140cf65f1be8462f32d0c9bc5004a64e43f9d3283291acfa1501bc0a",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:34:00.000Z"
+      },
+      "hash": "0d0704311daf612eb73c2d717808e70f114f558df45cf07fe3b7661e4f6e397e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-012-holding-report",
+      "party": "p3",
+      "type": "holding.report",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:35:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "holding": "h-vessel",
+        "through": "mira-011-time-advance",
+        "tick": 4,
+        "fingerprint": "934bbac542644bb5",
+        "stores": {
+          "Spares": 0,
+          "Repairs": 4,
+          "Samples": 0,
+          "Findings": 3,
+          "Stock.medkit": 2
+        },
+        "delta": {
+          "Spares": -10,
+          "Repairs": 4,
+          "Samples": -3,
+          "Findings": 3,
+          "Stock.medkit": 2
+        }
+      },
+      "seq": 18,
+      "prev": "0d0704311daf612eb73c2d717808e70f114f558df45cf07fe3b7661e4f6e397e",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:36:00.000Z"
+      },
+      "hash": "687cd85350051acfa0f764f104788d17bd630f7ad411e9de8a66bd2e89b3a843"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-013-event-raise",
+      "party": "p3",
+      "type": "event.raise",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:37:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "event": "threat",
+        "tracks": {
+          "threat": 2,
+          "momentum": -1
+        },
+        "text": "Something followed the vessel back."
+      },
+      "seq": 19,
+      "prev": "687cd85350051acfa0f764f104788d17bd630f7ad411e9de8a66bd2e89b3a843",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:38:00.000Z"
+      },
+      "hash": "00350a3e73f7a32ca77e7d85cb59c4a6ffcb74f711857a86a55924d18e777d7f"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-003-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:39:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "seat": "s1",
+        "character": "c1",
+        "activity": "personal",
+        "params": {}
+      },
+      "seq": 20,
+      "prev": "00350a3e73f7a32ca77e7d85cb59c4a6ffcb74f711857a86a55924d18e777d7f",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:40:00.000Z"
+      },
+      "hash": "b829d4c85f151957be3741b1b4afbc7c283c6d835cec563159b4e4adaae4b7c7"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-014-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:41:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "ref": "ana-003-downtime-declare"
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 21,
+      "prev": "b829d4c85f151957be3741b1b4afbc7c283c6d835cec563159b4e4adaae4b7c7",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:42:00.000Z"
+      },
+      "hash": "790813b05233d8c5907b02fd158f3729dc0f2e48079ebeb5e6fad7cb6f67a1e7"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-015-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:43:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "declare": "ana-003-downtime-declare",
+        "outcome": "milestone",
+        "effects": [
+          {
+            "op": "note",
+            "text": "A normal milestone for the letter home."
+          }
+        ]
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 22,
+      "prev": "790813b05233d8c5907b02fd158f3729dc0f2e48079ebeb5e6fad7cb6f67a1e7",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:44:00.000Z"
+      },
+      "hash": "730e3187bfa02d93543f176eccd452e4ed30519261d90e07c285e4c9b0345bdd"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-001-transcript-segment",
+      "party": "p3",
+      "type": "transcript.segment",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:46:00.000Z",
+        "game": {
+          "t": {
+            "mission": 0,
+            "day": 0
+          },
+          "phase": "mission"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segment": "seg-s2-1",
+        "speaker": {
+          "label": "Ensign Talo Mirren",
+          "index": 2,
+          "seat": "s2",
+          "character": "c2",
+          "role": "player"
+        },
+        "text": "I'd like to research the samples in the lab and run the numbers.",
+        "t0": "2026-12-12T20:45:00.000Z",
+        "lang": "en",
+        "confidence": 0.91
+      },
+      "seq": 23,
+      "prev": "730e3187bfa02d93543f176eccd452e4ed30519261d90e07c285e4c9b0345bdd",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:47:00.000Z"
+      },
+      "hash": "1b7c7ff4a163758567083d5782d62be6a37b7729dbe4b6004b5986f06aac7131"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-002-transcript-suggest",
+      "party": "p3",
+      "type": "transcript.suggest",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:48:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segments": [
+          "seg-s2-1"
+        ],
+        "for": "seat:s2",
+        "draft": {
+          "type": "downtime.declare",
+          "mode": "propose",
+          "body": {
+            "seat": "s2",
+            "character": "c2",
+            "activity": "study",
+            "label": "study or research",
+            "text": "I'd like to research the samples in the lab and run the numbers."
+          }
+        },
+        "confidence": 0.95,
+        "why": "\"research\", \"run the numbers\", \"lab\" in what Ensign Talo Mirren said"
+      },
+      "causes": [
+        "ttt-001-transcript-segment"
+      ],
+      "seq": 24,
+      "prev": "1b7c7ff4a163758567083d5782d62be6a37b7729dbe4b6004b5986f06aac7131",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:49:00.000Z"
+      },
+      "hash": "343d4d44b8a53e8f64b5b38e5e05602d8e9ed5028d46ba28982ca124172bbcb3"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-002-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:50:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "seat": "s2",
+        "character": "c2",
+        "activity": "study",
+        "label": "study or research",
+        "text": "I'd like to research the samples in the lab and run the numbers.",
+        "params": {
+          "target": 11,
+          "clock": "anomaly",
+          "size": 6
+        }
+      },
+      "causes": [
+        "ttt-002-transcript-suggest"
+      ],
+      "seq": 25,
+      "prev": "343d4d44b8a53e8f64b5b38e5e05602d8e9ed5028d46ba28982ca124172bbcb3",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:51:00.000Z"
+      },
+      "hash": "072331cf00683b63dbe773e5443f640104dddbd4215dcaa5140d5c5aac95d2ef"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-016-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:52:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "ref": "bo-002-downtime-declare"
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 26,
+      "prev": "072331cf00683b63dbe773e5443f640104dddbd4215dcaa5140d5c5aac95d2ef",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:53:00.000Z"
+      },
+      "hash": "ea8fd8c70e1f7cf607e3c8a299a75aef3c23bd10a4c6eaf6c30decca9abbeee6"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-017-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:54:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "declare": "bo-002-downtime-declare",
+        "roll": {
+          "mode": "seeded",
+          "dice": "2d20",
+          "results": [
+            12,
+            2
+          ],
+          "seed": "dc701745ae037b49e769e319f8ce6f250dfb373c517404db4c8b17105bf77b59",
+          "read": "successes",
+          "target": 11,
+          "value": 1
+        },
+        "outcome": "success",
+        "effects": [
+          {
+            "op": "clock",
+            "clock": "anomaly",
+            "size": 6,
+            "ticks": 1
+          }
+        ]
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 27,
+      "prev": "ea8fd8c70e1f7cf607e3c8a299a75aef3c23bd10a4c6eaf6c30decca9abbeee6",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:55:00.000Z"
+      },
+      "hash": "ea2241af8083fb5b0310b9a8c1849dbf64a7ddbb52a9dc0d1e42a89f8497bf9e"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-018-resource-transfer",
+      "party": "p3",
+      "type": "resource.transfer",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:56:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "from": {
+          "holding": "h-vessel"
+        },
+        "to": {
+          "character": "c1"
+        },
+        "items": [
+          {
+            "kind": "item",
+            "id": "vessel:medkit",
+            "name": "Medical kit",
+            "qty": 1
+          }
+        ],
+        "reason": "Taken from the holding's stores."
+      },
+      "seq": 28,
+      "prev": "ea2241af8083fb5b0310b9a8c1849dbf64a7ddbb52a9dc0d1e42a89f8497bf9e",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:57:00.000Z"
+      },
+      "hash": "ecb6c80653bddb0b19b78056cd3fe086a13884f5acdcfbd59bd0f6de74bcbbc8"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-019-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:58:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "character": "c1",
+        "format": "foundry:sta",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "add",
+            "path": "/items/-",
+            "value": {
+              "_id": "rGSy1KV3cCzSNn2C",
+              "name": "Medical kit",
+              "type": "item",
+              "system": {
+                "description": "",
+                "quantity": 1
+              }
+            }
+          }
+        ]
+      },
+      "causes": [
+        "mira-018-resource-transfer"
+      ],
+      "seq": 29,
+      "prev": "ecb6c80653bddb0b19b78056cd3fe086a13884f5acdcfbd59bd0f6de74bcbbc8",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:59:00.000Z"
+      },
+      "hash": "c1389e4dd445d4d96468a6c025eb0caf1cb77079f257d64e20db6d7516196492"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rtr0ggwl6u7",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T21:00:00.000Z"
+      },
+      "body": {
+        "character": "c2",
+        "format": "roll20:Star Trek Adventures",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/attribs/4/current",
+            "value": "9"
+          },
+          {
+            "op": "replace",
+            "path": "/attribs/4/current",
+            "value": "8"
+          }
+        ],
+        "origin": "external",
+        "source": "roll20",
+        "result": {
+          "rev": 1,
+          "hash": "529cd37cf61a80bb4a4dcac32e08273a824ee12f14d3a713b5d7db975a62de97"
+        },
+        "reason": "edited in roll20"
+      },
+      "seq": 30,
+      "prev": "c1389e4dd445d4d96468a6c025eb0caf1cb77079f257d64e20db6d7516196492",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T21:01:00.000Z"
+      },
+      "hash": "d4636f6ffb5da4bec0222cfc427fe71647fe00c9229b88d7b3aa8b8967ed8298"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-020-handout-send",
+      "party": "p3",
+      "type": "handout.send",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T21:02:00.000Z",
+        "game": {
+          "t": {
+            "mission": 1,
+            "day": 4
+          },
+          "phase": "between"
+        }
+      },
+      "body": {
+        "title": "Eyes only",
+        "sealed": {
+          "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+          "from": "mira-k1",
+          "iv": "rdjGIGLMMIWQQUhK",
+          "ct": "wZYCBV1m4WdLgn2niacKc8Bg2kTYT/XgPpOSCSKvL1C+wp9AMORyHRq4fnS7vzLIRenKUB0mTPXx32Y+sxYUEQwzqGKpmU+tsQslqkrt8GEkZOYovIFY+/SAmM36ZI3SG8g9AHoAdq01v78wbu7vmflrdNSsTNZlkdaYul6QvNzFHttKbbrnNnaESfeKkg==",
+          "keys": [
+            {
+              "to": "master",
+              "kid": "mira-k1",
+              "iv": "At/j2vGZYyRQyKKQ",
+              "wrap": "Y9O+8cAwrEpf3Zku1nDV/vhfyLERFBdqDcyMGSn53JGVFRrT4wPjAC0pr7TF3Iyb"
+            },
+            {
+              "to": "seat:s2",
+              "kid": "bo-k1",
+              "iv": "DAOw+yAn9HFMCihA",
+              "wrap": "ojl4/Jf4gpW05HyrHTDfYupQt3IuUrct5EfLeHOYH6ePVLQ7geYm6VN/CIsyS+lF"
+            }
+          ],
+          "commit": "eaf9271946782b3d16eb827fc243a1a3eff19e7fbcc4c5a0e3a8fb74e5c51ba7"
+        }
+      },
+      "seq": 31,
+      "prev": "d4636f6ffb5da4bec0222cfc427fe71647fe00c9229b88d7b3aa8b8967ed8298",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T21:03:00.000Z"
+      },
+      "hash": "daf90b1a3fd1c7aa8f99f54ed9d7f2d69bf7340f3ca8399100bab7594070d013"
+    }
+  ]
+}

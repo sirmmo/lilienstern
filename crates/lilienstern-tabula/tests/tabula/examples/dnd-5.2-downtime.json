@@ -1,0 +1,1794 @@
+{
+  "about": "A downtime between two sessions with the dnd-5.2 model: the master (mira) lets time pass, the holding works and reports, ana declares an activity, bo's comes from a TTT transcript suggestion, the master resolves both, an item goes from the holding to a sheet, and a handout is sealed for one seat. Users and characters are invented.",
+  "model": "dnd-5.2",
+  "party": "p3",
+  "users": {
+    "master": "mira",
+    "seats": {
+      "s1": {
+        "user": "ana",
+        "character": "c1"
+      },
+      "s2": {
+        "user": "bo",
+        "character": "c2"
+      }
+    }
+  },
+  "speakers": [
+    {
+      "label": "GM",
+      "role": "master"
+    },
+    {
+      "label": "Brannoc Ashvale",
+      "role": "player",
+      "seat": "s1",
+      "character": "c1"
+    },
+    {
+      "label": "Wenna Thistlecombe",
+      "role": "player",
+      "seat": "s2",
+      "character": "c2"
+    }
+  ],
+  "sheets": {
+    "c1": {
+      "format": "foundry:dnd5e",
+      "rev": 0,
+      "data": {
+        "name": "Brannoc Ashvale",
+        "type": "character",
+        "game": "dnd5e",
+        "img": "icons/svg/mystery-man.svg",
+        "system": {
+          "currency": {
+            "pp": 0,
+            "gp": 212,
+            "ep": 0,
+            "sp": 14,
+            "cp": 30
+          },
+          "attributes": {
+            "hp": {
+              "value": 21,
+              "max": null,
+              "temp": 0,
+              "tempmax": 0
+            },
+            "exhaustion": 0,
+            "death": {
+              "success": 0,
+              "failure": 0
+            },
+            "inspiration": false
+          },
+          "details": {
+            "xp": {
+              "value": 960
+            },
+            "trait": "Hums old marching songs when nervous.",
+            "ideal": "Charity.",
+            "bond": "The village shrine that raised him.",
+            "flaw": "Trusts every pilgrim."
+          }
+        },
+        "items": [
+          {
+            "_id": "kQ2bS7mYxP0aLc1d",
+            "name": "Cleric",
+            "type": "class",
+            "system": {
+              "levels": 3
+            }
+          },
+          {
+            "_id": "uV8nR3tWq9eZh2Jk",
+            "name": "Mace",
+            "type": "weapon",
+            "system": {
+              "quantity": 1
+            }
+          },
+          {
+            "_id": "pL5cX1vB7mN4sD6f",
+            "name": "Potion of Healing",
+            "type": "consumable",
+            "system": {
+              "quantity": 1
+            }
+          },
+          {
+            "_id": "gH0jK3lQ8wE5rT2y",
+            "name": "Healer's Kit",
+            "type": "tool",
+            "system": {
+              "quantity": 1
+            }
+          },
+          {
+            "_id": "aS9dF4gH6jK1lZ3x",
+            "name": "Rope",
+            "type": "loot",
+            "system": {
+              "quantity": 2
+            }
+          }
+        ],
+        "effects": [
+          {
+            "_id": "dnd5eexhaustion0",
+            "name": "Exhaustion",
+            "statuses": [
+              "exhaustion"
+            ],
+            "system": {
+              "level": 1
+            }
+          },
+          {
+            "_id": "Xp4oisonedEff001",
+            "name": "Poisoned",
+            "statuses": [
+              "poisoned"
+            ],
+            "system": {}
+          }
+        ],
+        "_stats": {
+          "systemId": "dnd5e",
+          "systemVersion": "4.1.0",
+          "coreVersion": "12.331"
+        },
+        "aotm": "c1"
+      }
+    },
+    "c2": {
+      "format": "roll20:5th Edition Legacy",
+      "rev": 0,
+      "data": {
+        "schema_version": 2,
+        "name": "Wenna Thistlecombe",
+        "game": "dnd5e",
+        "attribs": [
+          {
+            "name": "character_name",
+            "current": "Wenna Thistlecombe",
+            "max": ""
+          },
+          {
+            "name": "class",
+            "current": "Wizard",
+            "max": ""
+          },
+          {
+            "name": "base_level",
+            "current": "4",
+            "max": ""
+          },
+          {
+            "name": "level",
+            "current": "4",
+            "max": ""
+          },
+          {
+            "name": "experience",
+            "current": "2850",
+            "max": ""
+          },
+          {
+            "name": "hp",
+            "current": "19",
+            "max": "26"
+          },
+          {
+            "name": "hp_temp",
+            "current": "",
+            "max": ""
+          },
+          {
+            "name": "exhaustion_level",
+            "current": "0",
+            "max": ""
+          },
+          {
+            "name": "cp",
+            "current": "12",
+            "max": ""
+          },
+          {
+            "name": "sp",
+            "current": "40",
+            "max": ""
+          },
+          {
+            "name": "ep",
+            "current": "0",
+            "max": ""
+          },
+          {
+            "name": "gp",
+            "current": "95",
+            "max": ""
+          },
+          {
+            "name": "pp",
+            "current": "1",
+            "max": ""
+          },
+          {
+            "name": "repeating_inventory_-OabcDEF123_ghi45_itemname",
+            "current": "Spellbook",
+            "max": ""
+          },
+          {
+            "name": "repeating_inventory_-OabcDEF123_ghi45_itemcount",
+            "current": "1",
+            "max": ""
+          },
+          {
+            "name": "repeating_inventory_-OzyxWVU987_tsr65_itemname",
+            "current": "Ink (1-ounce bottle)",
+            "max": ""
+          },
+          {
+            "name": "repeating_inventory_-OzyxWVU987_tsr65_itemcount",
+            "current": "3",
+            "max": ""
+          }
+        ],
+        "abilities": [],
+        "aotm": "c2"
+      }
+    }
+  },
+  "entries": [
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rjb01njodcy",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:01:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Fifth edition (SRD 5.2.1): a test table",
+          "ruleset": "dnd5e",
+          "model": "dnd-5.2",
+          "world": "toril"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": []
+      },
+      "seq": 1,
+      "prev": null,
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:02:00.000Z"
+      },
+      "hash": "04c6c402e0047959109c1e5060f02b030c1cf038e828c995d2a5d81c0bf92f10"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rjj02lo0epe",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:03:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Fifth edition (SRD 5.2.1): a test table",
+          "ruleset": "dnd5e",
+          "model": "dnd-5.2",
+          "world": "toril"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:dnd5e",
+              "rev": 0,
+              "name": "Brannoc Ashvale"
+            }
+          }
+        ]
+      },
+      "seq": 2,
+      "prev": "04c6c402e0047959109c1e5060f02b030c1cf038e828c995d2a5d81c0bf92f10",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:04:00.000Z"
+      },
+      "hash": "ef3cd6a821ebb4a9aa4241bb4fb645de76b0a6ca2cc9b751b43032e0d4bf4000"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rjn0398n74c",
+      "party": "p3",
+      "type": "party.sync",
+      "mode": "commit",
+      "from": {
+        "role": "aotm"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:05:00.000Z"
+      },
+      "body": {
+        "party": {
+          "name": "Fifth edition (SRD 5.2.1): a test table",
+          "ruleset": "dnd5e",
+          "model": "dnd-5.2",
+          "world": "toril"
+        },
+        "master": {
+          "user": "mira"
+        },
+        "seats": [
+          {
+            "seat": "s1",
+            "user": "ana",
+            "character": {
+              "id": "c1",
+              "format": "foundry:dnd5e",
+              "rev": 0,
+              "name": "Brannoc Ashvale"
+            }
+          },
+          {
+            "seat": "s2",
+            "user": "bo",
+            "character": {
+              "id": "c2",
+              "format": "roll20:5th Edition Legacy",
+              "rev": 0,
+              "name": "Wenna Thistlecombe"
+            }
+          }
+        ]
+      },
+      "seq": 3,
+      "prev": "ef3cd6a821ebb4a9aa4241bb4fb645de76b0a6ca2cc9b751b43032e0d4bf4000",
+      "auth": {
+        "by": "aotm",
+        "user": "aotm",
+        "role": "aotm",
+        "at": "2026-12-12T20:06:00.000Z"
+      },
+      "hash": "9914ce16dbef7009b1cab4c31bc0113fe8e3cf1ff7d371d0486f0728fc8920e2"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:07:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "mira-k1",
+            "ecdh": "BPVfk8cFr9SnzIfY19WsixDSW4CWPp1z+FuxoWvwFtaqziA7GQHOlHPJPAvtv03XkPSGGQxL4ZxIXNAhQ1+hT8Q=",
+            "ecdsa": "BHZtw3Mh14OGkhBCCECkdIYVOE3i/Hcwz9ZPcwPHS0/EHEY9AbAZMnCFlNDxJWHPS2C8/o5k4jgLutiH8CEAb7E=",
+            "device": "mira's phone"
+          }
+        ]
+      },
+      "seq": 4,
+      "prev": "9914ce16dbef7009b1cab4c31bc0113fe8e3cf1ff7d371d0486f0728fc8920e2",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:08:00.000Z"
+      },
+      "hash": "751199ec3a092571d69f44e7591b441867fb63e86689a13a4d56b0a1c8e26155"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:09:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "ana-k1",
+            "ecdh": "BJs/rNv0B4m+8TSDTXmpWbvc+WTm2WDRROfF7nU30IAJ23CCu343G52UBxkIPoGyB2TDROabXa3IhFuZfU3+ufU=",
+            "ecdsa": "BLSAeVaAHl9U6XSy4Eujp6+dPT+aW3Yj3pd/WAFiB7tdAsVR6PtupS0tRbkR61ZqmVs5u5LP1lDabnCKfLzuVV8=",
+            "device": "ana's phone"
+          }
+        ]
+      },
+      "seq": 5,
+      "prev": "751199ec3a092571d69f44e7591b441867fb63e86689a13a4d56b0a1c8e26155",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:10:00.000Z"
+      },
+      "hash": "9bbc6a067c28f3748965d4193f421b624bd97cc0bfaa64ad039940ab21561229"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-001-key-publish",
+      "party": "p3",
+      "type": "key.publish",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:11:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "keys": [
+          {
+            "kid": "bo-k1",
+            "ecdh": "BJLXVfXXBYB1bvnUUfUwQc9kG16DdF8098LiJstk+tctbCC370WfT5ZVEyXYyXXTTS/ZvN5rSf+DOcz9Wz7hGOg=",
+            "ecdsa": "BG1nb1CcjfoRfdxU2M47o46FoWXtTP85n6EQeSuZhGoqbKrXV+XX0fKz57RHghKCVWN1YQwNqsTK/NyYyweKPY4=",
+            "device": "bo's phone"
+          }
+        ]
+      },
+      "seq": 6,
+      "prev": "9bbc6a067c28f3748965d4193f421b624bd97cc0bfaa64ad039940ab21561229",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:12:00.000Z"
+      },
+      "hash": "53cf983df29d00dfa571e341beb94d65d966adb627c5f715efd1a30fe606af38"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-002-session-start",
+      "party": "p3",
+      "type": "session.start",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:13:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "number": 1,
+        "room": {
+          "url": "wss://lilienstern.fantasymaps.org/rt",
+          "game": "tabula",
+          "code": "T0001"
+        }
+      },
+      "seq": 7,
+      "prev": "53cf983df29d00dfa571e341beb94d65d966adb627c5f715efd1a30fe606af38",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:14:00.000Z"
+      },
+      "hash": "15734be0b8f62a74f01a77b8d9886301998302f1c67941fe228a118c80cb53ad"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-003-holding-attach",
+      "party": "p3",
+      "type": "holding.attach",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:15:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "holding": {
+          "id": "h-stronghold",
+          "type": "stronghold",
+          "name": "Ashvale Keep",
+          "engine": "tabula-glassbox/1",
+          "package": {
+            "id": "tabula-stronghold",
+            "version": "0.1.0"
+          },
+          "owners": [
+            "party"
+          ],
+          "init": {
+            "seed": "ashvale",
+            "stores": {
+              "Coin": 400,
+              "Herbs": 7
+            }
+          }
+        }
+      },
+      "seq": 8,
+      "prev": "15734be0b8f62a74f01a77b8d9886301998302f1c67941fe228a118c80cb53ad",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:16:00.000Z"
+      },
+      "hash": "39c0d01e73ea785bae846e0a765afe670aafe626e02b5f8b21386279e0976b85"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-004-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:17:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "holding": "h-stronghold",
+        "order": {
+          "op": "build",
+          "part": "herb-garden"
+        }
+      },
+      "seq": 9,
+      "prev": "39c0d01e73ea785bae846e0a765afe670aafe626e02b5f8b21386279e0976b85",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:18:00.000Z"
+      },
+      "hash": "abf2618dfb3c49701fbf143a6f3173a7da2a10775709661b10ed0ba5413560fb"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-005-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:19:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "holding": "h-stronghold",
+        "order": {
+          "op": "order",
+          "slot": "p1",
+          "order": "brew"
+        }
+      },
+      "seq": 10,
+      "prev": "abf2618dfb3c49701fbf143a6f3173a7da2a10775709661b10ed0ba5413560fb",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:20:00.000Z"
+      },
+      "hash": "584e41962be4761df0c040d08c8301df71a53566647ab0678c5ddb8d1b48df90"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-002-holding-order",
+      "party": "p3",
+      "type": "holding.order",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:21:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "holding": "h-stronghold",
+        "order": {
+          "op": "build",
+          "part": "smithy"
+        }
+      },
+      "seq": 11,
+      "prev": "584e41962be4761df0c040d08c8301df71a53566647ab0678c5ddb8d1b48df90",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:22:00.000Z"
+      },
+      "hash": "7c1902d76fd50caf4d436c8442f81f49266eb38b8fa890aa93578fc59c434542"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-006-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:23:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "ref": "ana-002-holding-order"
+      },
+      "causes": [
+        "ana-002-holding-order"
+      ],
+      "seq": 12,
+      "prev": "7c1902d76fd50caf4d436c8442f81f49266eb38b8fa890aa93578fc59c434542",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:24:00.000Z"
+      },
+      "hash": "c5ca82d4cd8c4985cb94769e08dfd264116deb8f1939aaa00f6c1139172ed71d"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-007-session-end",
+      "party": "p3",
+      "type": "session.end",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:25:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "number": 1,
+        "summary": "Session over; downtime begins."
+      },
+      "seq": 13,
+      "prev": "c5ca82d4cd8c4985cb94769e08dfd264116deb8f1939aaa00f6c1139172ed71d",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:26:00.000Z"
+      },
+      "hash": "225520e244a1bba9434df9ba4cffe9ecb0783dc7d537725a6fc85cd6ec863021"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-008-time-advance",
+      "party": "p3",
+      "type": "time.advance",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "*"
+      ],
+      "at": {
+        "real": "2026-12-12T20:27:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "by": [
+          {
+            "unit": "week",
+            "n": 1
+          }
+        ],
+        "phase": "downtime",
+        "reason": "A week in town before the road north."
+      },
+      "seq": 14,
+      "prev": "225520e244a1bba9434df9ba4cffe9ecb0783dc7d537725a6fc85cd6ec863021",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:28:00.000Z"
+      },
+      "hash": "ab674262384209bc682b37b3b853297b9e57affa9d406c869cc102eb340f5387"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-009-holding-report",
+      "party": "p3",
+      "type": "holding.report",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:29:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "holding": "h-stronghold",
+        "through": "mira-008-time-advance",
+        "tick": 7,
+        "fingerprint": "f5c3a8aebe9d3918",
+        "stores": {
+          "Coin": 106,
+          "Herbs": 0,
+          "Stock.potion-of-healing": 7,
+          "Stock.longsword": 0
+        },
+        "delta": {
+          "Coin": -154,
+          "Herbs": -7,
+          "Stock.potion-of-healing": 7
+        }
+      },
+      "seq": 15,
+      "prev": "ab674262384209bc682b37b3b853297b9e57affa9d406c869cc102eb340f5387",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:30:00.000Z"
+      },
+      "hash": "95c2d29c2675d2bebe151a02dbf59696e2f9db0e2a9a21b527efdc1ee39ad097"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-010-event-raise",
+      "party": "p3",
+      "type": "event.raise",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:31:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "event": "reward",
+        "text": "The temple pays for the escort.",
+        "effects": [
+          {
+            "op": "adjust",
+            "target": {
+              "character": "c1"
+            },
+            "field": "currencies.gp",
+            "delta": 30
+          }
+        ]
+      },
+      "seq": 16,
+      "prev": "95c2d29c2675d2bebe151a02dbf59696e2f9db0e2a9a21b527efdc1ee39ad097",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:32:00.000Z"
+      },
+      "hash": "e367704323f04e7cfb9ebbfa2503e883d48e9916120b887398d96e16383e6c48"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-011-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:33:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "character": "c1",
+        "format": "foundry:dnd5e",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/system/currency/gp",
+            "value": 212
+          },
+          {
+            "op": "replace",
+            "path": "/system/currency/gp",
+            "value": 242
+          }
+        ]
+      },
+      "causes": [
+        "mira-010-event-raise"
+      ],
+      "seq": 17,
+      "prev": "e367704323f04e7cfb9ebbfa2503e883d48e9916120b887398d96e16383e6c48",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:34:00.000Z"
+      },
+      "hash": "621dab2e8904c3b599856c29f4b5866372e06845c1b01cc415827d673d9b6264"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ana-003-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "ana",
+        "seat": "s1",
+        "device": "ana-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:35:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "seat": "s1",
+        "character": "c1",
+        "activity": "brew-healing",
+        "params": {
+          "count": 2
+        }
+      },
+      "seq": 18,
+      "prev": "621dab2e8904c3b599856c29f4b5866372e06845c1b01cc415827d673d9b6264",
+      "auth": {
+        "by": "aotm",
+        "user": "ana",
+        "role": "player",
+        "seat": "s1",
+        "at": "2026-12-12T20:36:00.000Z"
+      },
+      "hash": "4d5fb60d96dba0754cfc6c24b4ae4fc04cbf27e0d9818b0b58d814d9a324767b"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-012-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:37:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "ref": "ana-003-downtime-declare"
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 19,
+      "prev": "4d5fb60d96dba0754cfc6c24b4ae4fc04cbf27e0d9818b0b58d814d9a324767b",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:38:00.000Z"
+      },
+      "hash": "def205dcf0f303b9092c521ce6e1a5d7a9ae5ab75492c31141e7c1fe27fe2259"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-013-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:39:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "declare": "ana-003-downtime-declare",
+        "outcome": "done",
+        "effects": [
+          {
+            "op": "adjust",
+            "target": {
+              "character": "c1"
+            },
+            "field": "currencies.gp",
+            "delta": -50
+          },
+          {
+            "op": "item.add",
+            "target": {
+              "character": "c1"
+            },
+            "item": {
+              "kind": "item",
+              "id": "srd:potion-of-healing",
+              "name": "Potion of Healing",
+              "qty": 2
+            }
+          },
+          {
+            "op": "note",
+            "text": "2 days of work."
+          }
+        ]
+      },
+      "causes": [
+        "ana-003-downtime-declare"
+      ],
+      "seq": 20,
+      "prev": "def205dcf0f303b9092c521ce6e1a5d7a9ae5ab75492c31141e7c1fe27fe2259",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:40:00.000Z"
+      },
+      "hash": "094d5489534c78cab5ff25bc88b3fd0679bc154d2de373d51cd07d7420d4a9dd"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-014-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s1"
+      ],
+      "at": {
+        "real": "2026-12-12T20:41:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "character": "c1",
+        "format": "foundry:dnd5e",
+        "base": {
+          "rev": 1
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/system/currency/gp",
+            "value": 242
+          },
+          {
+            "op": "replace",
+            "path": "/system/currency/gp",
+            "value": 192
+          },
+          {
+            "op": "test",
+            "path": "/items/2/name",
+            "value": "Potion of Healing"
+          },
+          {
+            "op": "replace",
+            "path": "/items/2/system/quantity",
+            "value": 3
+          }
+        ]
+      },
+      "causes": [
+        "mira-013-downtime-resolve"
+      ],
+      "seq": 21,
+      "prev": "094d5489534c78cab5ff25bc88b3fd0679bc154d2de373d51cd07d7420d4a9dd",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:42:00.000Z"
+      },
+      "hash": "29f56c3f40056028c8e27eb73a464bfed8047d3abac00f534f589a386f851d46"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-001-transcript-segment",
+      "party": "p3",
+      "type": "transcript.segment",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:44:00.000Z",
+        "game": {
+          "t": {
+            "day": 0
+          },
+          "phase": "adventure"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segment": "seg-s2-1",
+        "speaker": {
+          "label": "Wenna Thistlecombe",
+          "index": 2,
+          "seat": "s2",
+          "character": "c2",
+          "role": "player"
+        },
+        "text": "While they rest I'll craft a crossbow, I'll forge it at the smith's.",
+        "t0": "2026-12-12T20:43:00.000Z",
+        "lang": "en",
+        "confidence": 0.91
+      },
+      "seq": 22,
+      "prev": "29f56c3f40056028c8e27eb73a464bfed8047d3abac00f534f589a386f851d46",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:45:00.000Z"
+      },
+      "hash": "2af44949b56fff05d68291e855e79a238b0e60a840dbb0fac4b07848ccdad234"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "ttt-002-transcript-suggest",
+      "party": "p3",
+      "type": "transcript.suggest",
+      "mode": "commit",
+      "from": {
+        "role": "app",
+        "app": "ttt"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:46:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "session": 1,
+        "segments": [
+          "seg-s2-1"
+        ],
+        "for": "seat:s2",
+        "draft": {
+          "type": "downtime.declare",
+          "mode": "propose",
+          "body": {
+            "seat": "s2",
+            "character": "c2",
+            "activity": "craft-item",
+            "label": "craft a nonmagical item",
+            "text": "While they rest I'll craft a crossbow, I'll forge it at the smith's."
+          }
+        },
+        "confidence": 0.8,
+        "why": "\"craft\", \"forge\" in what Wenna Thistlecombe said"
+      },
+      "causes": [
+        "ttt-001-transcript-segment"
+      ],
+      "seq": 23,
+      "prev": "2af44949b56fff05d68291e855e79a238b0e60a840dbb0fac4b07848ccdad234",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "app",
+        "at": "2026-12-12T20:47:00.000Z"
+      },
+      "hash": "4dde845a84213e349ad829847d27f4660c5da64b0a9e380ec74ce3229c8389d0"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "bo-002-downtime-declare",
+      "party": "p3",
+      "type": "downtime.declare",
+      "mode": "propose",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2",
+        "device": "bo-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:48:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "seat": "s2",
+        "character": "c2",
+        "activity": "craft-item",
+        "label": "craft a nonmagical item",
+        "text": "While they rest I'll craft a crossbow, I'll forge it at the smith's.",
+        "params": {
+          "item": "srd:light-crossbow",
+          "name": "Light Crossbow",
+          "price": 25
+        }
+      },
+      "causes": [
+        "ttt-002-transcript-suggest"
+      ],
+      "seq": 24,
+      "prev": "4dde845a84213e349ad829847d27f4660c5da64b0a9e380ec74ce3229c8389d0",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T20:49:00.000Z"
+      },
+      "hash": "0ef4e3115dff195bc524e1e53003a537dc2bbb0d8073461b702d3a8a3eafcfee"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-015-accept",
+      "party": "p3",
+      "type": "accept",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:50:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "ref": "bo-002-downtime-declare"
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 25,
+      "prev": "0ef4e3115dff195bc524e1e53003a537dc2bbb0d8073461b702d3a8a3eafcfee",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:51:00.000Z"
+      },
+      "hash": "4e739547f9f5ad9ddd006e3da772cbdb0023fb5cbeba2b6c63b73ab020f1e2af"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-016-downtime-resolve",
+      "party": "p3",
+      "type": "downtime.resolve",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:52:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "declare": "bo-002-downtime-declare",
+        "outcome": "done",
+        "effects": [
+          {
+            "op": "adjust",
+            "target": {
+              "character": "c2"
+            },
+            "field": "currencies.gp",
+            "delta": -12
+          },
+          {
+            "op": "item.add",
+            "target": {
+              "character": "c2"
+            },
+            "item": {
+              "kind": "item",
+              "id": "srd:light-crossbow",
+              "name": "Light Crossbow",
+              "qty": 1
+            }
+          },
+          {
+            "op": "note",
+            "text": "Raw materials 12 GP; 3 days of work."
+          }
+        ]
+      },
+      "causes": [
+        "bo-002-downtime-declare"
+      ],
+      "seq": 26,
+      "prev": "4e739547f9f5ad9ddd006e3da772cbdb0023fb5cbeba2b6c63b73ab020f1e2af",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:53:00.000Z"
+      },
+      "hash": "ca1d11bc0fc4ac03af99737676182974d2485d0026dffb54838bae8e45bfd77f"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-017-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:54:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "character": "c2",
+        "format": "roll20:5th Edition Legacy",
+        "base": {
+          "rev": 0
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/attribs/11/name",
+            "value": "gp"
+          },
+          {
+            "op": "replace",
+            "path": "/attribs/11/current",
+            "value": "83"
+          },
+          {
+            "op": "add",
+            "path": "/attribs/-",
+            "value": {
+              "name": "repeating_inventory_-hj76sod8yqqfl7qmy30_itemname",
+              "current": "Light Crossbow",
+              "max": ""
+            }
+          },
+          {
+            "op": "add",
+            "path": "/attribs/-",
+            "value": {
+              "name": "repeating_inventory_-hj76sod8yqqfl7qmy30_itemcount",
+              "current": "1",
+              "max": ""
+            }
+          }
+        ]
+      },
+      "causes": [
+        "mira-016-downtime-resolve"
+      ],
+      "seq": 27,
+      "prev": "ca1d11bc0fc4ac03af99737676182974d2485d0026dffb54838bae8e45bfd77f",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:55:00.000Z"
+      },
+      "hash": "74fdad516735b33465570d6e28b7a016d8fd25fef3e3a647ef76886444b17d83"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-018-resource-transfer",
+      "party": "p3",
+      "type": "resource.transfer",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "table"
+      ],
+      "at": {
+        "real": "2026-12-12T20:56:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "from": {
+          "holding": "h-stronghold"
+        },
+        "to": {
+          "character": "c2"
+        },
+        "items": [
+          {
+            "kind": "item",
+            "id": "srd:potion-of-healing",
+            "name": "Potion of Healing",
+            "qty": 2
+          }
+        ],
+        "reason": "Taken from the holding's stores."
+      },
+      "seq": 28,
+      "prev": "74fdad516735b33465570d6e28b7a016d8fd25fef3e3a647ef76886444b17d83",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:57:00.000Z"
+      },
+      "hash": "3db69c3be699a61c8723f916ca7d05c1a6a0839e32f22ba057f6f6e48c1c9c4c"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-019-character-patch",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T20:58:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "character": "c2",
+        "format": "roll20:5th Edition Legacy",
+        "base": {
+          "rev": 1
+        },
+        "ops": [
+          {
+            "op": "add",
+            "path": "/attribs/-",
+            "value": {
+              "name": "repeating_inventory_-89vzcak2fax6lzzcjs2_itemname",
+              "current": "Potion of Healing",
+              "max": ""
+            }
+          },
+          {
+            "op": "add",
+            "path": "/attribs/-",
+            "value": {
+              "name": "repeating_inventory_-89vzcak2fax6lzzcjs2_itemcount",
+              "current": "2",
+              "max": ""
+            }
+          }
+        ]
+      },
+      "causes": [
+        "mira-018-resource-transfer"
+      ],
+      "seq": 29,
+      "prev": "3db69c3be699a61c8723f916ca7d05c1a6a0839e32f22ba057f6f6e48c1c9c4c",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T20:59:00.000Z"
+      },
+      "hash": "c944ae1bffebe80f70c86fb8838db3e4081fa470276da0a1836db43614d3b578"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "e-mxl61rmt04wzj6w8",
+      "party": "p3",
+      "type": "character.patch",
+      "mode": "commit",
+      "from": {
+        "role": "player",
+        "user": "bo",
+        "seat": "s2"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T21:00:00.000Z"
+      },
+      "body": {
+        "character": "c2",
+        "format": "roll20:5th Edition Legacy",
+        "base": {
+          "rev": 2
+        },
+        "ops": [
+          {
+            "op": "test",
+            "path": "/attribs/5/current",
+            "value": "19"
+          },
+          {
+            "op": "replace",
+            "path": "/attribs/5/current",
+            "value": "14"
+          }
+        ],
+        "origin": "external",
+        "source": "roll20",
+        "result": {
+          "rev": 3,
+          "hash": "335548679512d51ee3a74e03d0847bb3753e8d3daea829972744913dc2b11a80"
+        },
+        "reason": "edited in roll20"
+      },
+      "seq": 30,
+      "prev": "c944ae1bffebe80f70c86fb8838db3e4081fa470276da0a1836db43614d3b578",
+      "auth": {
+        "by": "aotm",
+        "user": "bo",
+        "role": "player",
+        "seat": "s2",
+        "at": "2026-12-12T21:01:00.000Z"
+      },
+      "hash": "265b59b4c8aabe79c82ec8eb4773c40e865642e10da6a14cb90f078f048aa165"
+    },
+    {
+      "v": "tabula/0.1",
+      "id": "mira-020-handout-send",
+      "party": "p3",
+      "type": "handout.send",
+      "mode": "commit",
+      "from": {
+        "role": "master",
+        "user": "mira",
+        "device": "mira-k1"
+      },
+      "to": [
+        "master",
+        "seat:s2"
+      ],
+      "at": {
+        "real": "2026-12-12T21:02:00.000Z",
+        "game": {
+          "t": {
+            "day": 7
+          },
+          "phase": "downtime"
+        }
+      },
+      "body": {
+        "title": "A note under the door",
+        "sealed": {
+          "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+          "from": "mira-k1",
+          "iv": "ejMTmi+rG4TuRen2",
+          "ct": "YqmGjLhaC0ICsGwtgMraDjoenC687vC2hlqyVkt9cIdtRJfYEVsZaklMkXs/GCxzHyHWuwzmtA7U0WRDEh49RCHc40kf4dlIPq+pAfEQyrTTQgRyqhDWWnjEYw4zh5mzNGu2CN6nsYdMiCjo/adikLq7Ymf6JjhNMoDc2zg2L4P4l2PItmtYEwz6fgZOJOp/pAY=",
+          "keys": [
+            {
+              "to": "master",
+              "kid": "mira-k1",
+              "iv": "nmAdwWo5XCXN+MvK",
+              "wrap": "HdOr7Y4ZbuQnklaJoBCber96kFmHQxyNmE5qokegmifphXnK3vjNyBcfeRK3MWFG"
+            },
+            {
+              "to": "seat:s2",
+              "kid": "bo-k1",
+              "iv": "TNYVcPODaY1Kn2JZ",
+              "wrap": "DIW7M+zf4l42tgqxMSxwjz0UnyPZRvkuMbmMEESuHGOIIrsCnuskvv1CWs1/w9Yy"
+            }
+          ],
+          "commit": "a7d03233f815799ad228ddd34751f6fbc311396c4a00250c6db84adec92212f6"
+        }
+      },
+      "seq": 31,
+      "prev": "265b59b4c8aabe79c82ec8eb4773c40e865642e10da6a14cb90f078f048aa165",
+      "auth": {
+        "by": "aotm",
+        "user": "mira",
+        "role": "master",
+        "at": "2026-12-12T21:03:00.000Z"
+      },
+      "hash": "70ce24cbd33b62e6dca54bb7527c0af8d8bccf9f261a0d9bf76a25ec59229169"
+    }
+  ]
+}

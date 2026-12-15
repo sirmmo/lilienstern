@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/session.end.schema.json",
+  "title": "Tabula: the body of session.end",
+  "description": "A session ends; the table is between sessions (downtime may begin).",
+  "type": "object",
+  "required": [
+    "number"
+  ],
+  "properties": {
+    "number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "summary": {
+      "$ref": "../common.schema.json#/$defs/text"
+    },
+    "xp": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "seat",
+          "amount"
+        ],
+        "properties": {
+          "seat": {
+            "$ref": "../common.schema.json#/$defs/seat"
+          },
+          "amount": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 64
+    }
+  },
+  "additionalProperties": false
+}

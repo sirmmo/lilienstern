@@ -217,10 +217,18 @@ of events with first-come-wins claims. The browser library is `web/realtime/real
 (`GET`/`POST /scores/<game>/<board>`, one line a player a board, bounded and rate-limited, kept in
 `LIL_DATA/scores`); Rider's day's challenge uses them, opt-in. See [docs/SCORES.md](docs/SCORES.md).
 
+**Tabula**: with `LIL_TABULA=on`, the same server is the home and sequencer of
+[Tabula](https://github.com/openfantasymap/table-protocol) party logs (the shared table protocol
+for tabletop groups): append-only, hash-chained logs under `/tabula/`, checked against the
+protocol's schemas and authority, kept in `LIL_DATA/tabula`, callers signed in with AOTM's OIDC
+tokens, and every entry announced live in the party's realtime room. OpenBastion is its first
+client. See [docs/TABULA.md](docs/TABULA.md).
+
 **Stats**: the server's own address shows how it is doing, for the public one
 [lilienstern.fantasymaps.org](https://lilienstern.fantasymaps.org/): games stored and under way,
 players connected, processor and memory, with the last hour in charts. `/stats.json` has the
-same numbers, `/health` answers `ok`. Only totals are shown, never room codes.
+same numbers, `/health` answers `ok` (`/health?json`: with Tabula's numbers). Only totals are
+shown, never room codes.
 
 **Releasing**: `glassbox` and `lilienstern` are on crates.io. To publish a new version, raise it
 in the root `Cargo.toml` (the workspace version and the `version` of the two path
@@ -238,6 +246,8 @@ publishes both crates, with no stored token (crates.io trusted publishing).
 * [docs/REALTIME.md](docs/REALTIME.md): the realtime rooms: the protocol, the limits, the browser
   library.
 * [docs/SCORES.md](docs/SCORES.md): the daily challenges' leaderboards: the requests, the limits.
+* [docs/TABULA.md](docs/TABULA.md): Tabula's party logs: sequencing, identity, the roster, the
+  requests, the limits.
 
 ## Layout
 
@@ -247,6 +257,7 @@ publishes both crates, with no stored token (crates.io trusted publishing).
 | `crates/lilienstern` | The engine: maps (generated or GeoJSON), games, factions, scripts, the AI, control, troops, metrics, experiments. |
 | `crates/lilienstern-cli` | The `lilienstern` command. |
 | `crates/lilienstern-web` | The engine as WebAssembly, driven by JSON messages, for the browser. |
+| `crates/lilienstern-tabula` | Tabula's party logs on the server: canonical JSON, the protocol's schemas, sequencing, authority, storage. |
 | `crates/mude` | Le Mude's rules (the incanto, convoys, insurance, risks, the history), natively and as WebAssembly, with a balance simulator (`mude-sim`). |
 | `web/mude` | Le Mude's page: a portolan chart, the merchant's panels, online play through the room server. |
 | `web/gangland-bologna`, `web/gangland-milano`, `web/gangland-roma`, `web/gangland-newyork`, `web/marches`, `web/italia` | The browser games: one page (`web/marches/app.js`), set up by each game's start screen (`window.GAME`: its files, words, resources, views and map). `tools/site.py` builds the site (docs and games). |

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/accept.schema.json",
+  "title": "Tabula: the body of accept",
+  "description": "The master (or the rules, for holdings) accepts a proposal: it takes effect here, at this entry's place in the log.",
+  "type": "object",
+  "required": [
+    "ref"
+  ],
+  "properties": {
+    "ref": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "note": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

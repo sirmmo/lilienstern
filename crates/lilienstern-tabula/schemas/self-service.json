@@ -1,0 +1,70 @@
+{
+ "blades": {
+  "foundry:bitd": [
+   "/system/stress/value",
+   "/system/harm/**"
+  ],
+  "foundry:blades-in-the-dark": [
+   "/system/stress/value",
+   "/system/harm/*/*"
+  ],
+  "roll20:Blades in the Dark": [
+   "r20:stress",
+   "r20:harm1_1",
+   "r20:harm1_2",
+   "r20:harm2_1",
+   "r20:harm2_2",
+   "r20:harm3"
+  ]
+ },
+ "dnd-5.2": {
+  "foundry:dnd5e": [
+   "/system/attributes/hp/value",
+   "/system/attributes/hp/temp"
+  ],
+  "roll20:5th Edition Legacy": [
+   "r20:hp",
+   "r20:hp_temp"
+  ]
+ },
+ "mothership": {
+  "aotm:mothership1e": [
+   "/stress",
+   "/health",
+   "/wounds"
+  ],
+  "foundry:mosh": [
+   "/system/other/stress/value",
+   "/system/health/value",
+   "/system/hits/value"
+  ],
+  "roll20:Mothership": [
+   "r20:stress",
+   "r20:currenthealth"
+  ]
+ },
+ "scum-and-villainy": {
+  "foundry:scum-and-villainy": [
+   "/system/stress/value",
+   "/system/harm/*/*"
+  ],
+  "roll20:Scum and Villainy": [
+   "r20:stress",
+   "r20:harm1_1",
+   "r20:harm1_2",
+   "r20:harm2_1",
+   "r20:harm2_2",
+   "r20:harm3"
+  ]
+ },
+ "sta": {
+  "foundry:sta": [
+   "/system/stress/value",
+   "/system/determination/value"
+  ],
+  "roll20:Star Trek Adventures": [
+   "r20:stress",
+   "r20:determination"
+  ]
+ }
+}

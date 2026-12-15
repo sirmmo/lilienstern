@@ -388,6 +388,55 @@ impl Hub {
         Ok(())
     }
 
+    /// Opens a room the server holds for one of its services (no peer becomes its host), in
+    /// which events of `server_types` come only from the server. Returns its code.
+    pub fn open_server_room(
+        &mut self,
+        game: &str,
+        meta: Value,
+        cap: u64,
+        server_types: &[&str],
+        now: u64,
+    ) -> Result<String, Refusal> {
+        if !word(game, 24) {
+            return Err(no("bad", "Which game?"));
+        }
+        if self.rooms.len() >= MAX_ROOMS {
+            return Err(no("server-full", "The server is full: try again later."));
+        }
+        self.counts.rooms_opened += 1;
+        let code = self.new_code();
+        let mut r = Room::new(code.clone(), game.to_string(), meta, Some(cap), None, now);
+        r.server_held = true;
+        r.server_types = server_types.iter().map(|t| t.to_string()).collect();
+        self.rooms.insert(code.clone(), r);
+        Ok(code)
+    }
+
+    /// The server writes an event into room `code` (false: no such room any more).
+    pub fn server_event(&mut self, code: &str, kind: &str, data: Value, now: u64) -> bool {
+        let mut out = Out::default();
+        let Some(r) = self.rooms.get_mut(code) else {
+            return false;
+        };
+        r.server_event(kind, data, now, &mut out);
+        self.deliver(out);
+        true
+    }
+
+    /// The server changes the meta of a room it holds (false: no such room).
+    pub fn server_meta(&mut self, code: &str, meta: Value, now: u64) -> bool {
+        let mut out = Out::default();
+        match self.rooms.get_mut(code) {
+            Some(r) if r.server_held => {
+                r.server_meta(meta, now, &mut out);
+                self.deliver(out);
+                true
+            }
+            _ => false,
+        }
+    }
+
     fn new_code(&mut self) -> String {
         loop {
             let mut h = self.random.build_hasher();

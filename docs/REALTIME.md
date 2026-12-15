@@ -42,6 +42,11 @@ side is `web/realtime/realtime.js`, a plain ES module with no dependencies (belo
   it. A peer that leaves for good releases its claims.
 - **Time:** `ping`/`pong` give the server's clock; the library keeps the offset from the pongs
   with the shortest round trips.
+- **Rooms the server holds:** a service of the server itself (Tabula's party logs, docs/TABULA.md)
+  may open a room no peer hosts (`host` stays 0: nobody sends others away or changes `meta` but the
+  server) and name event types only the server writes in it (Tabula's `tabula`). Peers join it
+  with its code like any room; the server's own events come `from` 0. Rooms that games open are
+  unchanged.
 
 ## Messages
 

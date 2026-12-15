@@ -645,3 +645,68 @@ fn buckets() {
     // Time going backwards takes nothing away.
     assert!(!b.take(10));
 }
+
+#[test]
+fn rooms_the_server_holds() {
+    let mut w = World::new();
+    let code = w
+        .hub
+        .open_server_room("tabula", json!({ "party": "p1" }), 64, &["tabula"], w.now)
+        .unwrap();
+    // Peers join with the code; none of them becomes the host.
+    let mut m = json!({ "t": "hello", "v": 1, "game": "tabula", "room": code, "token": "token0001", "name": "mira" });
+    w.conn(1);
+    w.send(1, m.clone());
+    let welcome = w.of(1, "welcome").remove(0);
+    assert_eq!(
+        (welcome["host"].clone(), welcome["meta"]["party"].clone()),
+        (json!(0), json!("p1"))
+    );
+    m["token"] = json!("token0002");
+    w.conn(2);
+    w.send(2, m);
+    w.recv(1);
+    w.recv(2);
+    // Only the server writes its own event types, sets the meta, and nobody sends anyone away.
+    w.send(
+        1,
+        json!({ "t": "ev", "type": "tabula", "data": { "seq": 9 } }),
+    );
+    assert_eq!(w.of(1, "err")[0]["code"], "bad");
+    w.send(1, json!({ "t": "meta", "meta": { "party": "x" } }));
+    assert_eq!(w.of(1, "err")[0]["code"], "host-only");
+    w.send(1, json!({ "t": "kick", "id": 2 }));
+    assert_eq!(w.of(1, "err")[0]["code"], "host-only");
+    assert!(w.hub.server_event(
+        &code,
+        "tabula",
+        json!({ "seq": 1, "id": "e1", "hash": "h" }),
+        w.now
+    ));
+    for id in [1, 2] {
+        let ev = w.of(id, "ev");
+        assert_eq!(
+            (
+                ev[0]["type"].clone(),
+                ev[0]["from"].clone(),
+                ev[0]["data"]["id"].clone()
+            ),
+            (json!("tabula"), json!(0), json!("e1"))
+        );
+    }
+    assert!(w
+        .hub
+        .server_meta(&code, json!({ "party": "p1", "rev": 3 }), w.now));
+    assert_eq!(w.of(2, "ev")[0]["type"], "meta");
+    w.recv(1);
+    // Other events still flow; the host stays nobody when people leave.
+    w.send(2, json!({ "t": "ev", "type": "tabula-prov", "data": {} }));
+    assert_eq!(events(&w.recv(1)), vec![("tabula-prov".to_string(), 2)]);
+    w.send(1, json!({ "t": "leave" }));
+    assert_eq!(w.hub.room(&code).unwrap().host, 0);
+    assert!(!w.hub.server_event("NOPE1", "tabula", json!({}), w.now));
+    // Rooms that games open are as before: their opener hosts them.
+    let code2 = w.room(2, json!({}));
+    assert_eq!(w.hub.room(&code2).unwrap().host, 1);
+    assert!(!w.hub.server_meta(&code2, json!({}), w.now));
+}

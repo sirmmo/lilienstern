@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/holding.attach.schema.json",
+  "title": "Tabula: the body of holding.attach",
+  "description": "A holding joins the table: a bastion, a ship, a lair. Its state is the replay of its orders by its engine.",
+  "type": "object",
+  "required": [
+    "holding"
+  ],
+  "properties": {
+    "holding": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "engine",
+        "package",
+        "owners",
+        "init"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../common.schema.json#/$defs/id"
+        },
+        "type": {
+          "$ref": "../common.schema.json#/$defs/slug"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "engine": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+/[0-9]+$"
+        },
+        "package": {
+          "$ref": "../common.schema.json#/$defs/packageRef"
+        },
+        "owners": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(party|seat:[a-z0-9][a-z0-9_-]{0,31})$"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "location": {
+          "$ref": "../common.schema.json#/$defs/location"
+        },
+        "init": {
+          "type": "object",
+          "required": [
+            "seed"
+          ],
+          "properties": {
+            "seed": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "params": {
+              "type": "object"
+            },
+            "stores": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,18 @@
+[package]
+name = "lilienstern-tabula"
+description = "Tabula party logs on a Lilienstern server: append-only, hash-chained, sequenced, with the protocol's authority checks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+regex = { version = "1", default-features = false, features = ["std", "unicode"] }
+sha2 = "0.10"
+p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
+rsa = { version = "0.9", default-features = false, features = ["std", "sha2"] }
+base64 = "0.22"
+getrandom = "0.2"

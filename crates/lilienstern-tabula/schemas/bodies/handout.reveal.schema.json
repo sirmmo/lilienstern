@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/handout.reveal.schema.json",
+  "title": "Tabula: the body of handout.reveal",
+  "description": "The sender of a sealed handout makes it public; anyone checks it against the commitment.",
+  "type": "object",
+  "required": [
+    "handout",
+    "salt",
+    "content"
+  ],
+  "properties": {
+    "handout": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "salt": {
+      "$ref": "../common.schema.json#/$defs/b64"
+    },
+    "content": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

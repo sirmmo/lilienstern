@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/context.schema.json",
+  "title": "Tabula: a table context",
+  "description": "The one document every app reads instead of keeping its own: the party, its system, master, seats and characters, calendar, place, holdings, tracks, clocks, what waits, and the session. It is the fold of the party log (SPEC.md, Table context) as one role sees it.",
+  "type": "object",
+  "required": ["protocol", "party", "rev", "head", "view", "system", "master", "seats", "calendar", "holdings", "tracks", "clocks", "pending", "session"],
+  "properties": {
+    "protocol": { "const": "tabula/0.1" },
+    "party": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string", "maxLength": 500 },
+        "aotm": { "type": "string", "format": "uri", "description": "The party's AOTM API URL." }
+      },
+      "additionalProperties": false
+    },
+    "rev": { "type": "integer", "minimum": 0, "description": "The seq of the last log entry folded in." },
+    "head": { "oneOf": [{ "$ref": "common.schema.json#/$defs/hash" }, { "type": "null" }] },
+    "view": {
+      "type": "object",
+      "required": ["role"],
+      "properties": { "role": { "$ref": "common.schema.json#/$defs/role" }, "seat": { "$ref": "common.schema.json#/$defs/seat" }, "holding": { "$ref": "common.schema.json#/$defs/id" } },
+      "additionalProperties": false
+    },
+    "system": {
+      "type": "object",
+      "required": ["model", "ruleset"],
+      "properties": {
+        "model": { "$ref": "common.schema.json#/$defs/modelId" },
+        "version": { "type": "string" },
+        "ruleset": { "$ref": "common.schema.json#/$defs/slug", "description": "AOTM's Ruleset.slug." }
+      },
+      "additionalProperties": false
+    },
+    "master": { "$ref": "#/$defs/person" },
+    "seats": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": ["seat", "user"],
+        "properties": {
+          "seat": { "$ref": "common.schema.json#/$defs/seat" },
+          "user": { "$ref": "common.schema.json#/$defs/user" },
+          "agent": { "$ref": "common.schema.json#/$defs/id" },
+          "name": { "type": "string", "maxLength": 200 },
+          "keys": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/publicKey" } },
+          "character": {
+            "type": "object",
+            "required": ["id", "format", "rev"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/id" },
+              "format": { "type": "string", "maxLength": 120 },
+              "rev": { "type": "integer", "minimum": 0 },
+              "name": { "type": "string", "maxLength": 300 },
+              "hash": { "$ref": "common.schema.json#/$defs/hash" }
+            },
+            "additionalProperties": false
+          },
+          "projection": { "$ref": "projection.schema.json" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "required": ["now"],
+      "properties": { "now": { "$ref": "common.schema.json#/$defs/gameTime" } },
+      "additionalProperties": false
+    },
+    "location": { "oneOf": [{ "$ref": "common.schema.json#/$defs/location" }, { "type": "null" }] },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "name", "engine", "package", "owners"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "type": { "$ref": "common.schema.json#/$defs/slug" },
+          "name": { "type": "string", "maxLength": 200 },
+          "engine": { "type": "string" },
+          "package": { "$ref": "common.schema.json#/$defs/packageRef" },
+          "owners": { "type": "array", "items": { "type": "string" } },
+          "location": { "$ref": "common.schema.json#/$defs/location" },
+          "orders": { "type": "integer", "minimum": 0 },
+          "report": {
+            "type": "object",
+            "properties": {
+              "through": { "$ref": "common.schema.json#/$defs/id" },
+              "tick": { "type": "integer" },
+              "fingerprint": { "type": "string" },
+              "stores": { "type": "object", "additionalProperties": { "type": "number" } }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tracks": {
+      "description": "Table-level tracks by scope: `party` (heat, wanted, threat, momentum...) and `holding:<id>`.",
+      "type": "object",
+      "additionalProperties": { "type": "object", "additionalProperties": { "type": "number" } }
+    },
+    "clocks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["size", "ticks"],
+        "properties": {
+          "label": { "type": "string" },
+          "size": { "type": "integer", "minimum": 1 },
+          "ticks": { "type": "integer", "minimum": 0 },
+          "owner": { "type": "string" },
+          "done": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pending": {
+      "description": "What waits for a decision: proposals, declared activities not yet resolved, suggestions not yet taken.",
+      "type": "object",
+      "required": ["proposals", "downtime", "suggestions"],
+      "properties": {
+        "proposals": { "type": "array", "items": { "$ref": "#/$defs/waiting" } },
+        "downtime": { "type": "array", "items": { "$ref": "#/$defs/waiting" } },
+        "suggestions": { "type": "array", "items": { "$ref": "#/$defs/waiting" } }
+      },
+      "additionalProperties": false
+    },
+    "handouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "sealed"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/id" },
+          "title": { "type": "string" },
+          "sealed": { "type": "boolean" },
+          "to": { "type": "array", "items": { "type": "string" } },
+          "revealed": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["live", "number"],
+      "properties": {
+        "live": { "type": "boolean" },
+        "number": { "type": "integer", "minimum": 0 },
+        "room": { "type": "object", "properties": { "url": { "type": "string" }, "game": { "type": "string" }, "code": { "type": "string" } }, "additionalProperties": false },
+        "transcript": { "type": "object", "properties": { "whip": { "type": "string" } }, "additionalProperties": false }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "person": {
+      "type": "object",
+      "required": ["user"],
+      "properties": {
+        "user": { "$ref": "common.schema.json#/$defs/user" },
+        "agent": { "$ref": "common.schema.json#/$defs/id" },
+        "name": { "type": "string", "maxLength": 200 },
+        "keys": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/publicKey" } }
+      },
+      "additionalProperties": false
+    },
+    "waiting": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/id" },
+        "type": { "$ref": "common.schema.json#/$defs/messageType" },
+        "seq": { "type": "integer" },
+        "seat": { "type": "string" },
+        "for": { "type": "string" },
+        "state": { "enum": ["proposed", "accepted", "resolved"] },
+        "activity": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

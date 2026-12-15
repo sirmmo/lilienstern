@@ -1,0 +1,22 @@
+{
+  "about": "Replay the example log from its sheets: the table must end with this head, rev and fingerprint (SHA-256 of the canonical table), and each holding with this engine fingerprint. A fold that runs no holding engine (AOTM's core fold) must reach coreFingerprint: the table without the engines' state.",
+  "example": "examples/mothership-downtime.json",
+  "expect": {
+    "rev": 32,
+    "head": "2987e4305078f022d4d26e176b85c4fa572ced3d3f97cf554b73fad02da18569",
+    "fingerprint": "9a2d92a08d8171472af52b74f7970c44dae29fcf951077577158e4b2f973e661",
+    "coreFingerprint": "3c57a5d56872464d0c7b8c859a479dee00476665d8b68e20c84b3bae6a32d8ea",
+    "sheets": {
+      "c1": {
+        "rev": 2
+      },
+      "c2": {
+        "rev": 3
+      }
+    },
+    "holdings": {
+      "h-hauler": "d7074fe53921f5cf"
+    },
+    "errors": []
+  }
+}

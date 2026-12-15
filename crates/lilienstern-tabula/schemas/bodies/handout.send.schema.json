@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/handout.send.schema.json",
+  "title": "Tabula: the body of handout.send",
+  "description": "A handout: public, or sealed so that only its recipients (and the master) can read it.",
+  "type": "object",
+  "required": [
+    "title"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "public": {
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          },
+          "maxItems": 8
+        }
+      },
+      "additionalProperties": false
+    },
+    "sealed": {
+      "$ref": "../common.schema.json#/$defs/sealed"
+    }
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "public"
+      ]
+    },
+    {
+      "required": [
+        "sealed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-valid-1",
+  "party": "p1",
+  "type": "handout.send",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "*"
+  ],
+  "at": {
+    "real": "2026-12-12T20:00:00.000Z"
+  },
+  "body": {
+    "title": "x",
+    "public": {
+      "text": "y"
+    },
+    "sealed": {
+      "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+      "from": "k",
+      "iv": "AA==",
+      "ct": "AA==",
+      "keys": [
+        {
+          "to": "master",
+          "kid": "k",
+          "iv": "AA==",
+          "wrap": "AA=="
+        }
+      ],
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  }
+}

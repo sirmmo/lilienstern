@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/party.sync.schema.json",
+  "title": "Tabula: the body of party.sync",
+  "description": "AOTM states the party as its database has it: system, master, seats and their characters. Only AOTM writes it.",
+  "type": "object",
+  "required": [
+    "party",
+    "master",
+    "seats"
+  ],
+  "properties": {
+    "party": {
+      "type": "object",
+      "required": [
+        "name",
+        "ruleset",
+        "model"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "ruleset": {
+          "$ref": "../common.schema.json#/$defs/slug"
+        },
+        "model": {
+          "$ref": "../common.schema.json#/$defs/modelId"
+        },
+        "world": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": false
+    },
+    "master": {
+      "type": "object",
+      "required": [
+        "user"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "../common.schema.json#/$defs/user"
+        },
+        "agent": {
+          "$ref": "../common.schema.json#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "seats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "seat",
+          "user",
+          "character"
+        ],
+        "properties": {
+          "seat": {
+            "$ref": "../common.schema.json#/$defs/seat"
+          },
+          "user": {
+            "$ref": "../common.schema.json#/$defs/user"
+          },
+          "agent": {
+            "$ref": "../common.schema.json#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "character": {
+            "type": "object",
+            "required": [
+              "id",
+              "format",
+              "rev"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "../common.schema.json#/$defs/id"
+              },
+              "format": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "rev": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "hash": {
+                "$ref": "../common.schema.json#/$defs/hash"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "maxItems": 64
+    }
+  },
+  "additionalProperties": false
+}

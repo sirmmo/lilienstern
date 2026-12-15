@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/reject.schema.json",
+  "title": "Tabula: the body of reject",
+  "description": "A proposal is refused (by the master), withdrawn (by its sender) or found invalid (by the sequencer or the master's client).",
+  "type": "object",
+  "required": [
+    "ref",
+    "code"
+  ],
+  "properties": {
+    "ref": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "code": {
+      "enum": [
+        "denied",
+        "invalid",
+        "conflict",
+        "withdrawn",
+        "expired"
+      ]
+    },
+    "why": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

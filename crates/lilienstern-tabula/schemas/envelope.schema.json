@@ -1,0 +1,524 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/envelope.schema.json",
+  "title": "Tabula: a log entry (the envelope of every message)",
+  "description": "Fields above `seq` are written by the sender; `seq`, `prev`, `auth` and `hash` by the sequencer (AOTM, or the master while offline). SPEC.md, Envelope.",
+  "type": "object",
+  "required": [
+    "v",
+    "id",
+    "party",
+    "type",
+    "mode",
+    "from",
+    "to",
+    "at",
+    "body"
+  ],
+  "properties": {
+    "v": {
+      "const": "tabula/0.1"
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id",
+      "description": "Chosen by the sender, unique in the party: appending the same id twice is idempotent."
+    },
+    "party": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "type": {
+      "$ref": "common.schema.json#/$defs/messageType"
+    },
+    "mode": {
+      "enum": [
+        "commit",
+        "propose"
+      ],
+      "description": "commit: it takes effect when sequenced; propose: it waits for an accept."
+    },
+    "from": {
+      "$ref": "common.schema.json#/$defs/actor"
+    },
+    "to": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/recipient"
+      }
+    },
+    "at": {
+      "type": "object",
+      "required": [
+        "real"
+      ],
+      "properties": {
+        "real": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "game": {
+          "$ref": "common.schema.json#/$defs/gameTime"
+        }
+      },
+      "additionalProperties": false
+    },
+    "causes": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "description": "Entries this one follows from: the proposal it decides, the suggestion it confirms, the effect it writes to a sheet."
+    },
+    "body": {
+      "type": "object"
+    },
+    "sig": {
+      "type": "object",
+      "required": [
+        "alg",
+        "kid",
+        "value"
+      ],
+      "properties": {
+        "alg": {
+          "const": "ES256"
+        },
+        "kid": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "value": {
+          "$ref": "common.schema.json#/$defs/b64"
+        }
+      },
+      "additionalProperties": false,
+      "description": "The sender device signature over the sender fields (SPEC.md, Signatures). Required for provisional entries."
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "prev": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/hash"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "auth": {
+      "type": "object",
+      "required": [
+        "by",
+        "user",
+        "role"
+      ],
+      "properties": {
+        "by": {
+          "enum": [
+            "aotm",
+            "lilienstern",
+            "master-offline"
+          ],
+          "description": "The sequencer that gave the entry its place: AOTM, or a Lilienstern server (SPEC.md, Transports)."
+        },
+        "user": {
+          "$ref": "common.schema.json#/$defs/user"
+        },
+        "role": {
+          "$ref": "common.schema.json#/$defs/role"
+        },
+        "seat": {
+          "$ref": "common.schema.json#/$defs/seat"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "provisional": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "hash": {
+      "$ref": "common.schema.json#/$defs/hash"
+    }
+  },
+  "dependentRequired": {
+    "seq": [
+      "prev",
+      "auth",
+      "hash"
+    ]
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "accept"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/accept.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reject"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/reject.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "key.publish"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/key.publish.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "party.sync"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/party.sync.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "time.advance"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/time.advance.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "downtime.declare"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/downtime.declare.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "downtime.resolve"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/downtime.resolve.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "resource.transfer"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/resource.transfer.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "character.patch"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/character.patch.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "event.raise"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/event.raise.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "handout.send"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/handout.send.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "handout.reveal"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/handout.reveal.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "holding.attach"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/holding.attach.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "holding.order"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/holding.order.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "holding.report"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/holding.report.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.start"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/session.start.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.end"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/session.end.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "transcript.segment"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/transcript.segment.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "transcript.suggest"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/transcript.suggest.schema.json"
+          }
+        }
+      }
+    }
+  ]
+}

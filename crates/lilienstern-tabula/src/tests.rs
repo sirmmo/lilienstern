@@ -1,0 +1,797 @@
+//! The sequencer end to end, without a network: parties, seats, appends, authority, visibility,
+//! idempotency, conflicts, offline uploads, and logs that survive a restart.
+
+use std::path::PathBuf;
+
+use p256::ecdsa::signature::Signer;
+use p256::ecdsa::SigningKey;
+use serde_json::{json, Value};
+
+use crate::canonical::entry_hash;
+use crate::service::Tabula;
+use crate::sig::signed_part;
+
+const NOW: u64 = 1_797_336_000_000;
+
+fn call(t: &mut Tabula, method: &str, path: &str, user: &str, body: Value) -> (u16, Value) {
+    let (path, q) = path.split_once('?').unwrap_or((path, ""));
+    let b = if body.is_null() {
+        vec![]
+    } else {
+        body.to_string().into_bytes()
+    };
+    let r = t.handle(method, path, q, Some(user), &b, NOW);
+    (
+        r.status,
+        serde_json::from_str(&r.body).unwrap_or(Value::Null),
+    )
+}
+
+fn entry(
+    pid: &str,
+    id: &str,
+    kind: &str,
+    mode: &str,
+    from: Value,
+    to: Value,
+    body: Value,
+) -> Value {
+    json!({ "v": "tabula/0.1", "id": id, "party": pid, "type": kind, "mode": mode, "from": from, "to": to,
+            "at": { "real": "2026-12-15T10:00:00.000Z" }, "body": body })
+}
+
+/// A party with mira as master and ana in seat s1 (character c1, a Foundry dnd5e sheet).
+fn table(t: &mut Tabula) -> String {
+    let (s, r) = call(
+        t,
+        "POST",
+        "/parties",
+        "mira",
+        json!({ "name": "Ashvale", "model": "dnd-5.2", "ruleset": "dnd5e" }),
+    );
+    assert_eq!(s, 201, "{r}");
+    let pid = r["party"]["id"].as_str().unwrap().to_string();
+    assert_eq!(r["entry"]["type"], "party.sync");
+    assert_eq!(r["entry"]["auth"]["by"], "lilienstern");
+    let (s, inv) = call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/invites"),
+        "mira",
+        json!({}),
+    );
+    assert_eq!(s, 201, "{inv}");
+    assert_eq!(inv["seat"], "s1");
+    let (s, r) = call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/seats"),
+        "ana",
+        json!({ "invite": inv["invite"], "character": { "id": "c1", "format": "foundry:dnd5e", "rev": 0, "name": "Brannoc" } }),
+    );
+    assert_eq!(s, 201, "{r}");
+    assert_eq!(r["seat"], "s1");
+    // The invitation is spent.
+    let (s, _) = call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/seats"),
+        "bo",
+        json!({ "invite": inv["invite"], "character": { "id": "c2", "format": "foundry:dnd5e", "rev": 0 } }),
+    );
+    assert_eq!(s, 403);
+    pid
+}
+
+fn master() -> Value {
+    json!({ "role": "master", "user": "mira" })
+}
+fn ana() -> Value {
+    json!({ "role": "player", "user": "ana", "seat": "s1" })
+}
+
+fn post(t: &mut Tabula, pid: &str, user: &str, e: Value) -> (u16, Value) {
+    call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/log"),
+        user,
+        json!({ "entry": e }),
+    )
+}
+
+fn log(t: &mut Tabula, pid: &str, user: &str) -> Value {
+    call(
+        t,
+        "GET",
+        &format!("/parties/{pid}/log?after=0"),
+        user,
+        Value::Null,
+    )
+    .1
+}
+
+fn chain_ok(entries: &[Value]) {
+    let mut prev = Value::Null;
+    for (i, e) in entries.iter().enumerate() {
+        assert_eq!(e["seq"], json!(i + 1));
+        assert_eq!(e["prev"], prev, "prev at {}", i + 1);
+        if e.get("redacted").is_none() {
+            assert_eq!(
+                e["hash"].as_str().unwrap(),
+                entry_hash(e),
+                "hash at {}",
+                i + 1
+            );
+        }
+        prev = e["hash"].clone();
+    }
+}
+
+#[test]
+fn iso_dates() {
+    assert_eq!(crate::iso(0), "1970-01-01T00:00:00.000Z");
+    assert_eq!(crate::iso(1_797_336_123_456), "2026-12-15T12:02:03.456Z");
+    assert_eq!(crate::iso(951_782_400_000), "2000-02-29T00:00:00.000Z");
+}
+
+#[test]
+fn a_downtime_round() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    // Unknown users are not at the table.
+    assert_eq!(
+        call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            "eve",
+            Value::Null
+        )
+        .0,
+        403
+    );
+    assert_eq!(
+        t.handle("GET", &format!("/parties/{pid}"), "", None, b"", NOW)
+            .status,
+        401
+    );
+    let (s, r) = call(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}"),
+        "ana",
+        Value::Null,
+    );
+    assert_eq!(
+        (s, r["you"]["role"].clone(), r["seats"][0]["user"].clone()),
+        (200, json!("player"), json!("ana"))
+    );
+
+    let adv = entry(
+        &pid,
+        "m-1",
+        "time.advance",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "by": [{ "unit": "day", "n": 7 }] }),
+    );
+    let (s, r) = post(&mut t, &pid, "mira", adv.clone());
+    assert_eq!(s, 201, "{r}");
+    assert_eq!(
+        (
+            r["entry"]["seq"].clone(),
+            r["entry"]["auth"]["role"].clone()
+        ),
+        (json!(3), json!("master"))
+    );
+    // Idempotent: the same id gives the logged entry back and changes nothing.
+    let (s, again) = post(&mut t, &pid, "mira", adv);
+    assert_eq!(
+        (
+            s,
+            again["duplicate"].clone(),
+            again["entry"]["hash"].clone()
+        ),
+        (200, json!(true), r["entry"]["hash"].clone())
+    );
+
+    // A player proposes time; may not commit it.
+    let e = entry(
+        &pid,
+        "a-1",
+        "time.advance",
+        "commit",
+        ana(),
+        json!(["*"]),
+        json!({ "by": [{ "unit": "day", "n": 1 }] }),
+    );
+    let (s, r) = post(&mut t, &pid, "ana", e);
+    assert_eq!((s, r["code"].clone()), (403, json!("propose")));
+    // Nor speak as someone else.
+    let e = entry(
+        &pid,
+        "a-2",
+        "time.advance",
+        "propose",
+        master(),
+        json!(["*"]),
+        json!({ "by": [{ "unit": "day", "n": 1 }] }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", e).1["code"], "identity");
+
+    // The holding: attached by the master; ana proposes an order; the master accepts it.
+    let attach = json!({ "holding": { "id": "h1", "type": "bastion", "name": "Ashvale Keep", "engine": "openbastion/1",
+        "package": { "id": "openbastion", "version": "0.1.0" }, "owners": ["party"], "init": { "seed": "ashvale" } } });
+    assert_eq!(
+        post(
+            &mut t,
+            &pid,
+            "mira",
+            entry(
+                &pid,
+                "m-2",
+                "holding.attach",
+                "commit",
+                master(),
+                json!(["table"]),
+                attach
+            )
+        )
+        .0,
+        201
+    );
+    let order = entry(
+        &pid,
+        "a-3",
+        "holding.order",
+        "propose",
+        ana(),
+        json!(["table"]),
+        json!({ "holding": "h1", "order": { "op": "order", "fid": "f2", "order": "craft" } }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", order).0, 201);
+    let acc = |id: &str, r: &str| {
+        entry(
+            &pid,
+            id,
+            "accept",
+            "commit",
+            master(),
+            json!(["table"]),
+            json!({ "ref": r }),
+        )
+    };
+    assert_eq!(
+        post(&mut t, &pid, "ana", acc("a-4", "a-3")).1["code"],
+        "identity"
+    );
+    assert_eq!(post(&mut t, &pid, "mira", acc("m-3", "nope")).0, 403);
+    assert_eq!(post(&mut t, &pid, "mira", acc("m-4", "a-3")).0, 201);
+    // A second accept of the same proposal: it is no longer open.
+    assert_eq!(post(&mut t, &pid, "mira", acc("m-5", "a-3")).0, 403);
+    // Orders to a holding nobody attached are refused by the fold.
+    let bad = entry(
+        &pid,
+        "m-6",
+        "holding.order",
+        "commit",
+        master(),
+        json!(["table"]),
+        json!({ "holding": "h9", "order": { "op": "x" } }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", bad).0, 422);
+
+    // A transfer to ana's character, and the patch that writes it to her sheet: she proposes it
+    // (adding items is not a self-service path), the master accepts, the revision moves.
+    let tr = entry(
+        &pid,
+        "m-7",
+        "resource.transfer",
+        "commit",
+        master(),
+        json!(["table"]),
+        json!({ "from": { "holding": "h1" }, "to": { "character": "c1" }, "items": [{ "kind": "item", "id": "potion-of-healing", "name": "Potion of Healing", "qty": 1 }] }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", tr).0, 201);
+    let patch = |id: &str, mode: &str, rev: u64, path: &str| {
+        let mut e = entry(
+            &pid,
+            id,
+            "character.patch",
+            mode,
+            ana(),
+            json!(["master", "seat:s1"]),
+            json!({ "character": "c1", "format": "foundry:dnd5e", "base": { "rev": rev }, "ops": [{ "op": "add", "path": path, "value": 1 }] }),
+        );
+        e["causes"] = json!(["m-7"]);
+        e
+    };
+    assert_eq!(
+        post(&mut t, &pid, "ana", patch("a-5", "commit", 0, "/items/-")).1["code"],
+        "not-writable"
+    );
+    assert_eq!(
+        post(&mut t, &pid, "ana", patch("a-6", "propose", 0, "/items/-")).0,
+        201
+    );
+    assert_eq!(post(&mut t, &pid, "mira", acc("m-8", "a-6")).0, 201);
+    // Her hit points are hers to change (self-service), against the current revision only.
+    let (s, r) = post(
+        &mut t,
+        &pid,
+        "ana",
+        patch("a-7", "commit", 0, "/system/attributes/hp/value"),
+    );
+    assert_eq!((s, r["code"].clone()), (409, json!("conflict")));
+    assert_eq!(
+        post(
+            &mut t,
+            &pid,
+            "ana",
+            patch("a-8", "commit", 1, "/system/attributes/hp/value")
+        )
+        .0,
+        201
+    );
+
+    // ifHead: a stale head is a 409 with the current one.
+    let (_, l) = call(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}/log?after=0"),
+        "mira",
+        Value::Null,
+    );
+    let head = l["head"].clone();
+    let e = entry(
+        &pid,
+        "m-9",
+        "session.end",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "number": 1 }),
+    );
+    let (s, r) = call(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/log"),
+        "mira",
+        json!({ "entry": e, "ifHead": "0".repeat(64) }),
+    );
+    assert_eq!((s, r["head"].clone()), (409, head.clone()));
+    let (s, _) = call(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/log"),
+        "mira",
+        json!({ "entry": e, "ifHead": head }),
+    );
+    assert_eq!(s, 201);
+
+    // Handouts: one for some readers only must be sealed; the server keeps no plaintext secrets.
+    let note = entry(
+        &pid,
+        "m-10",
+        "handout.send",
+        "commit",
+        master(),
+        json!(["master", "seat:s1"]),
+        json!({ "title": "A note", "public": { "text": "the vault code is 4-2-7" } }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", note).1["code"], "sealed");
+
+    // Visibility: bo is not at the table; ana sees stubs of what is not hers.
+    let theirs = entry(
+        &pid,
+        "m-11",
+        "event.raise",
+        "commit",
+        master(),
+        json!(["master"]),
+        json!({ "event": "omen", "text": "for the master only" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", theirs).0, 201);
+    let mine = log(&mut t, &pid, "ana");
+    let all = log(&mut t, &pid, "mira");
+    let entries = all["entries"].as_array().unwrap();
+    chain_ok(entries);
+    chain_ok(mine["entries"].as_array().unwrap());
+    let last = mine["entries"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!(last["redacted"], true);
+    assert!(last.get("body").is_none());
+    assert_eq!(all["rev"], json!(entries.len()));
+    // Bad envelopes and sequencer fields from a sender are refused.
+    let mut e = entry(
+        &pid,
+        "m-12",
+        "time.advance",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "by": [] }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", e.clone()).1["code"], "schema");
+    e["body"] = json!({ "by": [{ "unit": "day", "n": 1 }] });
+    e["seq"] = json!(99);
+    assert_eq!(post(&mut t, &pid, "mira", e).0, 400);
+    // One entry, by its seq.
+    let (s, one) = call(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}/entries/3"),
+        "ana",
+        Value::Null,
+    );
+    assert_eq!((s, one["id"].clone()), (200, json!("m-1")));
+}
+
+#[test]
+fn party_sync_follows_the_roster() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let (s, r) = call(
+        &mut t,
+        "PUT",
+        &format!("/parties/{pid}/seats/s1"),
+        "ana",
+        json!({ "character": { "id": "c9", "format": "roll20:5th Edition Legacy", "rev": 4, "name": "Wenna" } }),
+    );
+    assert_eq!(s, 200, "{r}");
+    assert_eq!(r["entry"]["body"]["seats"][0]["character"]["id"], "c9");
+    assert_eq!(
+        call(
+            &mut t,
+            "PUT",
+            &format!("/parties/{pid}/seats/s1"),
+            "bo",
+            json!({ "character": { "id": "c3", "format": "x", "rev": 0 } })
+        )
+        .0,
+        403
+    );
+    // Nobody but the sequencer states the party.
+    let e = entry(
+        &pid,
+        "m-1",
+        "party.sync",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "party": { "name": "x", "ruleset": "dnd5e", "model": "dnd-5.2" }, "master": { "user": "ana" }, "seats": [] }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", e).0, 403);
+    let (s, r) = call(
+        &mut t,
+        "DELETE",
+        &format!("/parties/{pid}/seats/s1"),
+        "ana",
+        Value::Null,
+    );
+    assert_eq!((s, r["entry"]["body"]["seats"].clone()), (200, json!([])));
+    assert_eq!(
+        call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            "ana",
+            Value::Null
+        )
+        .0,
+        403
+    );
+    // A party id is first come.
+    assert_eq!(
+        call(
+            &mut t,
+            "POST",
+            "/parties",
+            "bo",
+            json!({ "id": "ashvale", "name": "A", "model": "blades", "ruleset": "bitd" })
+        )
+        .0,
+        201
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "POST",
+            "/parties",
+            "mira",
+            json!({ "id": "ashvale", "name": "B", "model": "blades", "ruleset": "bitd" })
+        )
+        .0,
+        409
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "POST",
+            "/parties",
+            "mira",
+            json!({ "id": "../etc", "name": "B", "model": "blades", "ruleset": "bitd" })
+        )
+        .0,
+        400
+    );
+}
+
+fn signer() -> (SigningKey, Value) {
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+    let sk = SigningKey::from_slice(&[5u8; 32]).unwrap();
+    let raw = STANDARD.encode(sk.verifying_key().to_encoded_point(false).as_bytes());
+    (sk, json!({ "kid": "mira-k1", "ecdh": raw, "ecdsa": raw }))
+}
+
+fn sign(sk: &SigningKey, mut e: Value) -> Value {
+    use base64::engine::general_purpose::STANDARD;
+    use base64::Engine;
+    let s: p256::ecdsa::Signature = sk.sign(signed_part(&e).as_bytes());
+    e["sig"] = json!({ "alg": "ES256", "kid": "mira-k1", "value": STANDARD.encode(s.to_bytes()) });
+    e
+}
+
+#[test]
+fn offline_entries_and_conflicts() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let (sk, key) = signer();
+    let kp = entry(
+        &pid,
+        "m-k",
+        "key.publish",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "keys": [key] }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", kp).0, 201);
+    // Meanwhile, online, ana changes her hit points (rev 0 -> 1).
+    let mut hp = entry(
+        &pid,
+        "a-1",
+        "character.patch",
+        "commit",
+        ana(),
+        json!(["master", "seat:s1"]),
+        json!({ "character": "c1", "format": "foundry:dnd5e", "base": { "rev": 0 }, "ops": [{ "op": "replace", "path": "/system/attributes/hp/value", "value": 9 }] }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", hp.clone()).0, 201);
+    // The master, offline, advanced time and patched the sheet at rev 0.
+    let adv = sign(
+        &sk,
+        entry(
+            &pid,
+            "m-o1",
+            "time.advance",
+            "commit",
+            master(),
+            json!(["*"]),
+            json!({ "by": [{ "unit": "day", "n": 1 }] }),
+        ),
+    );
+    hp["id"] = json!("m-o2");
+    hp["from"] = master();
+    let stale = sign(&sk, hp);
+    let mut forged = sign(
+        &sk,
+        entry(
+            &pid,
+            "m-o3",
+            "time.advance",
+            "commit",
+            master(),
+            json!(["*"]),
+            json!({ "by": [{ "unit": "day", "n": 2 }] }),
+        ),
+    );
+    forged["body"]["by"][0]["n"] = json!(30);
+    let (s, r) = call(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/log/batch"),
+        "mira",
+        json!({ "entries": [adv, stale, forged] }),
+    );
+    assert_eq!(s, 200, "{r}");
+    let st: Vec<&str> = r["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|x| x["status"].as_str().unwrap())
+        .collect();
+    assert_eq!(st, ["appended", "conflict", "refused"]);
+    let l = log(&mut t, &pid, "mira");
+    let es = l["entries"].as_array().unwrap();
+    chain_ok(es);
+    let prov = es.iter().find(|e| e["id"] == "m-o1").unwrap();
+    assert_eq!(prov["auth"]["provisional"], true);
+    assert!(prov.get("sig").is_some());
+    let rej = es.last().unwrap();
+    assert_eq!(
+        (
+            rej["type"].clone(),
+            rej["body"]["ref"].clone(),
+            rej["body"]["code"].clone()
+        ),
+        (json!("reject"), json!("m-o2"), json!("conflict"))
+    );
+    // Only the master uploads.
+    assert_eq!(
+        call(
+            &mut t,
+            "POST",
+            &format!("/parties/{pid}/log/batch"),
+            "ana",
+            json!({ "entries": [] })
+        )
+        .0,
+        403
+    );
+}
+
+fn temp_dir(tag: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("lil-tabula-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+#[test]
+fn logs_survive_a_restart() {
+    let dir = temp_dir("restart");
+    let (pid, before) = {
+        let mut t = Tabula::new(Some(dir.clone()));
+        let pid = table(&mut t);
+        for i in 0..5 {
+            let e = entry(
+                &pid,
+                &format!("m-{i}"),
+                "time.advance",
+                "commit",
+                master(),
+                json!(["*"]),
+                json!({ "by": [{ "unit": "day", "n": 1.0 + i as f64 }] }),
+            );
+            assert_eq!(post(&mut t, &pid, "mira", e).0, 201);
+        }
+        let order = entry(
+            &pid,
+            "a-1",
+            "time.advance",
+            "propose",
+            ana(),
+            json!(["*"]),
+            json!({ "by": [{ "unit": "day", "n": 3 }] }),
+        );
+        assert_eq!(post(&mut t, &pid, "ana", order).0, 201);
+        (pid.clone(), log(&mut t, &pid, "mira"))
+    };
+    // A crash cut the last line short.
+    let path = dir.join("tabula").join(&pid).join("log.jsonl");
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&path)
+        .unwrap();
+    std::io::Write::write_all(&mut f, b"{\"v\":\"tabula/0.1\",\"id\":\"half").unwrap();
+    let mut t = Tabula::new(Some(dir.clone()));
+    let after = log(&mut t, &pid, "mira");
+    assert_eq!(after, before);
+    assert!(
+        std::fs::read_to_string(&path).unwrap().ends_with("}\n"),
+        "the cut line is gone"
+    );
+    // The roster and the open proposal came back too: the master can accept it.
+    let acc = entry(
+        &pid,
+        "m-9",
+        "accept",
+        "commit",
+        master(),
+        json!(["table"]),
+        json!({ "ref": "a-1" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", acc).0, 201);
+    assert_eq!(
+        call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            "ana",
+            Value::Null
+        )
+        .1["you"]["seats"],
+        json!(["s1"])
+    );
+    chain_ok(log(&mut t, &pid, "mira")["entries"].as_array().unwrap());
+    // Stored lines are canonical: 1.0 is written 1.
+    assert!(std::fs::read_to_string(&path)
+        .unwrap()
+        .contains("{\"n\":1,\"unit\":\"day\"}"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn announcements_inline_only_what_the_table_may_read() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    t.set_room(&pid, Some("ROOMA".into()), NOW);
+    let e = entry(
+        &pid,
+        "m-1",
+        "time.advance",
+        "commit",
+        master(),
+        json!(["*"]),
+        json!({ "by": [{ "unit": "day", "n": 1 }] }),
+    );
+    let r = t.handle(
+        "POST",
+        &format!("/parties/{pid}/log"),
+        "",
+        Some("mira"),
+        json!({ "entry": e }).to_string().as_bytes(),
+        NOW,
+    );
+    assert_eq!(r.announce.len(), 1);
+    assert_eq!(r.announce[0].0, "ROOMA");
+    assert_eq!(r.announce[0].1["entry"]["id"], "m-1");
+    let e = entry(
+        &pid,
+        "m-2",
+        "event.raise",
+        "commit",
+        master(),
+        json!(["master", "seat:s1"]),
+        json!({ "event": "omen" }),
+    );
+    let r = t.handle(
+        "POST",
+        &format!("/parties/{pid}/log"),
+        "",
+        Some("mira"),
+        json!({ "entry": e }).to_string().as_bytes(),
+        NOW,
+    );
+    assert!(
+        r.announce[0].1.get("entry").is_none(),
+        "a pointer, not the entry"
+    );
+    assert_eq!(r.announce[0].1["seq"], 4);
+}
+
+#[test]
+fn rate_limits() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let mut limited = 0;
+    for _ in 0..200 {
+        if call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            "ana",
+            Value::Null,
+        )
+        .0 == 429
+        {
+            limited += 1;
+        }
+    }
+    assert!(limited > 50, "{limited}");
+    // Others are not slowed down by ana.
+    assert_eq!(
+        call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            "mira",
+            Value::Null
+        )
+        .0,
+        200
+    );
+}

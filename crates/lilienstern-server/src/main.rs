@@ -24,11 +24,16 @@
 //! `/rt`: for games where things move continuously, each browser publishes its own player's
 //! state many times a second and shares the rest through an ordered stream of events and
 //! first-come-wins claims. Every other WebSocket path is a lockstep room, as described above.
+//!
+//! With `LIL_TABULA=on`, it is also the home of Tabula's party logs (tabula.rs, crate
+//! lilienstern-tabula, docs/TABULA.md): persistent, sequenced, hash-chained logs under
+//! `/tabula/`, announced live in each party's realtime room. Off, nothing of it runs.
 
 mod room;
 mod scores;
 mod stats;
 mod store;
+mod tabula;
 
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
@@ -400,6 +405,7 @@ async fn http(
     rt: &Mutex<realtime::Hub>,
     scores: &Mutex<scores::Scores>,
     origins: &[String],
+    tab: Option<&tabula::Service>,
 ) {
     let mut head = vec![0u8; len];
     if stream.read_exact(&mut head).await.is_err() {
@@ -408,6 +414,9 @@ async fn http(
     let head = String::from_utf8_lossy(&head).to_string();
     if let Some(rest) = path.strip_prefix("/scores/") {
         return scores_http(stream, &head, method, rest, scores, origins).await;
+    }
+    if path == "/tabula" || path.starts_with("/tabula/") {
+        return tabula::http(stream, &head, method, path, tab, rt, origins).await;
     }
     let (status, kind, body) = match (method, path) {
         ("GET" | "HEAD", "/" | "/stats") => {
@@ -420,9 +429,27 @@ async fn http(
             drop(h);
             r["realtime"] = rt.lock().unwrap().report();
             r["scores"] = scores.lock().unwrap().report();
+            r["tabula"] = tab.map_or_else(|| json!({ "enabled": false }), tabula::Service::report);
             ("200 OK", "application/json", r.to_string())
         }
-        ("GET" | "HEAD", "/health") => ("200 OK", "text/plain", "ok\n".to_string()),
+        // Plain "ok" (and, when Tabula is served, a line for it); with ?json or an Accept of
+        // JSON, the same as fields.
+        ("GET" | "HEAD", "/health") => {
+            let wants_json = tabula::query_of(&head).contains("json")
+                || header(&head, "accept").is_some_and(|a| a.contains("application/json"));
+            if wants_json {
+                let t = tab.map_or_else(|| json!({ "enabled": false }), tabula::Service::report);
+                (
+                    "200 OK",
+                    "application/json",
+                    json!({ "ok": true, "tabula": t }).to_string(),
+                )
+            } else if tab.is_some() {
+                ("200 OK", "text/plain", "ok\ntabula: on\n".to_string())
+            } else {
+                ("200 OK", "text/plain", "ok\n".to_string())
+            }
+        }
         ("GET" | "HEAD", _) => ("404 Not Found", "text/plain", "not here\n".to_string()),
         _ => ("405 Method Not Allowed", "text/plain", "no\n".to_string()),
     };
@@ -536,13 +563,25 @@ async fn connection(
     id: u64,
     origins: Arc<Vec<String>>,
     scores: Arc<Mutex<scores::Scores>>,
+    tab: Option<Arc<tabula::Service>>,
 ) {
     let head = tokio::time::timeout(Duration::from_secs(10), peek_head(&stream)).await;
     let Ok(Some((len, method, path, ws))) = head else {
         return;
     };
     if !ws {
-        return http(stream, len, &method, &path, &hub, &rt, &scores, &origins).await;
+        return http(
+            stream,
+            len,
+            &method,
+            &path,
+            &hub,
+            &rt,
+            &scores,
+            &origins,
+            tab.as_deref(),
+        )
+        .await;
     }
     let check = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         match req.headers().get("origin").and_then(|o| o.to_str().ok()) {
@@ -661,6 +700,23 @@ async fn main() {
     let rt = Arc::new(Mutex::new(realtime::Hub::new()));
     let scores = Arc::new(Mutex::new(scores::Scores::new(data.as_deref())));
     let board = scores.clone();
+    let tab: Option<Arc<tabula::Service>> = {
+        let settings = tabula::Settings::from_env();
+        settings.on.then(|| {
+            let r = &settings.rules;
+            eprintln!(
+                "tabula: on; party logs in {}; tokens from {} (audiences: {})",
+                data.as_ref().map_or("memory only".into(), |d| d.join("tabula").display().to_string()),
+                r.issuer,
+                if r.audiences.is_empty() { "not checked".into() } else { r.audiences.join(", ") }
+            );
+            if r.unsigned {
+                eprintln!("tabula: WARNING: LIL_TABULA_DEV_UNSIGNED=1 takes unsigned tokens at their word. Test stacks only, never in production.");
+            }
+            Arc::new(tabula::Service::new(settings, data.clone()))
+        })
+    };
+    let tab_sweep = tab.clone();
     tokio::spawn(realtime::tick_forever(rt.clone()));
     let listener = TcpListener::bind(&addr).await.expect("cannot listen");
     eprintln!(
@@ -679,6 +735,11 @@ async fn main() {
             n += 1;
             let sweep = n % 2400 == 0; // every 10 minutes
             clock.lock().unwrap().tick(Instant::now(), sweep);
+            if sweep {
+                if let Some(t) = &tab_sweep {
+                    t.tabula.lock().unwrap().sweep(realtime::now_ms());
+                }
+            }
             if n % 14_400 == 0 {
                 if let Some(d) = &data {
                     store::prune(d);
@@ -716,7 +777,7 @@ async fn main() {
                 if let Ok((stream, _)) = accepted {
                     let _ = stream.set_nodelay(true);
                     let id = next.fetch_add(1, Ordering::Relaxed);
-                    tokio::spawn(connection(stream, hub.clone(), rt.clone(), id, origins.clone(), scores.clone()));
+                    tokio::spawn(connection(stream, hub.clone(), rt.clone(), id, origins.clone(), scores.clone(), tab.clone()));
                 }
             }
             _ = term.recv() => break,

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/session.start.schema.json",
+  "title": "Tabula: the body of session.start",
+  "description": "A session begins: its number, the live room, the transcription endpoint.",
+  "type": "object",
+  "required": [
+    "number"
+  ],
+  "properties": {
+    "number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "room": {
+      "type": "object",
+      "required": [
+        "url",
+        "game",
+        "code"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "game": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 16
+        }
+      },
+      "additionalProperties": false
+    },
+    "transcript": {
+      "type": "object",
+      "required": [
+        "whip"
+      ],
+      "properties": {
+        "whip": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

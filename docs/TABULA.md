@@ -1,0 +1,164 @@
+# Tabula: party logs on the game server
+
+[Tabula](https://github.com/openfantasymap/table-protocol) is a shared table protocol for tabletop
+groups: one append-only, hash-chained **party log** per group, which every app of the table (a
+bastion, a character sheet, a transcriber, a virtual tabletop) reads and appends to, and a live
+channel during play. Lilienstern's game server can be both: the **sequencer and home** of party
+logs (plain HTTP under `/tabula/`, kept on disk) and their **live channel** (each party's realtime
+room, `/rt`, game `tabula`). [OpenBastion](https://github.com/openfantasymap/openbastion) is its
+first client.
+
+It is off unless the server is started with `LIL_TABULA=on`; off, `/tabula/` answers 404 and
+nothing else in the server changes. The code is `crates/lilienstern-tabula` (the logs, without a
+network) and `crates/lilienstern-server/src/tabula.rs` (HTTP, tokens, the rooms). The protocol is
+SPEC.md in table-protocol, §5 (the log), §7 (authority), §9 (transports) and §10 (secrets).
+
+## What the server does
+
+* **It sequences.** An appended entry gets its `seq` (1, 2, 3... with no gaps), `prev` (the hash
+  of the entry before), `auth` (`by: "lilienstern"`, the caller's user and role, their seat, the
+  time) and `hash` (SHA-256 of the entry's canonical JSON, RFC 8785: the same bytes as the
+  reference library's `canonical.js`; `crates/lilienstern-tabula/tests/conformance.rs` checks them
+  against the protocol's vectors). Appends are idempotent (an entry whose `id` is logged gives the
+  logged entry back) and may name the head they expect (`ifHead`: 409 with the current head if the
+  log moved on).
+* **It checks**, in the protocol's order (SPEC §5.3): no sequencer fields from a sender; the
+  envelope and its body against the protocol's JSON Schemas (copied into the crate, a validator
+  ported from `reference/schema.js`); idempotency; `ifHead`; the sender's authority (§7.1: the
+  master commits; players propose, withdraw their own proposals, commit their keys, notes and the
+  self-service fields of their own sheet; only the master accepts, and only open proposals; nobody
+  speaks for someone else); and what needs no system model: a resolution names an accepted
+  declaration, an order or a report an attached holding, a patch the sheet's current revision
+  (409 otherwise), a reveal its handout's commitment.
+* **It runs no system model and no holding engine.** The fold is the clients' (SPEC §11). The
+  server keeps only what its checks need: the roster, published keys, open proposals, declared
+  downtime, holdings and their owners, handouts and their senders, each seated character's
+  revision.
+* **It holds no sheets and keeps no plaintext secrets.** A player's patch on their own sheet is
+  committed only on the paths the model's format lists as self-service (copied into the crate from
+  the models); on a Roll20 sheet, whose attributes only a holder of the sheet can name, it is
+  proposed. A handout addressed to some readers only (not `*` or `table`) must be sealed: the
+  server stores ciphertext.
+* **It announces.** Every appended entry goes into the party's realtime room as a `tabula` event
+  from the server (`from` 0): `{seq, id, hash, entry}` when the entry is addressed to `*` or
+  `table` and is at most 1,800 bytes, otherwise `{seq, id, hash}`, a pointer the reader fetches
+  (and gets as it may see it). The room is one the server holds: no peer is its host (nobody sends
+  others away or changes its meta) and only the server writes `tabula` events in it; everything
+  else of the realtime rooms works as in docs/REALTIME.md (presence, `tabula-prov` events for
+  offline entries, first-come claims: `seat:<id>`, `scribe`). A room ends as rooms do (after a
+  day, or 15 minutes empty); the next `GET .../room` opens another.
+* **It takes offline entries.** `POST .../log/batch` (the master's) takes entries made while the
+  server could not be reached, each signed (ES256) by a device key its sender published in the
+  log, each checked as a fresh append and logged with `auth.provisional: true`; one that no longer
+  holds becomes a `reject` (`conflict`) in the server's own voice (SPEC §9.4).
+
+## Identity
+
+Callers send the OIDC bearer tokens of AOTM's identity provider (Zitadel), as they do to AOTM:
+the server verifies the signature (RS256 or ES256) with the issuer's keys (its JWKS, fetched and
+kept for an hour, and fetched again, at most once a minute, for a key it does not know), the
+issuer, the audience (when audiences are set) and the expiry (30 seconds of leeway). The user is
+the token's `preferred_username` (else `email`, else `sub`): AOTM's `Agent.owner`.
+
+`LIL_TABULA_DEV_UNSIGNED=1` takes unsigned tokens (`alg: none`) at their word, for test stacks
+and the tests; it is off unless set to exactly `1`, the server warns when it starts with it, and
+`/health?json` shows `"auth": "dev-unsigned"`. Never in production.
+
+## The roster
+
+Who is master and who sits in which seat is the master's to say, and the server states it in the
+log, so that clients take seats from the log alone (SPEC §6, `party.sync`):
+
+1. **A party is created** by a signed-in user, who is its master (first come: a party id, given or
+   made up, cannot be taken twice). The first entry is a `party.sync` stating the party (name,
+   system model, ruleset, world) and its master.
+2. **The master invites**: each invitation is for one seat (`s1`, `s2`... or a name), one-time,
+   with an expiry (a week by default, at most 30 days); its code `<party>~<secret>` is shown once,
+   and the server keeps only its hash.
+3. **A player takes the seat** with the code and their character (`{id, format, rev, name}`); a
+   player may change the character in their seat, or leave it; the master may free any seat.
+4. Every change appends a `party.sync` in the server's voice (`from.role: "aotm"`,
+   `auth.by: "lilienstern"`), with each character's current revision.
+
+When AOTM has its Tabula endpoints, a party can be mirrored into AOTM or moved there
+(table-protocol, integrations/aotm.md); a server could also read a roster from AOTM's
+`/parties/{id}` with the user's token. Neither is built yet.
+
+## Requests
+
+All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{code, why}`.
+
+| | |
+|---|---|
+| `GET /tabula/me` | `{user}` |
+| `POST /tabula/parties` | `{name, model, ruleset, world?, id?}` → 201 `{party, entry}` |
+| `GET /tabula/parties/{pid}` | members: `{id, name, model, ruleset, world, master, seats, rev, head, room, sequencer, you: {user, role, seats}, invites}` |
+| `GET /tabula/parties/{pid}/log?after=N&limit=L` | `{head, rev, entries}` (at most 1,000 a page; stubs `{redacted, seq, id, prev, hash}` for what the caller may not read, SPEC §8) |
+| `GET /tabula/parties/{pid}/entries/{seq}` | one entry (a room event's pointer) |
+| `POST /tabula/parties/{pid}/log` | `{entry, ifHead?}` → 201 `{entry}`; 200 `{entry, duplicate}`; 400, 403, 409 `{code, why, head?, rev?}`, 413, 422 |
+| `POST /tabula/parties/{pid}/log/batch` | (master) `{entries}` → `{results: [{id, status: appended \| duplicate \| conflict \| refused, seq?, reject?}], head, rev}` |
+| `POST /tabula/parties/{pid}/invites` | (master) `{seat?, ttl?}` → 201 `{seat, invite, expires}` |
+| `POST /tabula/parties/{pid}/seats` | `{invite, character}` → 201 `{seat, party}` |
+| `PUT /tabula/parties/{pid}/seats/{seat}` | `{character}` → `{entry}` (the seat's player or the master) |
+| `DELETE /tabula/parties/{pid}/seats/{seat}` | → `{entry}` (the seat's player or the master) |
+| `GET /tabula/parties/{pid}/room` | members: `{room, game: "tabula"}`, a room the server holds |
+| `OPTIONS` | a browser's preflight |
+
+Pages from `LIL_ORIGINS` get CORS headers; a request whose `Origin` is not among them is refused
+(403). Requests without an `Origin` (servers, scripts) are taken on their token alone.
+
+The browser and Node client is `reference/lilienstern.js` in table-protocol (`LiliensternTable`).
+
+## Limits
+
+| | |
+|---|---|
+| a request body | 256 KB |
+| an entry (canonical JSON) | 64 KB |
+| a party's log | 50,000 entries and 64 MB |
+| an offline upload | 200 entries |
+| seats; open invitations | 64; 64 |
+| each user | 20 reads a second (120 in a burst), 10 writes a second (60 in a burst), 10 new parties a day |
+| parties | 50,000 on a server; 2,000 in memory (the least recently used go back to disk; a party nobody used for an hour leaves memory) |
+| a room event | 2 KB (entries over 1,800 bytes go as pointers) |
+
+## On disk
+
+With `LIL_DATA` set, under `<LIL_DATA>/tabula/<party>/`: `party.json` (the roster; invitations
+by hash), `log.jsonl` (the sequenced entries, one canonical JSON line each, appended as they come).
+A party's log is checked when it is read back: the lines must parse and chain; a line cut short by
+a crash of the machine (the last) is cut off. Party logs are never pruned (the rooms' two-week
+pruning does not reach into `tabula/`). Without `LIL_DATA`, parties live in memory only.
+
+## Health
+
+`/health` answers `ok` (and `tabula: on` when it is served); `/health?json` (or an `Accept` of
+JSON) gives `{ok, tabula: {enabled, auth, issuer, jwks: {keys, age, error}, parties,
+parties_in_memory, persistent, parties_created, appends, reads, refused, limited}}`. The stats
+page's `/stats.json` has the same `tabula` field.
+
+## Settings
+
+| | |
+|---|---|
+| `LIL_TABULA` | `on` to serve Tabula (default off) |
+| `LIL_TABULA_ISSUER` | the tokens' issuer (default `https://auth.fantasymaps.org`) |
+| `LIL_TABULA_AUDIENCES` | accepted audiences, comma-separated: the OIDC client ids of the apps (empty: not checked, as AOTM does) |
+| `LIL_TABULA_JWKS` | the issuer's keys (default `<issuer>/oauth/v2/keys`, Zitadel's) |
+| `LIL_TABULA_DEV_UNSIGNED` | `1`: unsigned tokens taken at their word. Test stacks only |
+
+## Tests
+
+```sh
+cargo test -p lilienstern-tabula -p lilienstern-realtime -p lilienstern-server
+TABULA_DIR=/path/to/table-protocol cargo test -p lilienstern-tabula --test conformance   # against a checkout
+```
+
+`crates/lilienstern-tabula/src/tests.rs` plays a downtime through the routes (seats, appends,
+authority, proposals and accepts, visibility and stubs, idempotency, `ifHead`, offline uploads
+with a conflict, logs that survive a restart and a line cut short, rate limits);
+`tests/conformance.rs` checks the envelope vectors, that every example log of the protocol chains
+with this crate's hashes and ends at its replay vector's head, and that the server's authority
+admits every entry the example tables' masters and players sent. table-protocol's
+`test/lilienstern.test.mjs` runs its client against a real server (started and stopped by its
+PID), restart included.

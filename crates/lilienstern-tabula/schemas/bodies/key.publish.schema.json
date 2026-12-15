@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/key.publish.schema.json",
+  "title": "Tabula: the body of key.publish",
+  "description": "A device publishes its public keys, for sealed handouts and signed (offline) entries. Revoked keys are no longer used for new seals.",
+  "type": "object",
+  "required": [
+    "keys"
+  ],
+  "properties": {
+    "keys": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/publicKey"
+      },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "revoke": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/id"
+      },
+      "maxItems": 16
+    }
+  },
+  "additionalProperties": false
+}

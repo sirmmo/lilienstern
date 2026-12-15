@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/common.schema.json",
+  "title": "Tabula: shared definitions",
+  "$defs": {
+    "id": {
+      "description": "An identifier: a party, an entry, a character, a holding, a clock. Letters, digits and . _ : -",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "slug": {
+      "description": "A lower-case word with dashes: model, activity, track, unit and order ids.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "modelId": {
+      "description": "A system model id: lower-case words with dashes and dots (dnd-5.2, blades, sta).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$"
+    },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "b64": { "type": "string", "pattern": "^[A-Za-z0-9+/]*={0,2}$", "maxLength": 1048576 },
+    "user": {
+      "description": "An AOTM user: the OIDC preferred_username (Agent.owner).",
+      "type": "string", "minLength": 1, "maxLength": 200
+    },
+    "seat": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$" },
+    "text": { "type": "string", "maxLength": 4000 },
+    "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "role": { "enum": ["master", "player", "holding", "app", "observer", "aotm"] },
+    "recipient": {
+      "description": "* (everyone, observers too), table (master and players), master, seat:<seat>, holding:<id>.",
+      "type": "string",
+      "pattern": "^(\\*|table|master|seat:[a-z0-9][a-z0-9_-]{0,31}|holding:[A-Za-z0-9][A-Za-z0-9._:-]{0,127})$"
+    },
+    "gameTime": {
+      "description": "A point of in-game time: counters of the system model's calendar units, the phase of play, and a label.",
+      "type": "object",
+      "required": ["t"],
+      "properties": {
+        "t": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/slug" },
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "phase": { "$ref": "#/$defs/slug" },
+        "label": { "type": "string", "maxLength": 200 }
+      },
+      "additionalProperties": false
+    },
+    "actor": {
+      "description": "Who sends an entry. `user` is the authenticated identity; the rest says in which capacity.",
+      "type": "object",
+      "required": ["role"],
+      "properties": {
+        "role": { "$ref": "#/$defs/role" },
+        "user": { "$ref": "#/$defs/user" },
+        "seat": { "$ref": "#/$defs/seat" },
+        "holding": { "$ref": "#/$defs/id" },
+        "app": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]{0,63}$" },
+        "device": { "$ref": "#/$defs/id" }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "description": "What an effect touches.",
+      "oneOf": [
+        { "type": "object", "required": ["character"], "properties": { "character": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["seat"], "properties": { "seat": { "$ref": "#/$defs/seat" } }, "additionalProperties": false },
+        { "type": "object", "required": ["holding"], "properties": { "holding": { "$ref": "#/$defs/id" } }, "additionalProperties": false },
+        { "type": "object", "required": ["party"], "properties": { "party": { "const": true } }, "additionalProperties": false }
+      ]
+    },
+    "endpoint": {
+      "description": "Where a transfer comes from or goes to. `world` is outside the table: a shop, a reward, a loss.",
+      "oneOf": [
+        { "$ref": "#/$defs/target" },
+        { "type": "object", "required": ["world"], "properties": { "world": { "const": true }, "note": { "type": "string", "maxLength": 200 } }, "additionalProperties": false }
+      ]
+    },
+    "quantity": {
+      "description": "An amount of something: a currency (by the model's currency id), an item (a model or group catalogue id), or a holding resource.",
+      "type": "object",
+      "required": ["kind", "id", "qty"],
+      "properties": {
+        "kind": { "enum": ["currency", "item", "resource"] },
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "qty": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "roll": {
+      "description": "Dice: seeded (anyone can recompute them from the seed) or declared (physical dice, results typed in).",
+      "type": "object",
+      "required": ["mode", "dice", "results"],
+      "properties": {
+        "mode": { "enum": ["seeded", "declared"] },
+        "dice": { "type": "string", "pattern": "^[0-9]{1,2}d[0-9]{1,3}([+-][0-9]{1,3})?$" },
+        "results": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "maxItems": 99 },
+        "seed": { "$ref": "#/$defs/hash" },
+        "read": { "enum": ["highest", "lowest", "sum", "fitd", "successes"], "description": "fitd: highest die, a critical on two sixes, zero dice is two keeping the lowest. successes: dice at or under `target`." },
+        "target": { "type": "integer" },
+        "value": { "type": "integer" },
+        "critical": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "effect": {
+      "description": "A canonical change, in the system model's terms. Effects on characters are also written to the raw sheet as character.patch entries.",
+      "type": "object",
+      "required": ["op"],
+      "properties": {
+        "op": { "enum": ["adjust", "set", "item.add", "item.remove", "condition.add", "condition.remove", "clock", "track", "note"] },
+        "target": { "$ref": "#/$defs/target" },
+        "field": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z0-9][a-z0-9_-]*)?$" },
+        "delta": { "type": "number" },
+        "value": {},
+        "item": { "$ref": "#/$defs/quantity" },
+        "condition": { "$ref": "#/$defs/slug" },
+        "clock": { "$ref": "#/$defs/id" },
+        "ticks": { "type": "integer" },
+        "size": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "label": { "type": "string", "maxLength": 200 },
+        "track": { "$ref": "#/$defs/slug" },
+        "text": { "$ref": "#/$defs/text" }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "op": { "enum": ["adjust"] } } }, "then": { "required": ["target", "field", "delta"] } },
+        { "if": { "properties": { "op": { "enum": ["set"] } } }, "then": { "required": ["target", "field", "value"] } },
+        { "if": { "properties": { "op": { "enum": ["item.add", "item.remove"] } } }, "then": { "required": ["target", "item"] } },
+        { "if": { "properties": { "op": { "enum": ["condition.add", "condition.remove"] } } }, "then": { "required": ["target", "condition"] } },
+        { "if": { "properties": { "op": { "const": "clock" } } }, "then": { "required": ["clock", "ticks"] } },
+        { "if": { "properties": { "op": { "const": "track" } } }, "then": { "required": ["track", "delta"] } },
+        { "if": { "properties": { "op": { "const": "note" } } }, "then": { "required": ["text"] } }
+      ]
+    },
+    "patchOp": {
+      "description": "One RFC 6902 JSON Patch operation.",
+      "type": "object",
+      "required": ["op", "path"],
+      "properties": {
+        "op": { "enum": ["add", "remove", "replace", "move", "copy", "test"] },
+        "path": { "type": "string", "pattern": "^(/([^~]|~[01])*)*$" },
+        "from": { "type": "string", "pattern": "^(/([^~]|~[01])*)*$" },
+        "value": {}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        { "if": { "properties": { "op": { "enum": ["add", "replace", "test"] } } }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "op": { "enum": ["move", "copy"] } } }, "then": { "required": ["from"] } }
+      ]
+    },
+    "publicKey": {
+      "description": "A device's public keys: ECDH P-256 for sealing, ECDSA P-256 for signing (raw uncompressed points, base64).",
+      "type": "object",
+      "required": ["kid", "ecdh", "ecdsa"],
+      "properties": {
+        "kid": { "$ref": "#/$defs/id" },
+        "ecdh": { "$ref": "#/$defs/b64" },
+        "ecdsa": { "$ref": "#/$defs/b64" },
+        "device": { "type": "string", "maxLength": 80 }
+      },
+      "additionalProperties": false
+    },
+    "sealed": {
+      "description": "A body sealed for its recipients: one AES-256-GCM ciphertext, and its content key wrapped for each recipient device with a key the sender and that device share (ECDH P-256, HKDF-SHA-256).",
+      "type": "object",
+      "required": ["alg", "from", "iv", "ct", "keys", "commit"],
+      "properties": {
+        "alg": { "const": "ECDH-P256+HKDF-SHA256+A256GCM" },
+        "from": { "$ref": "#/$defs/id", "description": "The sender's device key id." },
+        "iv": { "$ref": "#/$defs/b64" },
+        "ct": { "$ref": "#/$defs/b64" },
+        "keys": {
+          "type": "array", "minItems": 1, "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": ["to", "kid", "iv", "wrap"],
+            "properties": {
+              "to": { "$ref": "#/$defs/recipient" },
+              "kid": { "$ref": "#/$defs/id" },
+              "iv": { "$ref": "#/$defs/b64" },
+              "wrap": { "$ref": "#/$defs/b64" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "commit": { "$ref": "#/$defs/hash", "description": "SHA-256 of salt and canonical content, checked by handout.reveal." }
+      },
+      "additionalProperties": false
+    },
+    "location": {
+      "description": "Where something is: an OpenFantasyMap world (its slug in /timelines.json), a place in it, coordinates.",
+      "type": "object",
+      "properties": {
+        "world": { "type": "string", "maxLength": 80 },
+        "place": { "type": "string", "maxLength": 200 },
+        "layer": { "type": "string", "maxLength": 80 },
+        "feature": { "type": ["string", "integer"] },
+        "lon": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "lat": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "atDate": { "type": "integer", "description": "The year an OpenFantasyMap world's temporal layers are shown at (its ?atDate=), when the group maps its calendar to one." },
+        "hidden": { "type": "boolean", "description": "Only the master sees it." }
+      },
+      "additionalProperties": false
+    },
+    "packageRef": {
+      "type": "object",
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][A-Za-z0-9.-]+)?$" },
+        "hash": { "$ref": "#/$defs/hash" },
+        "origin": { "enum": ["shipped", "group"] }
+      },
+      "additionalProperties": false
+    },
+    "messageType": {
+      "enum": [
+        "accept", "reject", "key.publish", "party.sync",
+        "time.advance", "downtime.declare", "downtime.resolve", "resource.transfer", "character.patch",
+        "event.raise", "handout.send", "handout.reveal", "holding.attach", "holding.order", "holding.report",
+        "session.start", "session.end", "transcript.segment", "transcript.suggest"
+      ]
+    }
+  }
+}
