@@ -7,10 +7,17 @@ services:
     image: ${LIL_IMAGE:-lilienstern-server:latest}
     environment:
       LIL_DATA: /data
-      # The game's site, local tests, and the platforms the games are published on: Wavedash
-      # serves each game from a subdomain of builds.wavedashcdn.com, itch.io from itch.zone.
-      LIL_ORIGINS: https://ingmmo.com,http://localhost,http://127.0.0.1,https://*.builds.wavedashcdn.com,https://*.itch.zone
+      # The game's site, OpenBastion's (www.fantasymaps.org/openbastion: its online party and
+      # Tabula), local tests, and the platforms the games are published on: Wavedash serves each
+      # game from a subdomain of builds.wavedashcdn.com, itch.io from itch.zone.
+      LIL_ORIGINS: https://ingmmo.com,https://www.fantasymaps.org,http://localhost,http://127.0.0.1,https://*.builds.wavedashcdn.com,https://*.itch.zone
       LIL_VERSION: ${LIL_IMAGE:-lilienstern-server:latest}
+      # Tabula's party logs (docs/TABULA.md, DEPLOY-TABULA.md): on unless deployed with
+      # LIL_TABULA=off. Tokens are AOTM's (Zitadel); the audiences are the OIDC client ids of the
+      # apps that call it (AOTM's frontend's, and OpenBastion's once it has its own).
+      LIL_TABULA: ${LIL_TABULA:-on}
+      LIL_TABULA_ISSUER: https://auth.fantasymaps.org
+      LIL_TABULA_AUDIENCES: ${LIL_TABULA_AUDIENCES:-336784454796257311}
     volumes:
       - data:/data
     networks:
