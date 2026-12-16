@@ -796,6 +796,18 @@ fn rate_limits() {
     );
 }
 
+fn rc_template(pid: &str, to: &Value, id: &str, character: &str) -> Value {
+    entry(
+        pid,
+        id,
+        "receipt",
+        "commit",
+        ana(),
+        to.clone(),
+        json!({ "refs": ["m-rq"], "state": "applied", "character": character }),
+    )
+}
+
 #[test]
 fn rolls_chat_receipts_and_a_players_proposal() {
     let mut t = Tabula::new(None);
@@ -869,6 +881,11 @@ fn rolls_chat_receipts_and_a_players_proposal() {
         json!({ "refs": ["m-rq"], "state": "read" }),
     );
     assert_eq!(post(&mut t, &pid, "ana", bad).0, 422);
+    // A receipt about her own character is hers to send; one about another player's is not.
+    let own = rc_template(&pid, &to_ana, "a-rc3", "c1");
+    assert_eq!(post(&mut t, &pid, "ana", own).0, 201);
+    let forged = rc_template(&pid, &to_ana, "a-rc4", "c2");
+    assert_eq!(post(&mut t, &pid, "ana", forged).0, 403);
     // ana proposes a change to her own character; she may not commit it, nor touch the table.
     let fx = json!([{ "op": "adjust", "target": { "character": "c1" }, "field": "tracks.hp", "delta": -2 }]);
     let p = entry(

@@ -459,7 +459,12 @@ impl Core {
             "event.raise" => (own_seat && self.own_character_event(who, b)).then_some("propose"),
             "roll.result" => (own_seat && s(b, "seat") == seat).then_some("commit"),
             "chat.message" => Some("commit"),
-            "receipt" => own_seat.then_some("commit"),
+            // A receipt speaks for the sender's seat: about their own character, or none.
+            "receipt" => (own_seat && {
+                let c = s(b, "character");
+                c.is_empty() || self.owns_character(who, c)
+            })
+            .then_some("commit"),
             _ => None,
         };
         let Some(rule) = rule else {
