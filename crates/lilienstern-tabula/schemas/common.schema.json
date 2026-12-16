@@ -217,12 +217,28 @@
       },
       "additionalProperties": false
     },
+    "slotId": {
+      "description": "A slot of a sheet (SPEC §13.3): a canonical field (tracks.stress, currencies.gp, experience.insight, conditions.prone, inventory, values.armor) or a rollable (roll.hunt, roll.save-wis).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{0,63}(\\.[a-z0-9][a-z0-9_-]{0,63})?$"
+    },
+    "check": {
+      "description": "What a roll is for: a slot of the sheet and its label as the table says it.",
+      "type": "object",
+      "required": ["slot"],
+      "properties": {
+        "slot": { "$ref": "#/$defs/slotId" },
+        "label": { "type": "string", "maxLength": 200 }
+      },
+      "additionalProperties": false
+    },
     "messageType": {
       "enum": [
         "accept", "reject", "key.publish", "party.sync",
         "time.advance", "downtime.declare", "downtime.resolve", "resource.transfer", "character.patch",
         "event.raise", "handout.send", "handout.reveal", "holding.attach", "holding.order", "holding.report",
-        "session.start", "session.end", "transcript.segment", "transcript.suggest"
+        "session.start", "session.end", "transcript.segment", "transcript.suggest",
+        "roll.request", "roll.result", "chat.message", "receipt"
       ]
     }
   }

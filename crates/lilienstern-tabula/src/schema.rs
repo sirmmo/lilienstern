@@ -111,6 +111,22 @@ pub const FILES: &[(&str, &str)] = &[
         "bodies/transcript.suggest.schema.json",
         include_str!("../schemas/bodies/transcript.suggest.schema.json"),
     ),
+    (
+        "bodies/roll.request.schema.json",
+        include_str!("../schemas/bodies/roll.request.schema.json"),
+    ),
+    (
+        "bodies/roll.result.schema.json",
+        include_str!("../schemas/bodies/roll.result.schema.json"),
+    ),
+    (
+        "bodies/chat.message.schema.json",
+        include_str!("../schemas/bodies/chat.message.schema.json"),
+    ),
+    (
+        "bodies/receipt.schema.json",
+        include_str!("../schemas/bodies/receipt.schema.json"),
+    ),
 ];
 
 /// A problem: where (a JSON Pointer) and what.

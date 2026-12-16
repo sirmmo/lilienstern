@@ -63,6 +63,11 @@
       "properties": { "value": { "type": ["number", "null"] }, "max": { "type": ["number", "null"] }, "tracks": { "$ref": "#/$defs/amounts" } },
       "additionalProperties": false
     },
+    "values": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+      "additionalProperties": { "type": ["number", "string", "boolean", "null"] }
+    },
     "relationships": {
       "type": "array",
       "items": {

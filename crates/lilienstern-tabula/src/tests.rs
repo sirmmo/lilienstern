@@ -795,3 +795,114 @@ fn rate_limits() {
         200
     );
 }
+
+#[test]
+fn rolls_chat_receipts_and_a_players_proposal() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let to_ana = json!(["master", "seat:s1"]);
+    // The master asks for a save; ana answers it, says it is wrong, and marks it seen.
+    let rq = entry(
+        &pid,
+        "m-rq",
+        "roll.request",
+        "commit",
+        master(),
+        json!(["table"]),
+        json!({ "check": { "slot": "roll.save-wis", "label": "Wisdom save" }, "dc": 13 }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", rq).0, 201);
+    let mut rr = entry(
+        &pid,
+        "a-rr",
+        "roll.result",
+        "commit",
+        ana(),
+        json!(["table"]),
+        json!({ "request": "m-rq", "seat": "s1", "check": { "slot": "roll.save-wis" },
+                "roll": { "mode": "declared", "dice": "1d20", "results": [15], "value": 15 }, "total": 18 }),
+    );
+    rr["causes"] = json!(["m-rq"]);
+    assert_eq!(post(&mut t, &pid, "ana", rr.clone()).0, 201);
+    // Not for another seat, and players do not ask for rolls.
+    let mut other = rr.clone();
+    other["id"] = json!("a-rr2");
+    other["body"]["seat"] = json!("s2");
+    assert_eq!(post(&mut t, &pid, "ana", other).0, 403);
+    let ask = entry(
+        &pid,
+        "a-rq",
+        "roll.request",
+        "commit",
+        ana(),
+        json!(["table"]),
+        json!({ "check": { "slot": "roll.hunt" } }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", ask).0, 403);
+    let chat = entry(
+        &pid,
+        "a-chat",
+        "chat.message",
+        "commit",
+        ana(),
+        json!(["master"]),
+        json!({ "text": "That's wrong", "re": "m-rq" }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", chat).0, 201);
+    let rc = entry(
+        &pid,
+        "a-rc",
+        "receipt",
+        "commit",
+        ana(),
+        to_ana.clone(),
+        json!({ "refs": ["m-rq"], "state": "seen" }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", rc).0, 201);
+    let bad = entry(
+        &pid,
+        "a-rc2",
+        "receipt",
+        "commit",
+        ana(),
+        to_ana.clone(),
+        json!({ "refs": ["m-rq"], "state": "read" }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", bad).0, 422);
+    // ana proposes a change to her own character; she may not commit it, nor touch the table.
+    let fx = json!([{ "op": "adjust", "target": { "character": "c1" }, "field": "tracks.hp", "delta": -2 }]);
+    let p = entry(
+        &pid,
+        "a-ev",
+        "event.raise",
+        "propose",
+        ana(),
+        to_ana.clone(),
+        json!({ "event": "slot", "target": { "character": "c1" }, "effects": fx }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", p.clone()).0, 201);
+    let mut c = p.clone();
+    c["id"] = json!("a-ev2");
+    c["mode"] = json!("commit");
+    assert_eq!(post(&mut t, &pid, "ana", c).0, 403);
+    let mut heat = p.clone();
+    heat["id"] = json!("a-ev3");
+    heat["body"]["tracks"] = json!({ "heat": -2 });
+    assert_eq!(post(&mut t, &pid, "ana", heat).0, 403);
+    let mut theirs = p.clone();
+    theirs["id"] = json!("a-ev4");
+    theirs["body"]["effects"][0]["target"]["character"] = json!("c2");
+    assert_eq!(post(&mut t, &pid, "ana", theirs).0, 403);
+    let acc = entry(
+        &pid,
+        "m-acc",
+        "accept",
+        "commit",
+        master(),
+        json!(["table"]),
+        json!({ "ref": "a-ev" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", acc).0, 201);
+    let l = log(&mut t, &pid, "ana");
+    chain_ok(l["entries"].as_array().unwrap());
+}

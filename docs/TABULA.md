@@ -27,7 +27,7 @@ SPEC.md in table-protocol, §5 (the log), §7 (authority), §9 (transports) and 
   ported from `reference/schema.js`); idempotency; `ifHead`; the sender's authority (§7.1: the
   master commits; players propose, withdraw their own proposals, commit their keys, notes and the
   self-service fields of their own sheet; only the master accepts, and only open proposals; nobody
-  speaks for someone else); and what needs no system model: a resolution names an accepted
+  speaks for someone else; players commit their own seat's roll results and receipts and table chat, and propose `event.raise` only for effects on their own character); and what needs no system model: a resolution names an accepted
   declaration, an order or a report an attached holding, a patch the sheet's current revision
   (409 otherwise), a reveal its handout's commitment.
 * **It runs no system model and no holding engine.** The fold is the clients' (SPEC §11). The

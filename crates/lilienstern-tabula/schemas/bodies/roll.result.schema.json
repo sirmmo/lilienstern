@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/roll.result.schema.json",
+  "title": "Tabula: the body of roll.result",
+  "description": "A roll as it came out: the answer to a roll.request (named in `request` and `causes`), or a roll a player made of their own accord.",
+  "type": "object",
+  "required": [
+    "seat",
+    "check",
+    "roll"
+  ],
+  "properties": {
+    "request": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "seat": {
+      "$ref": "../common.schema.json#/$defs/seat"
+    },
+    "character": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "check": {
+      "$ref": "../common.schema.json#/$defs/check"
+    },
+    "roll": {
+      "$ref": "../common.schema.json#/$defs/roll"
+    },
+    "total": {
+      "type": "integer"
+    },
+    "dc": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 1000
+    },
+    "outcome": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "text": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

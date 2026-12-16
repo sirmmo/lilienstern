@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/receipt.schema.json",
+  "title": "Tabula: the body of receipt",
+  "description": "What a seat did with entries addressed to it: seen them, applied them to its sheet, refused them (the sheet or the rules cannot take them), or disputes them (\"that is wrong\").",
+  "type": "object",
+  "required": [
+    "refs",
+    "state"
+  ],
+  "properties": {
+    "refs": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "state": {
+      "enum": [
+        "seen",
+        "applied",
+        "refused",
+        "disputed"
+      ]
+    },
+    "character": {
+      "$ref": "../common.schema.json#/$defs/id"
+    },
+    "why": {
+      "$ref": "../common.schema.json#/$defs/text"
+    },
+    "sheet": {
+      "type": "object",
+      "required": [
+        "seq"
+      ],
+      "properties": {
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash": {
+          "$ref": "../common.schema.json#/$defs/hash"
+        }
+      },
+      "additionalProperties": false,
+      "description": "applied: the stamp the saved sheet now carries (SPEC §12.6)."
+    }
+  },
+  "additionalProperties": false
+}

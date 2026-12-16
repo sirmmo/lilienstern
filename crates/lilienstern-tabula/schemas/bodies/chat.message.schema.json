@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/chat.message.schema.json",
+  "title": "Tabula: the body of chat.message",
+  "description": "A line of table talk: to the table, to the master, or to some seats. `re` names the entry it answers.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "re": {
+      "$ref": "../common.schema.json#/$defs/id"
+    }
+  },
+  "additionalProperties": false
+}

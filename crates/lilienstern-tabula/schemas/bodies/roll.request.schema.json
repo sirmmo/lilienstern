@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/roll.request.schema.json",
+  "title": "Tabula: the body of roll.request",
+  "description": "The master asks for a roll: a check on a slot of the sheet (a skill, a save, an attribute), from some seats or from everyone at the table, against a difficulty or DC.",
+  "type": "object",
+  "required": [
+    "check"
+  ],
+  "properties": {
+    "check": {
+      "$ref": "../common.schema.json#/$defs/check"
+    },
+    "seats": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/seat"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "description": "Who rolls; absent: every seat at the table."
+    },
+    "dc": {
+      "type": "integer",
+      "minimum": -100,
+      "maximum": 1000
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "dice": {
+      "type": "string",
+      "pattern": "^[0-9]{0,2}d[0-9]{1,3}([+-][0-9]{1,3})?$"
+    },
+    "text": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

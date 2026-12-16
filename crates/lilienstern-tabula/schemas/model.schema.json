@@ -39,11 +39,12 @@
         "stash": { "$ref": "#/$defs/slots" },
         "tracks": { "$ref": "#/$defs/slots" },
         "conditions": { "$ref": "#/$defs/slots" },
+        "values": { "$ref": "#/$defs/slots", "description": "Plain values of a sheet the table may set (armour, a speed, a vice): not tracks, not money." },
         "experience": { "type": "object", "properties": { "label": { "type": "string" }, "tracks": { "$ref": "#/$defs/slots" } }, "additionalProperties": false },
         "visibility": {
           "description": "Who sees each canonical field of a character (default in SPEC.md, Visibility).",
           "type": "object",
-          "propertyNames": { "enum": ["name", "role", "level", "currencies", "stash", "inventory", "tracks", "conditions", "experience", "relationships"] },
+          "propertyNames": { "enum": ["name", "role", "level", "currencies", "stash", "inventory", "tracks", "conditions", "experience", "relationships", "values"] },
           "additionalProperties": { "enum": ["public", "table", "own"] }
         }
       },
@@ -136,7 +137,10 @@
     "slot": {
       "type": "object",
       "required": ["id", "label"],
-      "properties": { "id": { "$ref": "common.schema.json#/$defs/slug" }, "label": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" } },
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/slug" }, "label": { "type": "string" }, "min": { "type": "number" }, "max": { "type": "number" },
+        "overflow": { "type": "object", "required": ["into"], "properties": { "into": { "$ref": "common.schema.json#/$defs/slug" }, "rollover": { "type": "boolean" } }, "additionalProperties": false, "description": "A character track: reaching max adds 1 to another track of the character and clears this one (keeping the excess when rollover). Blades: stress into trauma." }
+      },
       "additionalProperties": false
     },
     "slots": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
@@ -176,7 +180,7 @@
         "pointer": { "type": "string" },
         "r20": { "type": "string" },
         "field": { "enum": ["current", "max"] },
-        "as": { "enum": ["int", "number", "string"] },
+        "as": { "enum": ["int", "number", "string", "bool"] },
         "array": { "type": "string" },
         "r20rep": { "type": "string" },
         "template": { "type": ["object", "string"] },
@@ -217,11 +221,12 @@
             "tracks": { "type": "object", "additionalProperties": { "type": "object", "properties": { "value": { "$ref": "#/$defs/rule" }, "max": { "$ref": "#/$defs/rule" } }, "required": ["value"], "additionalProperties": false } },
             "conditions": { "$ref": "#/$defs/rule" },
             "experience": { "type": "object", "properties": { "value": { "$ref": "#/$defs/rule" }, "max": { "$ref": "#/$defs/rule" }, "tracks": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } } }, "additionalProperties": false },
-            "relationships": { "$ref": "#/$defs/rule" }
+            "relationships": { "$ref": "#/$defs/rule" },
+            "values": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rule" } }
           },
           "additionalProperties": false
         },
-        "write": { "type": "object", "propertyNames": { "pattern": "^(currencies|stash|tracks|experience)(\\.[a-z0-9-]+)?$|^(inventory|conditions)\\.(add|remove)$" }, "additionalProperties": { "$ref": "#/$defs/write" } },
+        "write": { "type": "object", "propertyNames": { "pattern": "^(currencies|stash|tracks|experience)(\\.[a-z0-9-]+)?$|^(inventory|conditions)\\.(add|remove)$|^(conditions|values)\\.[a-z0-9][a-z0-9_-]*$" }, "additionalProperties": { "$ref": "#/$defs/write" } },
         "writable": { "type": "array", "items": { "type": "string" }, "description": "JSON Pointer patterns (* is one segment, - the end of an array) a character.patch may touch." },
         "selfService": { "type": "array", "items": { "type": "string" }, "description": "Patterns a player may commit on their own character without the master." },
         "required": { "type": "array", "items": { "type": "string" }, "description": "Paths that must still exist after a patch." }

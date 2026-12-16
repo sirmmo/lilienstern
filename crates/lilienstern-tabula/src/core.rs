@@ -300,6 +300,33 @@ impl Core {
         Ok(())
     }
 
+    /// An event.raise a player may propose: every effect a change to their own character.
+    fn own_character_event(&self, who: &Who, b: &Value) -> bool {
+        let cid = s(&b["target"], "character");
+        if cid.is_empty() || !self.owns_character(who, cid) {
+            return false;
+        }
+        if ["tracks", "clocks", "location", "roll"]
+            .iter()
+            .any(|k| b.get(*k).is_some())
+        {
+            return false;
+        }
+        let ops = [
+            "adjust",
+            "set",
+            "item.add",
+            "item.remove",
+            "condition.add",
+            "condition.remove",
+        ];
+        let fx = b["effects"].as_array().map_or(&[][..], |a| a.as_slice());
+        !fx.is_empty()
+            && fx
+                .iter()
+                .all(|x| ops.contains(&s(x, "op")) && s(&x["target"], "character") == cid)
+    }
+
     fn owns_character(&self, who: &Who, cid: &str) -> bool {
         self.seats
             .iter()
@@ -427,6 +454,12 @@ impl Core {
                 from.get("app").is_some().then_some("commit")
             }
             "reject" => Some("withdraw"),
+            // A change to the player's own character, in canonical effects (SPEC §6: a slot the
+            // master controls, an item): proposed, every effect on that character only.
+            "event.raise" => (own_seat && self.own_character_event(who, b)).then_some("propose"),
+            "roll.result" => (own_seat && s(b, "seat") == seat).then_some("commit"),
+            "chat.message" => Some("commit"),
+            "receipt" => own_seat.then_some("commit"),
             _ => None,
         };
         let Some(rule) = rule else {
