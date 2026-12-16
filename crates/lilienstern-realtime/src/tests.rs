@@ -710,3 +710,35 @@ fn rooms_the_server_holds() {
     assert_eq!(w.hub.room(&code2).unwrap().host, 1);
     assert!(!w.hub.server_meta(&code2, json!({}), w.now));
 }
+
+#[test]
+fn a_connection_let_in_for_one_room_joins_only_that_one() {
+    let mut w = World::new();
+    let code = w
+        .hub
+        .open_server_room("tabula", json!({ "party": "p1" }), 64, &["tabula"], w.now)
+        .unwrap();
+    let other = w
+        .hub
+        .open_server_room("tabula", json!({ "party": "p2" }), 64, &["tabula"], w.now)
+        .unwrap();
+    let (tx, rx) = channel(QUEUE);
+    w.hub.connect_only(7, tx, w.now, Some(code.clone()));
+    w.rx.insert(7, rx);
+    let hello = |room: &str| json!({ "t": "hello", "v": 1, "game": "tabula", "room": room, "token": "token0007" });
+    // It opens no room, and joins no other.
+    w.send(7, hello(""));
+    assert_eq!(w.of(7, "err")[0]["code"], "forbidden");
+    w.send(7, hello(&other));
+    assert_eq!(w.of(7, "err")[0]["code"], "forbidden");
+    // Its own room, yes.
+    w.send(7, hello(&code));
+    assert_eq!(w.of(7, "welcome")[0]["room"], json!(code));
+    // A connection with no limit joins either.
+    w.conn(8);
+    w.send(
+        8,
+        json!({ "t": "hello", "v": 1, "game": "tabula", "room": other, "token": "token0008" }),
+    );
+    assert_eq!(w.of(8, "welcome").len(), 1);
+}

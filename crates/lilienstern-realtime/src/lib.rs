@@ -22,4 +22,4 @@ mod serve;
 mod tests;
 
 pub use hub::{Hub, MAX_MESSAGE};
-pub use serve::{config, now_ms, serve, tick_forever};
+pub use serve::{config, now_ms, serve, serve_only, tick_forever};

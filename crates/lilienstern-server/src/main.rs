@@ -566,7 +566,7 @@ async fn connection(
     tab: Option<Arc<tabula::Service>>,
 ) {
     let head = tokio::time::timeout(Duration::from_secs(10), peek_head(&stream)).await;
-    let Ok(Some((len, method, path, ws))) = head else {
+    let Ok(Some((len, method, path, ws, query, origin))) = head else {
         return;
     };
     if !ws {
@@ -583,9 +583,20 @@ async fn connection(
         )
         .await;
     }
+    // `/rt` is a realtime room (lilienstern-realtime), anything else a lockstep room.
+    let is_realtime = path == "/rt";
+    // A page from an origin not listed may join a Tabula party's room, and that room only, with
+    // the ticket `GET /tabula/parties/{pid}/room` gave its seated user (LIL_TABULA_ANY_ORIGIN).
+    let foreign = origin.as_deref().is_some_and(|o| !allowed(o, &origins));
+    let only = match (&tab, foreign && is_realtime) {
+        (Some(t), true) if t.settings.any_origin => {
+            tabula::param(&query, "ticket").and_then(|k| t.room_of_ticket(k, realtime::now_ms()))
+        }
+        _ => None,
+    };
     let check = |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
         match req.headers().get("origin").and_then(|o| o.to_str().ok()) {
-            Some(o) if !allowed(o, &origins) => {
+            Some(o) if !allowed(o, &origins) && only.is_none() => {
                 stats::REFUSED.add(1);
                 let mut e = ErrorResponse::new(Some("this page may not connect".into()));
                 *e.status_mut() = StatusCode::FORBIDDEN;
@@ -594,8 +605,6 @@ async fn connection(
             _ => Ok(resp),
         }
     };
-    // `/rt` is a realtime room (lilienstern-realtime), anything else a lockstep room.
-    let is_realtime = path == "/rt";
     let config = if is_realtime {
         realtime::config()
     } else {
@@ -610,7 +619,7 @@ async fn connection(
         return;
     };
     if is_realtime {
-        return realtime::serve(ws, rt, id).await;
+        return realtime::serve_only(ws, rt, id, only).await;
     }
     stats::CONNECTIONS.add(1);
     let (mut sink, mut source) = ws.split();
@@ -710,6 +719,9 @@ async fn main() {
                 r.issuer,
                 if r.audiences.is_empty() { "not checked".into() } else { r.audiences.join(", ") }
             );
+            if settings.any_origin {
+                eprintln!("tabula: pages from any origin may call /tabula/ with a token and join party rooms with a ticket (LIL_TABULA_ANY_ORIGIN)");
+            }
             if r.unsigned {
                 eprintln!("tabula: WARNING: LIL_TABULA_DEV_UNSIGNED=1 takes unsigned tokens at their word. Test stacks only, never in production.");
             }
@@ -788,8 +800,11 @@ async fn main() {
     eprintln!("lilienstern-server: stopping");
 }
 
-/// A request's head, peeked at without reading it: (its length, method, path, is it a WebSocket).
-async fn peek_head(stream: &TcpStream) -> Option<(usize, String, String, bool)> {
+/// The request's head: its length, method, path, whether it is a WebSocket upgrade, its query
+/// string and its Origin.
+async fn peek_head(
+    stream: &TcpStream,
+) -> Option<(usize, String, String, bool, String, Option<String>)> {
     let mut buf = vec![0u8; 8192];
     for _ in 0..250 {
         let n = stream.peek(&mut buf).await.ok()?;
@@ -801,14 +816,23 @@ async fn peek_head(stream: &TcpStream) -> Option<(usize, String, String, bool)> 
             let mut lines = head.lines();
             let mut first = lines.next()?.split(' ');
             let method = first.next()?.to_string();
-            let path = first.next()?.split('?').next()?.to_string();
-            let ws = lines.any(|l| {
+            let target = first.next()?;
+            let (path, query) = target.split_once('?').unwrap_or((target, ""));
+            let ws = lines.clone().any(|l| {
                 l.split_once(':').is_some_and(|(k, v)| {
                     k.trim().eq_ignore_ascii_case("upgrade")
                         && v.to_ascii_lowercase().contains("websocket")
                 })
             });
-            return Some((end + 4, method, path, ws));
+            let origin = header(&head, "origin").map(str::to_string);
+            return Some((
+                end + 4,
+                method,
+                path.to_string(),
+                ws,
+                query.to_string(),
+                origin,
+            ));
         }
         if n == buf.len() {
             return None; // a head this long is not for us
@@ -817,6 +841,9 @@ async fn peek_head(stream: &TcpStream) -> Option<(usize, String, String, bool)> 
     }
     None
 }
+
+#[cfg(test)]
+mod origin_tests;
 
 #[cfg(test)]
 mod tests {

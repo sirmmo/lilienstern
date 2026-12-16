@@ -28,6 +28,7 @@ Check it again before deploying (step 1).
 | `LIL_TABULA` | — | `${LIL_TABULA:-on}` (deploy with `LIL_TABULA=off` to keep it off) |
 | `LIL_TABULA_ISSUER` | — | `https://auth.fantasymaps.org` |
 | `LIL_TABULA_AUDIENCES` | — | `${LIL_TABULA_AUDIENCES:-336784454796257311}` (AOTM frontend's client id, AOTM's own default) |
+| `LIL_TABULA_ANY_ORIGIN` | — | `${LIL_TABULA_ANY_ORIGIN:-on}`: Tabula's routes and party rooms take pages from any origin with a token (or a room ticket); every other route and every game's room keeps `LIL_ORIGINS`. For Tabula for Foundry VTT, whose servers live anywhere (docs/TABULA.md, "Pages from anywhere"). Deploy with `LIL_TABULA_ANY_ORIGIN=off` to keep the allowlist for Tabula too |
 
 `LIL_TABULA_DEV_UNSIGNED` is **not** in the stack and must never be: it takes unsigned tokens at
 their word. The server prints a warning when it starts with it, and `/health?json` shows
@@ -83,7 +84,9 @@ Run on the Swarm manager, from the repository at the commit to deploy (`git log 
    curl -s https://lilienstern.fantasymaps.org/health                 # ok / tabula: on
    curl -s 'https://lilienstern.fantasymaps.org/health?json'          # "auth":"oidc", "enabled":true
    curl -s -o /dev/null -w '%{http_code}\n' https://lilienstern.fantasymaps.org/tabula/me     # 401: a token is needed
-   curl -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://evil.example' https://lilienstern.fantasymaps.org/tabula/me   # 403
+   curl -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://evil.example' https://lilienstern.fantasymaps.org/tabula/me   # 401 (403 with LIL_TABULA_ANY_ORIGIN=off)
+   curl -s -i -X OPTIONS -H 'Origin: https://foundry.example' https://lilienstern.fantasymaps.org/tabula/me | grep -i access-control-allow-origin   # the same origin back (none with the switch off)
+   curl -s -o /dev/null -w '%{http_code}\n' -H 'Origin: https://evil.example' https://lilienstern.fantasymaps.org/scores/rider/best   # 200 but no CORS header: other routes keep the allowlist
    curl -s -i -X OPTIONS -H 'Origin: https://www.fantasymaps.org' https://lilienstern.fantasymaps.org/tabula/me | grep -i access-control-allow-origin
    # The games still work: open a Marches or Italia room, and Rider (a realtime room).
    ```
@@ -92,6 +95,7 @@ Run on the Swarm manager, from the repository at the commit to deploy (`git log 
 
    ```sh
    curl -s -H "Authorization: Bearer $TOKEN" https://lilienstern.fantasymaps.org/tabula/me   # {"user":"<your username>"}
+   curl -s -H 'Origin: https://foundry.example' -H "Authorization: Bearer $TOKEN" https://lilienstern.fantasymaps.org/tabula/me   # the same, from any page
    curl -s 'https://lilienstern.fantasymaps.org/health?json' | grep -o '"jwks":{[^}]*}'       # keys > 0 after the first token
    ```
 

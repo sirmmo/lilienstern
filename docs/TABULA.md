@@ -101,11 +101,35 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 | `POST /tabula/parties/{pid}/seats` | `{invite, character}` → 201 `{seat, party}` |
 | `PUT /tabula/parties/{pid}/seats/{seat}` | `{character}` → `{entry}` (the seat's player or the master) |
 | `DELETE /tabula/parties/{pid}/seats/{seat}` | → `{entry}` (the seat's player or the master) |
-| `GET /tabula/parties/{pid}/room` | members: `{room, game: "tabula"}`, a room the server holds |
+| `GET /tabula/parties/{pid}/room` | members: `{room, game: "tabula"}`, a room the server holds; with `LIL_TABULA_ANY_ORIGIN=on` also `ticket` (below) |
 | `OPTIONS` | a browser's preflight |
 
 Pages from `LIL_ORIGINS` get CORS headers; a request whose `Origin` is not among them is refused
 (403). Requests without an `Origin` (servers, scripts) are taken on their token alone.
+
+**Pages from anywhere** (`LIL_TABULA_ANY_ORIGIN=on`, on in the stack). A Tabula client may run on
+a page whose origin nobody can list in advance: a Foundry VTT server, self-hosted at any address,
+with the Tabula for Foundry VTT module. With the switch on:
+
+* `/tabula/...` answers pages from **any origin**, with CORS headers for that origin (never
+  `Access-Control-Allow-Credentials`: callers send bearer tokens, not cookies, so a page
+  elsewhere can do nothing its user's token could not; there is no ambient authority to
+  forge, hence no CSRF). The preflight (`OPTIONS`) answers for any origin. A request from an
+  unlisted origin **without a valid token is refused with 401** before any route runs; with
+  one, it is any signed-in call, under the same per-user limits (below).
+* A **party's room** takes a page from any origin that brings the room's **ticket**: `GET
+  .../room` (which only a user at the table gets) adds `ticket`, 32 letters and digits, good
+  for a day (a room's longest life), the same one again while it has more than an hour left.
+  The page connects to `/rt?ticket=<ticket>` (browsers cannot put a token in a WebSocket's
+  headers, and a ticket names one room for one day where a token would be the user's whole
+  identity); that connection may join that room only (it opens none and joins no other). When
+  the room ends, the next `GET .../room` gives the new room and its ticket.
+* **Everything else keeps `LIL_ORIGINS`**: the stats, the scores, every game's lockstep and
+  realtime rooms (a connection from an unlisted page without a ticket is refused at the door,
+  403, as before). Listed pages need no ticket.
+
+Off (the default in the code), an unlisted origin is refused as described above. The server's
+tests (`crates/lilienstern-server/src/origin_tests.rs`) check both ways.
 
 The browser and Node client is `reference/lilienstern.js` in table-protocol (`LiliensternTable`).
 
@@ -146,6 +170,7 @@ page's `/stats.json` has the same `tabula` field.
 | `LIL_TABULA_AUDIENCES` | accepted audiences, comma-separated: the OIDC client ids of the apps (empty: not checked, as AOTM does) |
 | `LIL_TABULA_JWKS` | the issuer's keys (default `<issuer>/oauth/v2/keys`, Zitadel's) |
 | `LIL_TABULA_DEV_UNSIGNED` | `1`: unsigned tokens taken at their word. Test stacks only |
+| `LIL_TABULA_ANY_ORIGIN` | `on`: `/tabula/` and Tabula's party rooms take pages from any origin, with a token or a room ticket (default off; on in the stack) |
 
 ## Tests
 

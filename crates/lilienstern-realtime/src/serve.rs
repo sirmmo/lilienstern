@@ -34,9 +34,21 @@ pub async fn serve<S>(ws: WebSocketStream<S>, hub: Arc<Mutex<Hub>>, id: u64)
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
+    serve_only(ws, hub, id, None).await;
+}
+
+/// As [`serve`], for a connection that may join room `only` and no other (None: any room).
+pub async fn serve_only<S>(
+    ws: WebSocketStream<S>,
+    hub: Arc<Mutex<Hub>>,
+    id: u64,
+    only: Option<String>,
+) where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
     let (mut sink, mut source) = ws.split();
     let (tx, mut rx) = channel::<String>(QUEUE);
-    hub.lock().unwrap().connect(id, tx, now_ms());
+    hub.lock().unwrap().connect_only(id, tx, now_ms(), only);
     // Writes what the rooms send, and pings now and then so that proxies keep the line open.
     let writer = tokio::spawn(async move {
         let mut ping = tokio::time::interval(Duration::from_secs(25));

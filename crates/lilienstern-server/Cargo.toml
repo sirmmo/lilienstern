@@ -16,3 +16,4 @@ tokio-tungstenite = "0.24"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 lilienstern-tabula = { path = "../lilienstern-tabula" }
 ureq = { version = "2", default-features = false, features = ["tls"] }
+getrandom = "0.2"

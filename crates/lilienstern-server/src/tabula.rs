@@ -11,8 +11,14 @@
 //!   not checked, as AOTM does;
 //! * `LIL_TABULA_JWKS`: the issuer's keys (default `<issuer>/oauth/v2/keys`, Zitadel's);
 //! * `LIL_TABULA_DEV_UNSIGNED`: `1` accepts unsigned tokens (`alg: none`) at their word. For test
-//!   stacks only: never in production (the server says so loudly when it starts).
+//!   stacks only: never in production (the server says so loudly when it starts);
+//! * `LIL_TABULA_ANY_ORIGIN`: `on` lets pages from any origin call `/tabula/` with a bearer token
+//!   (refused without one: 401) and join a Tabula party's room with the ticket that
+//!   `GET .../room` gives a seated caller. Tokens are bearer tokens, not cookies, so a page
+//!   elsewhere can do nothing its user's token could not. Off by default: then only the
+//!   `LIL_ORIGINS` pages may, as for every other route and every game's rooms.
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -28,10 +34,16 @@ use tokio::net::TcpStream;
 /// minute).
 const JWKS_TTL: Duration = Duration::from_secs(3600);
 const JWKS_RETRY: Duration = Duration::from_secs(60);
+/// A room ticket is good for this long (a room lasts a day at most), and the server keeps at
+/// most this many (the oldest go first).
+const TICKET_TTL_MS: u64 = 24 * 3600 * 1000;
+const MAX_TICKETS: usize = 20_000;
 
 #[derive(Clone, Debug, Default)]
 pub struct Settings {
     pub on: bool,
+    /// `LIL_TABULA_ANY_ORIGIN`: pages from any origin, with a token (or a room ticket).
+    pub any_origin: bool,
     pub rules: TokenRules,
     pub jwks_url: String,
 }
@@ -43,7 +55,9 @@ impl Settings {
 
     /// The settings from a lookup of environment variables (tests pass their own).
     pub fn from(get: impl Fn(&str) -> Option<String>) -> Settings {
-        let on = get("LIL_TABULA").is_some_and(|v| matches!(v.trim(), "on" | "1" | "true" | "yes"));
+        let yes = |k: &str| get(k).is_some_and(|v| matches!(v.trim(), "on" | "1" | "true" | "yes"));
+        let on = yes("LIL_TABULA");
+        let any_origin = yes("LIL_TABULA_ANY_ORIGIN");
         let issuer = get("LIL_TABULA_ISSUER")
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| "https://auth.fantasymaps.org".into());
@@ -60,6 +74,7 @@ impl Settings {
             .unwrap_or_else(|| format!("{issuer}/oauth/v2/keys"));
         Settings {
             on,
+            any_origin,
             rules: TokenRules {
                 issuer,
                 audiences,
@@ -77,10 +92,18 @@ struct Keys {
     error: Option<String>,
 }
 
+/// A ticket to one party's room, for a page from an origin the server does not list.
+struct Ticket {
+    room: String,
+    user: String,
+    expires: u64,
+}
+
 pub struct Service {
     pub settings: Settings,
     pub tabula: Mutex<Tabula>,
     keys: Mutex<Keys>,
+    tickets: Mutex<HashMap<String, Ticket>>,
 }
 
 impl Service {
@@ -94,7 +117,48 @@ impl Service {
                 tried: None,
                 error: None,
             }),
+            tickets: Mutex::new(HashMap::new()),
         }
+    }
+
+    /// A ticket that lets `user` (seated at the party whose room `room` is) join that room from
+    /// any page: the same one again while it is good for more than an hour.
+    pub fn ticket(&self, room: &str, user: &str, now: u64) -> String {
+        let mut t = self.tickets.lock().unwrap();
+        t.retain(|_, x| x.expires > now);
+        if let Some((k, _)) = t
+            .iter()
+            .find(|(_, x)| x.room == room && x.user == user && x.expires > now + 3_600_000)
+        {
+            return k.clone();
+        }
+        if t.len() >= MAX_TICKETS {
+            if let Some(k) = t
+                .iter()
+                .min_by_key(|(_, x)| x.expires)
+                .map(|(k, _)| k.clone())
+            {
+                t.remove(&k);
+            }
+        }
+        let key = ticket_word();
+        t.insert(
+            key.clone(),
+            Ticket {
+                room: room.to_string(),
+                user: user.to_string(),
+                expires: now + TICKET_TTL_MS,
+            },
+        );
+        key
+    }
+
+    /// The room a ticket lets a connection join, while it is good.
+    pub fn room_of_ticket(&self, ticket: &str, now: u64) -> Option<String> {
+        let t = self.tickets.lock().unwrap();
+        t.get(ticket)
+            .filter(|x| x.expires > now)
+            .map(|x| x.room.clone())
     }
 
     /// What /health and the stats page say about Tabula.
@@ -108,6 +172,7 @@ impl Service {
             "oidc"
         });
         r["issuer"] = json!(self.settings.rules.issuer);
+        r["anyOrigin"] = json!(self.settings.any_origin);
         r["jwks"] = json!({
             "keys": k.jwks.len(),
             "age": k.fetched.map(|t| t.elapsed().as_secs()),
@@ -183,6 +248,25 @@ impl Service {
     }
 }
 
+/// 32 letters and digits from the system's randomness.
+fn ticket_word() -> String {
+    const L: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    let mut b = [0u8; 32];
+    getrandom::getrandom(&mut b).expect("the system's randomness");
+    b.iter()
+        .map(|x| L[(*x as usize) % L.len()] as char)
+        .collect()
+}
+
+/// A query parameter's value (as sent: tickets need no decoding).
+pub fn param<'a>(query: &'a str, name: &str) -> Option<&'a str> {
+    query
+        .split('&')
+        .filter_map(|kv| kv.split_once('='))
+        .find(|(k, _)| *k == name)
+        .map(|(_, v)| v)
+}
+
 fn status_line(code: u16) -> &'static str {
     match code {
         200 => "200 OK",
@@ -212,8 +296,8 @@ pub fn query_of(head: &str) -> &str {
         .map_or("", |(_, q)| q)
 }
 
-/// `/tabula/...`: CORS for the allowed pages (others are refused), the body, the caller, the
-/// routes; then the room events.
+/// `/tabula/...`: CORS for the allowed pages (others are refused, or with `any_origin` let in
+/// with a token), the body, the caller, the routes; then the room events.
 #[allow(clippy::too_many_arguments)]
 pub async fn http(
     mut stream: TcpStream,
@@ -225,7 +309,11 @@ pub async fn http(
     origins: &[String],
 ) {
     let origin = crate::header(head, "origin");
-    let allowed = origin.map(|o| crate::allowed(o, origins));
+    let listed = origin.map(|o| crate::allowed(o, origins));
+    // A page elsewhere, let in because Tabula takes any origin: it must bring a token.
+    let foreign = listed == Some(false) && svc.is_some_and(|s| s.settings.any_origin);
+    let allowed = if foreign { Some(true) } else { listed };
+    // No credentials: callers send bearer tokens, never cookies.
     let cors = match (origin, allowed) {
         (Some(o), Some(true)) => format!(
             "Access-Control-Allow-Origin: {o}\r\nVary: Origin\r\nAccess-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS\r\n\
@@ -272,6 +360,13 @@ pub async fn http(
             );
         }
         let user = svc.authenticate(head).await;
+        if foreign && user.is_none() {
+            break 'reply (
+                401,
+                json!({ "code": "auth", "why": "sign in first: pages from elsewhere need a token" })
+                    .to_string(),
+            );
+        }
         let rest = path.strip_prefix("/tabula").unwrap_or(path);
         let now = realtime::now_ms();
         let parts: Vec<&str> = rest.trim_matches('/').split('/').collect();
@@ -319,12 +414,20 @@ fn room(
         Ok(c) => c,
         Err(r) => return (r.status, r.body),
     };
+    // With any origin on, a ticket for the room: pages from elsewhere connect with it.
+    let answer = |c: &str| {
+        let mut a = json!({ "room": c, "game": "tabula" });
+        if let (true, Some(u)) = (svc.settings.any_origin, user) {
+            a["ticket"] = json!(svc.ticket(c, u, now));
+        }
+        (200, a.to_string())
+    };
     let mut hub = rt.lock().unwrap();
     if let Some(c) = code.filter(|c| {
         hub.room(c)
             .is_some_and(|r| r.server_held && r.game == "tabula")
     }) {
-        return (200, json!({ "room": c, "game": "tabula" }).to_string());
+        return answer(&c);
     }
     let meta = svc.tabula.lock().unwrap().room_meta(pid, now);
     match hub.open_server_room("tabula", meta, 64, &["tabula"], now) {
@@ -334,7 +437,7 @@ fn room(
                 .lock()
                 .unwrap()
                 .set_room(pid, Some(c.clone()), now);
-            (200, json!({ "room": c, "game": "tabula" }).to_string())
+            answer(&c)
         }
         Err(r) => (503, json!({ "code": r.code, "why": r.msg }).to_string()),
     }

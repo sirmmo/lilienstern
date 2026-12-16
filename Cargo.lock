@@ -494,6 +494,7 @@ name = "lilienstern-server"
 version = "0.1.0"
 dependencies = [
  "futures-util",
+ "getrandom",
  "lilienstern-realtime",
  "lilienstern-tabula",
  "serde_json",

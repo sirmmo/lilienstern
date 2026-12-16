@@ -112,7 +112,7 @@ game, or not in a room), `full`, `kicked` (also sent to the peer the host sends 
 | claims held in a room | 10,000 |
 | messages waiting for a slow connection | 1,024: more and its states are dropped; an event that does not fit closes it (it comes back and catches up) |
 | everything a connection sends | 80 messages a second, 160 in a burst (more: the connection is closed) |
-| rooms a connection may open | 10 |
+| rooms a connection may open | 10 (none, and only one room to join, for a connection let in by a Tabula room ticket from a page not in `LIL_ORIGINS`: `forbidden`; docs/TABULA.md) |
 | rooms | 2,000 in memory |
 | people in a room | `cap`, 2 to 64 |
 | events kept | `keep` (default 2,000, at most 20,000) and 4 MB |

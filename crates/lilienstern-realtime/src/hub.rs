@@ -69,6 +69,10 @@ struct Conn {
     /// None once it fell too far behind (its writer then closes it).
     tx: Option<Tx>,
     room: Option<String>,
+    /// The one room this connection may join, when it came from a page that is not among the
+    /// server's origins and was let in by a ticket for that room (lilienstern-server: Tabula's
+    /// party rooms); None: any room.
+    only: Option<String>,
     peer: u32,
     created: u32,
     all: Bucket,
@@ -124,12 +128,18 @@ impl Hub {
 
     /// A new connection, whose messages go to `tx`.
     pub fn connect(&mut self, conn: u64, tx: Tx, now: u64) {
+        self.connect_only(conn, tx, now, None);
+    }
+
+    /// A new connection that may join room `only` and no other (None: any room).
+    pub fn connect_only(&mut self, conn: u64, tx: Tx, now: u64, only: Option<String>) {
         self.counts.connections += 1;
         self.conns.insert(
             conn,
             Conn {
                 tx: Some(tx),
                 room: None,
+                only,
                 peer: 0,
                 created: 0,
                 all: Bucket::new(RATE, BURST, now),
@@ -312,6 +322,13 @@ impl Hub {
             .conns
             .get(&conn)
             .ok_or_else(|| no("bad", "no connection"))?;
+        // A connection let in for one room opens none and joins no other.
+        if c.only.as_ref().is_some_and(|o| *o != code) {
+            return Err(no(
+                "forbidden",
+                "This connection may join only the room its ticket names.",
+            ));
+        }
         // Saying hello to another room leaves this one (once in the other).
         let previous = c.room.clone().filter(|r| *r != code).map(|r| (r, c.peer));
         let created = code.is_empty();
