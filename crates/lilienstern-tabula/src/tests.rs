@@ -923,3 +923,420 @@ fn rolls_chat_receipts_and_a_players_proposal() {
     let l = log(&mut t, &pid, "ana");
     chain_ok(l["entries"].as_array().unwrap());
 }
+
+fn call_app(
+    t: &mut Tabula,
+    method: &str,
+    path: &str,
+    token: &str,
+    body: Value,
+    now: u64,
+) -> (u16, Value) {
+    let (path, q) = path.split_once('?').unwrap_or((path, ""));
+    let b = if body.is_null() {
+        vec![]
+    } else {
+        body.to_string().into_bytes()
+    };
+    let r = t.handle_app(method, path, q, token, &b, now);
+    (
+        r.status,
+        serde_json::from_str(&r.body).unwrap_or(Value::Null),
+    )
+}
+
+fn segment(pid: &str, id: &str, from: Value, to: Value) -> Value {
+    entry(
+        pid,
+        id,
+        "transcript.segment",
+        "commit",
+        from,
+        to,
+        json!({ "session": 1, "segment": id, "text": "I pick the lock.", "t0": "2026-12-15T10:00:00.000Z",
+                "speaker": { "label": "Brannoc", "index": 1, "seat": "s1", "role": "player",
+                             "attribution": "device", "confidence": 0.8 } }),
+    )
+}
+
+#[test]
+fn app_tokens_write_transcripts_for_one_party() {
+    let dir = temp_dir("apps");
+    let mut t = Tabula::new(Some(dir.clone()));
+    let pid = table(&mut t);
+    let other = {
+        let (s, r) = call(
+            &mut t,
+            "POST",
+            "/parties",
+            "zed",
+            json!({ "name": "Elsewhere", "model": "blades", "ruleset": "blades" }),
+        );
+        assert_eq!(s, 201);
+        r["party"]["id"].as_str().unwrap().to_string()
+    };
+    let apps = format!("/parties/{pid}/apps");
+    // Only the master makes app tokens, with known scopes.
+    assert_eq!(
+        call(&mut t, "POST", &apps, "ana", json!({ "app": "scribe" })).0,
+        403
+    );
+    assert_eq!(
+        call(&mut t, "POST", &apps, "mira", json!({ "app": "Scribe!" })).0,
+        400
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "POST",
+            &apps,
+            "mira",
+            json!({ "app": "scribe", "scope": ["log:everything"] })
+        )
+        .0,
+        400
+    );
+    let (s, g) = call(
+        &mut t,
+        "POST",
+        &apps,
+        "mira",
+        json!({ "app": "scribe", "ttl": 3600, "label": "Thursday table" }),
+    );
+    assert_eq!(s, 201, "{g}");
+    assert_eq!(g["scope"], json!(["transcript:write", "context:read"]));
+    let token = g["token"].as_str().unwrap().to_string();
+    assert!(token.starts_with(&format!("lilapp.{pid}.")), "{token}");
+    let gid = g["id"].as_str().unwrap().to_string();
+    // The master sees the grant (never the secret or its hash); players do not.
+    let (_, summary) = call(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}"),
+        "mira",
+        Value::Null,
+    );
+    assert_eq!(summary["apps"][0]["id"], json!(gid));
+    assert!(summary["apps"][0].get("hash").is_none() && summary["apps"][0].get("token").is_none());
+    assert!(call(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}"),
+        "ana",
+        Value::Null
+    )
+    .1["apps"]
+        .is_null());
+
+    // The app reads the party (the roster, for its speakers) and the log as an app may.
+    let (s, p) = call_app(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}"),
+        &token,
+        Value::Null,
+        NOW,
+    );
+    assert_eq!((s, p["you"]["role"].clone()), (200, json!("app")), "{p}");
+    assert_eq!(p["seats"][0]["character"]["name"], "Brannoc");
+
+    // It appends transcript segments in its own name, to the master and the speaker's seat.
+    let seg = segment(
+        &pid,
+        "scribe-1",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["master", "seat:s1"]),
+    );
+    let (s, r) = call_app(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/log"),
+        &token,
+        json!({ "entry": seg }),
+        NOW,
+    );
+    assert_eq!(s, 201, "{r}");
+    assert_eq!(r["entry"]["auth"]["role"], "app");
+    assert_eq!(r["entry"]["auth"]["user"], json!(format!("app:{gid}")));
+    // Idempotent, as every append.
+    let (s, r) = call_app(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/log"),
+        &token,
+        json!({ "entry": seg }),
+        NOW,
+    );
+    assert_eq!((s, r["duplicate"].clone()), (200, json!(true)));
+
+    // ... and nothing else, and never as someone else.
+    let log_path = format!("/parties/{pid}/log");
+    let refused = |t: &mut Tabula, e: Value| {
+        call_app(t, "POST", &log_path, &token, json!({ "entry": e }), NOW)
+    };
+    let chat = entry(
+        &pid,
+        "scribe-c",
+        "chat.message",
+        "commit",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["table"]),
+        json!({ "text": "hello" }),
+    );
+    assert_eq!(refused(&mut t, chat).0, 403);
+    let as_other_app = segment(
+        &pid,
+        "scribe-2",
+        json!({ "role": "app", "app": "notes" }),
+        json!(["master"]),
+    );
+    assert_eq!(refused(&mut t, as_other_app).0, 403);
+    let as_mira = segment(
+        &pid,
+        "scribe-3",
+        json!({ "role": "app", "app": "scribe", "user": "mira" }),
+        json!(["master"]),
+    );
+    assert_eq!(refused(&mut t, as_mira).0, 403);
+    let as_master = segment(
+        &pid,
+        "scribe-4",
+        json!({ "role": "master", "user": "mira" }),
+        json!(["master"]),
+    );
+    assert_eq!(refused(&mut t, as_master).0, 403);
+    let to_everyone = segment(
+        &pid,
+        "scribe-5",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["*"]),
+    );
+    assert_eq!(refused(&mut t, to_everyone).0, 403);
+    let to_nobody_here = segment(
+        &pid,
+        "scribe-6",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["seat:s9"]),
+    );
+    assert_eq!(refused(&mut t, to_nobody_here).0, 403);
+    let mut proposed = segment(
+        &pid,
+        "scribe-7",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["master"]),
+    );
+    proposed["mode"] = json!("propose");
+    assert_eq!(refused(&mut t, proposed).0, 403);
+    // Other routes are closed to it.
+    assert_eq!(
+        call_app(
+            &mut t,
+            "POST",
+            &format!("/parties/{pid}/invites"),
+            &token,
+            json!({}),
+            NOW
+        )
+        .0,
+        403
+    );
+    assert_eq!(
+        call_app(
+            &mut t,
+            "POST",
+            &apps,
+            &token,
+            json!({ "app": "scribe" }),
+            NOW
+        )
+        .0,
+        403
+    );
+    // A token speaks to its own party only, and a wrong secret is no token.
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{other}"),
+            &token,
+            Value::Null,
+            NOW
+        )
+        .0,
+        403
+    );
+    let forged = format!("{}x", &token[..token.len() - 1]);
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &forged,
+            Value::Null,
+            NOW
+        )
+        .0,
+        401
+    );
+    // A signed-in user cannot pass for the app by its name.
+    assert_eq!(
+        call(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &format!("app:{gid}"),
+            Value::Null
+        )
+        .0,
+        403
+    );
+
+    // Visibility: the seat reads the segment; the master reads everything; the app reads its own
+    // entries and the table's roster, not the master's private chat.
+    let note = entry(
+        &pid,
+        "m-note",
+        "chat.message",
+        "commit",
+        master(),
+        json!(["master"]),
+        json!({ "text": "secret plan" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", note).0, 201);
+    let seen = |l: &Value, id: &str| {
+        l["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["id"] == id)
+            .map(|e| e.get("redacted").is_none())
+    };
+    let ana_log = log(&mut t, &pid, "ana");
+    assert_eq!(seen(&ana_log, "scribe-1"), Some(true));
+    let (_, app_log) = call_app(
+        &mut t,
+        "GET",
+        &format!("/parties/{pid}/log?after=0"),
+        &token,
+        Value::Null,
+        NOW,
+    );
+    chain_ok(app_log["entries"].as_array().unwrap());
+    assert_eq!(seen(&app_log, "scribe-1"), Some(true));
+    assert_eq!(seen(&app_log, "m-note"), Some(false));
+    assert_eq!(app_log["entries"][0]["type"], "party.sync");
+
+    // A write-only token reads nothing.
+    let (_, w) = call(
+        &mut t,
+        "POST",
+        &apps,
+        "mira",
+        json!({ "app": "scribe", "scope": ["transcript:write"] }),
+    );
+    let wtok = w["token"].as_str().unwrap().to_string();
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}/log"),
+            &wtok,
+            Value::Null,
+            NOW
+        )
+        .0,
+        403
+    );
+    let seg = segment(
+        &pid,
+        "scribe-w",
+        json!({ "role": "app", "app": "scribe" }),
+        json!(["master"]),
+    );
+    assert_eq!(
+        call_app(
+            &mut t,
+            "POST",
+            &log_path,
+            &wtok,
+            json!({ "entry": seg }),
+            NOW
+        )
+        .0,
+        201
+    );
+
+    // Tokens survive a restart, expire, and the master revokes them.
+    drop(t);
+    let mut t = Tabula::new(Some(dir.clone()));
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &token,
+            Value::Null,
+            NOW
+        )
+        .0,
+        200
+    );
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &token,
+            Value::Null,
+            NOW + 3_601_000
+        )
+        .0,
+        401
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "DELETE",
+            &format!("{apps}/{gid}"),
+            "ana",
+            Value::Null
+        )
+        .0,
+        403
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "DELETE",
+            &format!("{apps}/{gid}"),
+            "mira",
+            Value::Null
+        )
+        .0,
+        200
+    );
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &token,
+            Value::Null,
+            NOW
+        )
+        .0,
+        401
+    );
+    assert_eq!(
+        call(
+            &mut t,
+            "DELETE",
+            &format!("{apps}/{gid}"),
+            "mira",
+            Value::Null
+        )
+        .0,
+        404
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -145,6 +145,16 @@ pub fn json_eq(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// Whether two strings are equal, in time that does not depend on where they differ (secrets'
+/// hashes).
+pub fn same(a: &str, b: &str) -> bool {
+    a.len() == b.len()
+        && a.bytes()
+            .zip(b.bytes())
+            .fold(0u8, |acc, (x, y)| acc | (x ^ y))
+            == 0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

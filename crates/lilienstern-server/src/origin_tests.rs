@@ -336,3 +336,76 @@ async fn a_party_room_takes_any_origin_with_its_ticket_and_games_keep_the_allowl
     .await;
     assert_eq!(st, 403);
 }
+
+#[tokio::test]
+async fn an_app_token_appends_transcripts_over_http_and_joins_no_room() {
+    let addr = server(true).await;
+    let (pid, _, _) = party(&addr, ELSEWHERE).await;
+    let mira = token("mira");
+    let (st, _, g) = call(
+        &addr,
+        "POST",
+        &format!("/tabula/parties/{pid}/apps"),
+        None,
+        Some(&mira),
+        Some(json!({ "app": "scribe" })),
+    )
+    .await;
+    assert_eq!(st, 201, "{g}");
+    let app = g["token"].as_str().unwrap().to_string();
+    // From a server (no Origin) and from a page elsewhere alike: the token is checked by the
+    // party, never sent to the identity provider.
+    for origin in [None, Some(ELSEWHERE)] {
+        let (st, _, p) = call(
+            &addr,
+            "GET",
+            &format!("/tabula/parties/{pid}"),
+            origin,
+            Some(&app),
+            None,
+        )
+        .await;
+        assert_eq!((st, p["you"]["role"].as_str()), (200, Some("app")), "{p}");
+    }
+    let seg = json!({ "v": "tabula/0.1", "id": "scribe-seg-1", "party": pid, "type": "transcript.segment",
+        "mode": "commit", "from": { "role": "app", "app": "scribe" }, "to": ["master"],
+        "at": { "real": "2026-12-17T20:00:00.000Z" },
+        "body": { "session": 1, "segment": "scribe-seg-1", "text": "We ride at dawn.", "t0": "2026-12-17T20:00:00.000Z",
+                  "speaker": { "label": "GM", "index": 0, "role": "master", "attribution": "device", "confidence": 0.9 } } });
+    let (st, _, r) = call(
+        &addr,
+        "POST",
+        &format!("/tabula/parties/{pid}/log"),
+        None,
+        Some(&app),
+        Some(json!({ "entry": seg })),
+    )
+    .await;
+    assert_eq!(
+        (st, r["entry"]["auth"]["role"].as_str()),
+        (201, Some("app")),
+        "{r}"
+    );
+    let (st, _, _) = call(
+        &addr,
+        "GET",
+        &format!("/tabula/parties/{pid}/room"),
+        None,
+        Some(&app),
+        None,
+    )
+    .await;
+    assert_eq!(st, 403);
+    // A made-up app token is no token, from anywhere.
+    let fake = format!("lilapp.{pid}.aaaaaaaaa.nope");
+    let (st, _, _) = call(
+        &addr,
+        "GET",
+        &format!("/tabula/parties/{pid}"),
+        Some(ELSEWHERE),
+        Some(&fake),
+        None,
+    )
+    .await;
+    assert_eq!(st, 401);
+}

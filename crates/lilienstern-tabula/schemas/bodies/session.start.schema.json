@@ -43,7 +43,13 @@
       "properties": {
         "whip": {
           "type": "string",
-          "format": "uri"
+          "format": "uri",
+          "description": "The scribe's WHIP endpoint for the central microphone (no secret in it)."
+        },
+        "listen": {
+          "type": "string",
+          "format": "uri",
+          "description": "The scribe's WebSocket for the players' listening devices (integrations/ttt.md §4); each device brings its own credential."
         }
       },
       "additionalProperties": false

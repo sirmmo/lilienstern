@@ -34,6 +34,34 @@ Check it again before deploying (step 1).
 their word. The server prints a warning when it starts with it, and `/health?json` shows
 `"auth": "dev-unsigned"`; check that it says `"oidc"` (step 5).
 
+### Since a0e328b: app tokens (the scribe)
+
+The commit after `a0e328b` adds **app tokens** (docs/TABULA.md, "App tokens"): the master makes
+one for the scribe (`POST /tabula/parties/{pid}/apps`), which then appends `transcript.segment`
+and `transcript.suggest` entries to that party only, in its own name. With it:
+
+* `party.json` gains an `apps` list (each token's id, app, scope, expiry and the secret's
+  SHA-256). An older server ignores the field, but **would drop it the next time it saves the
+  roster**: after a rollback, app tokens made meanwhile stop working (make new ones).
+* The `transcript.segment` schema takes `speaker.attribution`, `speaker.confidence`, `source`
+  and `overlap`, and `session.start`'s `transcript` takes `listen` (table-protocol, same day). An
+  older server refuses entries that use them (422): deploy this before the scribe writes to it.
+* Nothing changes in the stack: no new variable. A bearer token starting with `lilapp.` is
+  checked against the party it names and never sent to Zitadel.
+
+Check after deploying, with a master's token (`$TOKEN`) and one of their parties (`$PID`):
+
+```sh
+B=https://lilienstern.fantasymaps.org/tabula/parties/$PID
+APP=$(curl -s -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"app":"scribe","ttl":600,"label":"deploy check"}' $B/apps | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["id"], d["token"])')
+set -- $APP
+curl -s -H "Authorization: Bearer $2" $B | python3 -c 'import json,sys; print(json.load(sys.stdin)["you"])'   # {"role": "app", ...}
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $2" $B/room    # 403: apps join no room
+curl -s -X DELETE -H "Authorization: Bearer $TOKEN" $B/apps/$1                   # {"revoked": ...}
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $2" $B          # 401
+```
+
 ## Disruption
 
 A redeploy restarts the one replica (a few seconds): lockstep games survive (they are on disk);

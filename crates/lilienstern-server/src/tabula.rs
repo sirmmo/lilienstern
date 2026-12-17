@@ -23,6 +23,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use lilienstern_realtime as realtime;
+use lilienstern_tabula::party::APP_PREFIX;
 use lilienstern_tabula::service::MAX_BODY;
 use lilienstern_tabula::sig::{alg_of, verify_token, Jwks, TokenError, TokenRules};
 use lilienstern_tabula::Tabula;
@@ -359,8 +360,18 @@ pub async fn http(
                 json!({ "code": "timeout", "why": "the body did not come" }).to_string(),
             );
         }
-        let user = svc.authenticate(head).await;
-        if foreign && user.is_none() {
+        // An app token (the master's grant to one app, for one party) is checked by the party
+        // itself, not by the identity provider.
+        let app_token = crate::header(head, "authorization")
+            .and_then(|v| v.strip_prefix("Bearer "))
+            .map(str::trim)
+            .filter(|t| t.starts_with(APP_PREFIX))
+            .map(str::to_string);
+        let user = match app_token {
+            Some(_) => None,
+            None => svc.authenticate(head).await,
+        };
+        if foreign && user.is_none() && app_token.is_none() {
             break 'reply (
                 401,
                 json!({ "code": "auth", "why": "sign in first: pages from elsewhere need a token" })
@@ -371,16 +382,30 @@ pub async fn http(
         let now = realtime::now_ms();
         let parts: Vec<&str> = rest.trim_matches('/').split('/').collect();
         if let (true, ["parties", pid, "room"]) = (method == "GET", parts.as_slice()) {
+            if app_token.is_some() {
+                break 'reply (
+                    403,
+                    json!({ "code": "forbidden", "why": "an app token joins no room" }).to_string(),
+                );
+            }
             break 'reply room(svc, rt, pid, user.as_deref(), now);
         }
-        let reply = svc.tabula.lock().unwrap().handle(
-            method,
-            rest,
-            query_of(head),
-            user.as_deref(),
-            &buf,
-            now,
-        );
+        let reply = match &app_token {
+            Some(t) => {
+                svc.tabula
+                    .lock()
+                    .unwrap()
+                    .handle_app(method, rest, query_of(head), t, &buf, now)
+            }
+            None => svc.tabula.lock().unwrap().handle(
+                method,
+                rest,
+                query_of(head),
+                user.as_deref(),
+                &buf,
+                now,
+            ),
+        };
         if !reply.announce.is_empty() {
             let mut hub = rt.lock().unwrap();
             for (code, data) in reply.announce {

@@ -53,13 +53,35 @@ pub struct Character {
 }
 
 /// The caller's capacity at a table (SPEC §3).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Who {
-    /// master, player, aotm (the sequencer's own voice) or none.
+    /// master, player, app (a scoped app token), aotm (the sequencer's own voice) or none.
     pub role: &'static str,
     pub user: String,
     pub seats: Vec<String>,
+    /// For an app: its name (`from.app`) and what its token may do (`transcript:write`,
+    /// `context:read`).
+    pub app: Option<String>,
+    pub scope: Vec<String>,
 }
+
+impl Who {
+    /// An app acting for the table with a token the master made (`id`: the grant's).
+    pub fn app(id: &str, app: &str, scope: &[String]) -> Who {
+        Who {
+            role: "app",
+            user: format!("app:{id}"),
+            seats: vec![],
+            app: Some(app.into()),
+            scope: scope.to_vec(),
+        }
+    }
+}
+
+/// The types an app token may write (SPEC §7.1), and what it may read besides its own entries
+/// (§8).
+pub const APP_WRITES: [&str; 2] = ["transcript.segment", "transcript.suggest"];
+pub const APP_READS: [&str; 4] = ["party.sync", "session.start", "session.end", "key.publish"];
 
 /// What `may_append` allows: `self_service` for a player's commit on their own sheet.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -98,11 +120,19 @@ impl Core {
     }
 
     pub fn who(&self, user: &str) -> Who {
+        // `app:` names the apps' tokens (Who::app): no signed-in user takes it.
+        if user.starts_with("app:") {
+            return Who {
+                role: "none",
+                user: user.into(),
+                ..Default::default()
+            };
+        }
         if !self.master.is_empty() && user == self.master {
             return Who {
                 role: "master",
                 user: user.into(),
-                seats: vec![],
+                ..Default::default()
             };
         }
         let seats: Vec<String> = self
@@ -115,6 +145,7 @@ impl Core {
             role: if seats.is_empty() { "none" } else { "player" },
             user: user.into(),
             seats,
+            ..Default::default()
         }
     }
 
@@ -412,6 +443,9 @@ impl Core {
                 }
             }
         }
+        if who.role == "app" {
+            return self.app_may_append(e, who);
+        }
         if who.role == "master" {
             if from.get("seat").is_some() {
                 return no("identity", "the master has no seat".into());
@@ -535,8 +569,74 @@ impl Core {
         }
     }
 
+    /// An app token (SPEC §7.1): transcript entries only, committed, with `transcript:write`,
+    /// in the app's own name, addressed to the master, the table or this table's seats.
+    fn app_may_append(&self, e: &Value, who: &Who) -> Result<Allowed, Refusal> {
+        let no = |code: &'static str, why: String| Err(refuse(403, code, why));
+        let kind = s(e, "type");
+        let from = &e["from"];
+        if !APP_WRITES.contains(&kind) {
+            return no(
+                "forbidden",
+                format!("an app token writes only transcript entries, not {kind}"),
+            );
+        }
+        if !who.scope.iter().any(|x| x == "transcript:write") {
+            return no(
+                "scope",
+                "this app token cannot write transcripts (scope transcript:write)".into(),
+            );
+        }
+        if e["mode"] != "commit" {
+            return no("invalid", "transcript entries are commits".into());
+        }
+        if from.get("seat").is_some() || from.get("holding").is_some() {
+            return no("identity", "an app speaks for no seat or holding".into());
+        }
+        if from.get("app").and_then(Value::as_str) != who.app.as_deref() {
+            return no(
+                "identity",
+                format!(
+                    "this token is the app {}: from.app must say so",
+                    who.app.as_deref().unwrap_or("")
+                ),
+            );
+        }
+        let seated = |x: &str| self.seats.iter().any(|st| st.seat == x);
+        for t in e["to"].as_array().into_iter().flatten() {
+            let t = t.as_str().unwrap_or("");
+            let ok = t == "master" || t == "table" || t.strip_prefix("seat:").is_some_and(seated);
+            if !ok {
+                return no(
+                    "recipient",
+                    format!("an app addresses the master, the table or a seat here, not {t}"),
+                );
+            }
+        }
+        let seat = s(&e["body"]["speaker"], "seat");
+        if !seat.is_empty() && !seated(seat) {
+            return Err(refuse(
+                422,
+                "invalid",
+                format!("no seat {seat} at this table"),
+            ));
+        }
+        Ok(Allowed::default())
+    }
+
     /// Whether a reader sees an entry in full, or a stub (SPEC §8).
     pub fn may_read(&self, to: &[String], from_user: Option<&str>, who: &Who) -> bool {
+        self.may_read_kind(to, from_user, "", who)
+    }
+
+    /// As [`Core::may_read`], knowing the entry's type (what an app may read depends on it).
+    pub fn may_read_kind(
+        &self,
+        to: &[String],
+        from_user: Option<&str>,
+        kind: &str,
+        who: &Who,
+    ) -> bool {
         if who.role == "master" || who.role == "aotm" {
             return true;
         }
@@ -545,6 +645,9 @@ impl Core {
         }
         if to.iter().any(|t| t == "*") {
             return true;
+        }
+        if who.role == "app" {
+            return to.iter().any(|t| t == "table") && APP_READS.contains(&kind);
         }
         who.role == "player"
             && (to.iter().any(|t| t == "table")

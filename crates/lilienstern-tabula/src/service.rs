@@ -17,6 +17,13 @@
 //! | `PUT /tabula/parties/{pid}/seats/{seat}` | `{character}`: the character in a seat |
 //! | `DELETE /tabula/parties/{pid}/seats/{seat}` | leave a seat (or the master frees it) |
 //! | `GET /tabula/parties/{pid}/room` | the party's realtime room (lilienstern-server opens it) |
+//! | `POST /tabula/parties/{pid}/apps` | `{app, scope?, ttl?, label?}`: (master) an app token |
+//! | `DELETE /tabula/parties/{pid}/apps/{id}` | (master) revoke an app token |
+//!
+//! An **app token** (`lilapp.<party>.<id>.<secret>`, [`Tabula::handle_app`]) is the master's
+//! grant to one app, such as the transcription service: it appends `transcript.*` entries to that
+//! party only (`transcript:write`) and reads the party, its roster and what an app may read of the
+//! log (`context:read`), in its own name (`from.role: app`), never anyone's.
 
 use std::collections::HashMap;
 use std::fs;
@@ -25,7 +32,7 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use crate::core::{refuse, Refusal, SelfService};
-use crate::party::{Logged, Party};
+use crate::party::{Logged, Party, APP_PREFIX};
 use crate::schema::Validator;
 
 /// Parties in memory at once (more wait on disk until they are used again).
@@ -361,6 +368,146 @@ impl Tabula {
         }
     }
 
+    /// Answers one request made with an app token (`lilapp.<party>.<id>.<secret>`), which the
+    /// server takes instead of a user's OIDC token: the party it names only, the routes an app
+    /// may use (`GET` the party, its log and entries with `context:read`; `POST log` with
+    /// `transcript:write`), in the app's own name.
+    pub fn handle_app(
+        &mut self,
+        method: &str,
+        path: &str,
+        q: &str,
+        token: &str,
+        body: &[u8],
+        now: u64,
+    ) -> Reply {
+        let r = self.route_app(method, path, q, token, body, now);
+        if r.status >= 400 {
+            self.counts.refused += 1;
+        }
+        r
+    }
+
+    fn route_app(
+        &mut self,
+        method: &str,
+        path: &str,
+        q: &str,
+        token: &str,
+        body: &[u8],
+        now: u64,
+    ) -> Reply {
+        let bad = || {
+            Reply::refused(refuse(
+                401,
+                "auth",
+                "not a good app token (or it has expired or was revoked)",
+            ))
+        };
+        let Some(rest) = token.strip_prefix(APP_PREFIX) else {
+            return bad();
+        };
+        let mut it = rest.splitn(3, '.');
+        let (Some(tpid), Some(gid), Some(secret)) = (it.next(), it.next(), it.next()) else {
+            return bad();
+        };
+        let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
+        let ["parties", pid, rest @ ..] = parts.as_slice() else {
+            return Reply::refused(refuse(
+                403,
+                "forbidden",
+                "an app token speaks to its party only",
+            ));
+        };
+        if *pid != tpid {
+            return Reply::refused(refuse(
+                403,
+                "forbidden",
+                "an app token speaks to its party only",
+            ));
+        }
+        let pid = pid.to_string();
+        let Some(who) = self
+            .party(&pid, now)
+            .and_then(|p| p.app_who(gid, secret, now))
+        else {
+            return bad();
+        };
+        if body.len() > MAX_BODY {
+            return Reply::refused(refuse(
+                413,
+                "size",
+                format!("a request is at most {MAX_BODY} bytes"),
+            ));
+        }
+        let read = matches!(method, "GET" | "HEAD");
+        let key = format!("{}@{pid}", who.user);
+        if !self.limit(&key, now, if read { "read" } else { "write" }, 1.0) {
+            return Reply::refused(refuse(429, "rate", "too many requests: slow down"));
+        }
+        let b: Value = if body.is_empty() {
+            Value::Null
+        } else {
+            match crate::json::parse(&String::from_utf8_lossy(body)) {
+                Ok(v) => v,
+                Err(e) => return Reply::refused(refuse(400, "json", e)),
+            }
+        };
+        let may_read = who.scope.iter().any(|x| x == "context:read");
+        let v = &self.validator;
+        let ss = &self.self_service;
+        let counts = &mut self.counts;
+        let Some(p) = self.parties.get_mut(&pid) else {
+            return Reply::refused(refuse(404, "missing", "no such party"));
+        };
+        let text = |status: u16, body: String| Reply {
+            status,
+            body,
+            announce: vec![],
+        };
+        match (method, rest) {
+            ("GET", _) if !may_read => Reply::refused(refuse(
+                403,
+                "scope",
+                "this app token cannot read the table (scope context:read)",
+            )),
+            ("GET", []) => Reply::json(200, p.summary(&who)),
+            ("GET", ["log"]) => {
+                counts.reads += 1;
+                let after = query(q, "after").and_then(|x| x.parse().ok()).unwrap_or(0);
+                let limit = query(q, "limit")
+                    .and_then(|x| x.parse().ok())
+                    .unwrap_or(500)
+                    .clamp(1, 1000);
+                text(200, p.read(&who, after, limit))
+            }
+            ("GET", ["entries", seq]) => match seq.parse().ok().and_then(|s| p.entry(&who, s)) {
+                Some(t) => text(200, t),
+                None => Reply::refused(refuse(404, "missing", "no such entry")),
+            },
+            ("POST", ["log"]) => {
+                match p.append_who(b["entry"].clone(), who, b.get("ifHead"), now, v, ss) {
+                    Ok(a) => {
+                        counts.appends += a.fresh.len() as u64;
+                        let mut out = json!({ "entry": serde_json::from_str::<Value>(&a.text).unwrap_or(Value::Null) });
+                        if a.duplicate {
+                            out["duplicate"] = json!(true);
+                        }
+                        let mut r = Reply::json(a.status, out);
+                        r.announce = Self::announce(&p.room, &a.fresh);
+                        r
+                    }
+                    Err(r) => Reply::refused(r),
+                }
+            }
+            _ => Reply::refused(refuse(
+                403,
+                "forbidden",
+                "an app token appends transcript entries and reads the table; nothing else",
+            )),
+        }
+    }
+
     fn create(&mut self, user: &str, b: &Value, now: u64) -> Reply {
         let text = |k: &str, max: usize| {
             b[k].as_str()
@@ -560,6 +707,17 @@ impl Tabula {
             }
             ("DELETE", ["seats", seat]) => match p.leave_seat(user, seat, now, v) {
                 Ok(l) => with_room(p, entry_reply(200, &l.text.clone(), json!({})), &[l]),
+                Err(r) => Reply::refused(r),
+            },
+            ("POST", ["apps"]) => {
+                let (id, secret) = (format!("a{}", random_word(8)), random_word(32));
+                match p.grant_app(user, b, &id, &secret, now) {
+                    Ok(out) => Reply::json(201, out),
+                    Err(r) => Reply::refused(r),
+                }
+            }
+            ("DELETE", ["apps", id]) => match p.revoke_app(user, id) {
+                Ok(out) => Reply::json(200, out),
                 Err(r) => Reply::refused(r),
             },
             _ => Reply::refused(refuse(404, "missing", "no such route")),

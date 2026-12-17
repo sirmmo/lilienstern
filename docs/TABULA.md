@@ -102,6 +102,8 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 | `PUT /tabula/parties/{pid}/seats/{seat}` | `{character}` → `{entry}` (the seat's player or the master) |
 | `DELETE /tabula/parties/{pid}/seats/{seat}` | → `{entry}` (the seat's player or the master) |
 | `GET /tabula/parties/{pid}/room` | members: `{room, game: "tabula"}`, a room the server holds; with `LIL_TABULA_ANY_ORIGIN=on` also `ticket` (below) |
+| `POST /tabula/parties/{pid}/apps` | (master) `{app, scope?, ttl?, label?}` → 201 `{id, app, scope, expires, label?, token}`: an app token (below) |
+| `DELETE /tabula/parties/{pid}/apps/{id}` | (master) → `{revoked}`: the token stops working at once |
 | `OPTIONS` | a browser's preflight |
 
 Pages from `LIL_ORIGINS` get CORS headers; a request whose `Origin` is not among them is refused
@@ -133,6 +135,44 @@ tests (`crates/lilienstern-server/src/origin_tests.rs`) check both ways.
 
 The browser and Node client is `reference/lilienstern.js` in table-protocol (`LiliensternTable`).
 
+## App tokens: a scribe writes transcripts for one party
+
+A service that works for the table without anyone's own session (the scribe, which transcribes
+the table's talk: openfantasymap/scribe, table-protocol's integrations/ttt.md) gets an **app
+token** from the master. It is the master's grant to one app, for one party:
+
+* **Made by the master**: `POST /tabula/parties/{pid}/apps {"app": "scribe", "scope":
+  ["transcript:write", "context:read"], "ttl": 43200, "label": "Thursday table"}`. `app` is the
+  app's name (lower-case letters, digits, `.` and `-`), which its entries must carry as
+  `from.app`; `scope` defaults to both scopes; `ttl` is in seconds (default 12 hours, from a
+  minute to 30 days). The answer holds the **token**, `lilapp.<party>.<id>.<secret>` (a 32-letter
+  secret), shown once: the server keeps only the secret's SHA-256 in `party.json`. A party has at
+  most 16 live tokens. The master's `GET /tabula/parties/{pid}` lists them (`apps`: id, app,
+  scope, expiry, label; never the secret); `DELETE .../apps/{id}` revokes one at once.
+* **Used as a bearer token**: `Authorization: Bearer lilapp.…`. The server tells it from an OIDC
+  token by its prefix and checks it against the party it names (never the identity provider).
+  It works on that party's routes only (`/tabula/parties/<its party>/…`); from any origin when
+  `LIL_TABULA_ANY_ORIGIN` is on, like a user's token; it joins no realtime room. It has its own
+  rate limits (as a user's).
+* **What it may do**, by scope (SPEC §7.1, §8):
+  * `context:read`: `GET` the party (the roster: seats, characters' names, for the speakers'
+    labels; `you.role` is `app`), its log and single entries. It reads in full what everyone
+    reads (`*`), the table's `party.sync`, `session.*` and `key.publish`, and its own entries;
+    everything else is a stub.
+  * `transcript:write`: `POST .../log` of `transcript.segment` and `transcript.suggest` only,
+    `mode: commit`, `from: {role: "app", app: <its app>}` (no user, seat or holding: it speaks
+    for nobody), addressed to `master`, `table` or seats that exist at the table (never `*`:
+    observers do not read the table's talk), and a segment's `speaker.seat` must be a seat of
+    the table. The sequencer writes `auth: {role: "app", user: "app:<id>"}`. Appends are
+    idempotent as always, so a scribe may retry.
+* **Not**: invitations, seats, accepts, any other type, other parties, offline uploads, the room.
+  No signed-in user can pass for an app: usernames that begin with `app:` have no role at any
+  table.
+
+Players' listening devices (the scribe's `/listen`, integrations/ttt.md) need nothing new here:
+a device proves its seat with its user's own token, which the scribe checks with `GET
+/tabula/parties/{pid}` (`you.role`, `you.seats`), or with a link the scribe signed itself.
+
 ## Limits
 
 | | |
@@ -141,7 +181,7 @@ The browser and Node client is `reference/lilienstern.js` in table-protocol (`Li
 | an entry (canonical JSON) | 64 KB |
 | a party's log | 50,000 entries and 64 MB |
 | an offline upload | 200 entries |
-| seats; open invitations | 64; 64 |
+| seats; open invitations; app tokens | 64; 64; 16 |
 | each user | 20 reads a second (120 in a burst), 10 writes a second (60 in a burst), 10 new parties a day |
 | parties | 50,000 on a server; 2,000 in memory (the least recently used go back to disk; a party nobody used for an hour leaves memory) |
 | a room event | 2 KB (entries over 1,800 bytes go as pointers) |
@@ -181,7 +221,8 @@ TABULA_DIR=/path/to/table-protocol cargo test -p lilienstern-tabula --test confo
 
 `crates/lilienstern-tabula/src/tests.rs` plays a downtime through the routes (seats, appends,
 authority, proposals and accepts, visibility and stubs, idempotency, `ifHead`, offline uploads
-with a conflict, logs that survive a restart and a line cut short, rate limits);
+with a conflict, logs that survive a restart and a line cut short, rate limits, app tokens:
+what they write and read, their party only, expiry, revocation, a restart);
 `tests/conformance.rs` checks the envelope vectors, that every example log of the protocol chains
 with this crate's hashes and ends at its replay vector's head, and that the server's authority
 admits every entry the example tables' masters and players sent. table-protocol's

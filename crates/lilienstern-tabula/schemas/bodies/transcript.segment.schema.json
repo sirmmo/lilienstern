@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/transcript.segment.schema.json",
   "title": "Tabula: the body of transcript.segment",
-  "description": "A transcribed stretch of speech (from TTT), its speaker mapped to a seat and character.",
+  "description": "A transcribed stretch of speech (from the scribe behind TTT or a Discord voice channel), its speaker mapped to a seat and character. A later entry with the same `segment` replaces an earlier one (a correction).",
   "type": "object",
   "required": [
     "session",
@@ -46,6 +46,23 @@
             "player",
             "other"
           ]
+        },
+        "attribution": {
+          "enum": [
+            "device",
+            "discord",
+            "diarization",
+            "manual",
+            "hint",
+            "none"
+          ],
+          "description": "How the speaker was found: the seats' listening devices, a per-user Discord stream, voice clustering, a person's correction, the transcriber's speaker bar, or not at all (integrations/ttt.md §5)."
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How sure the attribution is (the text has its own `confidence`)."
         }
       },
       "additionalProperties": false
@@ -69,7 +86,20 @@
     "confidence": {
       "type": "number",
       "minimum": 0,
-      "maximum": 1
+      "maximum": 1,
+      "description": "The speech recogniser's confidence in the text."
+    },
+    "source": {
+      "enum": [
+        "central",
+        "discord-user",
+        "discord-room"
+      ],
+      "description": "Where the audio came from: the table's central microphone, one Discord user, or a Discord user that is a room microphone."
+    },
+    "overlap": {
+      "type": "boolean",
+      "description": "Someone else spoke during part of this segment."
     }
   },
   "additionalProperties": false

@@ -43,6 +43,7 @@ pub struct Logged {
     pub prev: Option<String>,
     pub to: Vec<String>,
     pub from_user: Option<String>,
+    pub kind: String,
     pub text: String,
 }
 
@@ -60,14 +61,19 @@ impl Logged {
                 .filter_map(Value::as_str)
                 .map(str::to_string)
                 .collect(),
-            from_user: e["from"]["user"].as_str().map(str::to_string),
+            // An app names no user: its entries are its own by the user the sequencer gave it.
+            from_user: e["from"]["user"]
+                .as_str()
+                .or(e["auth"]["user"].as_str().filter(|u| u.starts_with("app:")))
+                .map(str::to_string),
+            kind: e["type"].as_str().unwrap_or("").into(),
             text,
         }
     }
 
     /// The entry as `who` may see it: in full or as a stub.
     pub fn for_reader(&self, core: &Core, who: &Who) -> String {
-        if core.may_read(&self.to, self.from_user.as_deref(), who) {
+        if core.may_read_kind(&self.to, self.from_user.as_deref(), &self.kind, who) {
             self.text.clone()
         } else {
             stub(self.seq, &self.id, self.prev.as_deref(), &self.hash).to_string()
@@ -103,6 +109,40 @@ pub struct Invite {
     pub expires: u64,
 }
 
+/// An app token the master made: an app (the scribe) that may append transcript entries to this
+/// party, and read what an app reads, without anyone's own token. The secret is shown once; the
+/// server keeps its hash.
+#[derive(Debug, Clone)]
+pub struct AppGrant {
+    pub id: String,
+    pub app: String,
+    pub scope: Vec<String>,
+    pub hash: String,
+    pub expires: u64,
+    pub label: Option<String>,
+}
+
+impl AppGrant {
+    fn to_json(&self, with_hash: bool) -> Value {
+        let mut v = json!({ "id": self.id, "app": self.app, "scope": self.scope, "expires": iso(self.expires) });
+        if let Some(l) = &self.label {
+            v["label"] = json!(l);
+        }
+        if with_hash {
+            v["hash"] = json!(self.hash);
+            v["expires"] = json!(self.expires);
+        }
+        v
+    }
+}
+
+/// The scopes an app token may have.
+pub const APP_SCOPES: [&str; 2] = ["transcript:write", "context:read"];
+/// App tokens a party has at once.
+pub const MAX_APPS: usize = 16;
+/// What an app token starts with: `lilapp.<party>.<id>.<secret>`.
+pub const APP_PREFIX: &str = "lilapp.";
+
 #[derive(Debug, Clone)]
 pub struct Roster {
     pub name: String,
@@ -113,6 +153,7 @@ pub struct Roster {
     pub created: u64,
     pub seats: Vec<RosterSeat>,
     pub invites: Vec<Invite>,
+    pub apps: Vec<AppGrant>,
     pub next: u64,
 }
 
@@ -123,6 +164,7 @@ impl Roster {
             "master": self.master, "created": self.created, "next": self.next,
             "seats": self.seats.iter().map(|s| json!({ "seat": s.seat, "user": s.user, "character": s.character })).collect::<Vec<_>>(),
             "invites": self.invites.iter().map(|i| json!({ "seat": i.seat, "hash": i.hash, "expires": i.expires })).collect::<Vec<_>>(),
+            "apps": self.apps.iter().map(|a| a.to_json(true)).collect::<Vec<_>>(),
         })
     }
 
@@ -155,6 +197,26 @@ impl Roster {
                         seat: i["seat"].as_str()?.into(),
                         hash: i["hash"].as_str()?.into(),
                         expires: i["expires"].as_u64()?,
+                    })
+                })
+                .collect(),
+            apps: v["apps"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|a| {
+                    Some(AppGrant {
+                        id: a["id"].as_str()?.into(),
+                        app: a["app"].as_str()?.into(),
+                        scope: a["scope"]
+                            .as_array()?
+                            .iter()
+                            .filter_map(Value::as_str)
+                            .map(str::to_string)
+                            .collect(),
+                        hash: a["hash"].as_str()?.into(),
+                        expires: a["expires"].as_u64()?,
+                        label: a["label"].as_str().map(str::to_string),
                     })
                 })
                 .collect(),
@@ -217,6 +279,7 @@ impl Party {
                 created: now,
                 seats: vec![],
                 invites: vec![],
+                apps: vec![],
                 next: 1,
             },
             core: Core::new(id),
@@ -430,14 +493,29 @@ impl Party {
         v: &Validator,
         ss: &SelfService,
     ) -> Result<Appended, Refusal> {
-        self.append_as(e, user, if_head, now, v, ss, false)
+        let who = self.who(user);
+        self.append_as(e, who, if_head, now, v, ss, false)
+    }
+
+    /// POST log by a caller already known (an app, by its token).
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_who(
+        &mut self,
+        e: Value,
+        who: Who,
+        if_head: Option<&Value>,
+        now: u64,
+        v: &Validator,
+        ss: &SelfService,
+    ) -> Result<Appended, Refusal> {
+        self.append_as(e, who, if_head, now, v, ss, false)
     }
 
     #[allow(clippy::too_many_arguments)]
     fn append_as(
         &mut self,
         e: Value,
-        user: &str,
+        who: Who,
         if_head: Option<&Value>,
         now: u64,
         v: &Validator,
@@ -476,7 +554,6 @@ impl Party {
                 format!("an entry is at most {MAX_ENTRY} bytes"),
             ));
         }
-        let who = self.who(user);
         let id = e["id"].as_str().unwrap_or("");
         if let Some(&i) = self.ids.get(id) {
             let l = &self.log[i];
@@ -560,7 +637,8 @@ impl Party {
                 results.push(json!({ "id": id, "status": "duplicate", "seq": self.log[i].seq }));
                 continue;
             }
-            match self.append_as(raw.clone(), &from_user, None, now, v, ss, true) {
+            let who = self.who(&from_user);
+            match self.append_as(raw.clone(), who, None, now, v, ss, true) {
                 Ok(a) => {
                     let seq = a.fresh.first().map_or(0, |l| l.seq);
                     fresh.extend(a.fresh);
@@ -614,7 +692,122 @@ impl Party {
             "rev": self.core.rev, "head": self.core.head, "room": self.room, "sequencer": "lilienstern",
             "you": { "user": who.user, "role": who.role, "seats": who.seats },
             "invites": if who.role == "master" { json!(r.invites.iter().map(|i| json!({ "seat": i.seat, "expires": i.expires })).collect::<Vec<_>>()) } else { Value::Null },
+            "apps": if who.role == "master" { json!(r.apps.iter().map(|a| a.to_json(false)).collect::<Vec<_>>()) } else { Value::Null },
         })
+    }
+
+    // ------------------------------------------------------------------------- app tokens
+
+    /// (Master) An app token for this party: `{app, scope?, ttl?, label?}`. The token
+    /// (`lilapp.<party>.<id>.<secret>`) is shown once; the server keeps its hash.
+    pub fn grant_app(
+        &mut self,
+        user: &str,
+        b: &Value,
+        id: &str,
+        secret: &str,
+        now: u64,
+    ) -> Result<Value, Refusal> {
+        if self.roster.master != user {
+            return Err(refuse(403, "forbidden", "only the master makes app tokens"));
+        }
+        let app = b["app"].as_str().unwrap_or("");
+        let app_ok = !app.is_empty()
+            && app.len() <= 64
+            && app
+                .bytes()
+                .next()
+                .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+            && app
+                .bytes()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'.' || c == b'-');
+        if !app_ok {
+            return Err(refuse(
+                400,
+                "invalid",
+                "app is the app's name: lower-case letters, digits, . and - (\"scribe\")",
+            ));
+        }
+        let scope: Vec<String> = match b.get("scope") {
+            None | Some(Value::Null) => APP_SCOPES.iter().map(|s| s.to_string()).collect(),
+            Some(Value::Array(a)) => {
+                let mut out: Vec<String> = vec![];
+                for x in a {
+                    match x.as_str() {
+                        Some(s) if APP_SCOPES.contains(&s) => {
+                            if !out.iter().any(|o| o == s) {
+                                out.push(s.into())
+                            }
+                        }
+                        _ => {
+                            return Err(refuse(
+                                400,
+                                "invalid",
+                                format!("a scope is one of {}", APP_SCOPES.join(", ")),
+                            ))
+                        }
+                    }
+                }
+                out
+            }
+            _ => return Err(refuse(400, "invalid", "scope is a list")),
+        };
+        if scope.is_empty() {
+            return Err(refuse(400, "invalid", "an app token needs a scope"));
+        }
+        self.roster.apps.retain(|a| a.expires > now);
+        if self.roster.apps.len() >= MAX_APPS {
+            return Err(refuse(429, "limit", "too many app tokens: revoke one"));
+        }
+        let ttl = b["ttl"]
+            .as_u64()
+            .unwrap_or(12 * 3600)
+            .clamp(60, 30 * 86_400);
+        let expires = now + ttl * 1000;
+        let label = b["label"]
+            .as_str()
+            .map(|l| l.chars().take(120).collect::<String>());
+        let g = AppGrant {
+            id: id.into(),
+            app: app.into(),
+            scope,
+            hash: sha256_hex(secret.as_bytes()),
+            expires,
+            label,
+        };
+        let mut out = g.to_json(false);
+        out["token"] = json!(format!("{APP_PREFIX}{}.{id}.{secret}", self.id));
+        self.roster.apps.push(g);
+        self.save_roster()?;
+        Ok(out)
+    }
+
+    /// (Master) Revokes an app token at once.
+    pub fn revoke_app(&mut self, user: &str, id: &str) -> Result<Value, Refusal> {
+        if self.roster.master != user {
+            return Err(refuse(
+                403,
+                "forbidden",
+                "only the master revokes app tokens",
+            ));
+        }
+        let n = self.roster.apps.len();
+        self.roster.apps.retain(|a| a.id != id);
+        if self.roster.apps.len() == n {
+            return Err(refuse(404, "missing", "no such app token"));
+        }
+        self.save_roster()?;
+        Ok(json!({ "revoked": id }))
+    }
+
+    /// The app a token's grant id and secret name, while it is good.
+    pub fn app_who(&self, id: &str, secret: &str, now: u64) -> Option<Who> {
+        let h = sha256_hex(secret.as_bytes());
+        self.roster
+            .apps
+            .iter()
+            .find(|a| a.id == id && a.expires > now && crate::canonical::same(&a.hash, &h))
+            .map(|a| Who::app(&a.id, &a.app, &a.scope))
     }
 
     // ------------------------------------------------------------------------- the roster
