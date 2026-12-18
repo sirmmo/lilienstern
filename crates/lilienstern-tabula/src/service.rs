@@ -7,6 +7,7 @@
 //! |---|---|
 //! | `GET /tabula/me` | `{user}`: who the token says the caller is |
 //! | `POST /tabula/parties` | `{name, model, ruleset, world?, id?}`: a new party, the caller its master |
+//! | `GET /tabula/parties[?mine=1][&role=master\|player]` | `{user, parties}`: the caller's parties (rosters only) |
 //! | `GET /tabula/parties/{pid}` | the party: roster, `rev`, `head`, room, the caller's role |
 //! | `GET /tabula/parties/{pid}/log?after=N&limit=L` | `{head, rev, entries}`, stubs where the caller may not read |
 //! | `GET /tabula/parties/{pid}/entries/{seq}` | one entry (a room event's pointer) |
@@ -32,7 +33,7 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use crate::core::{refuse, Refusal, SelfService};
-use crate::party::{Logged, Party, APP_PREFIX};
+use crate::party::{Logged, Party, Roster, APP_PREFIX};
 use crate::schema::Validator;
 
 /// Parties in memory at once (more wait on disk until they are used again).
@@ -43,6 +44,8 @@ pub const MAX_PARTIES: usize = 50_000;
 pub const MAX_BODY: usize = 256 * 1024;
 /// A party nobody used for this long leaves memory (ms); it stays on disk.
 pub const IDLE: u64 = 3_600_000;
+/// Parties `GET /tabula/parties` lists at most (the newest).
+pub const MAX_LISTED: usize = 200;
 
 /// A token bucket: `rate` a second, `burst` at most; time in ms.
 #[derive(Clone, Debug)]
@@ -356,6 +359,7 @@ impl Tabula {
         };
         match (method, parts.as_slice()) {
             ("GET", ["me"]) => Reply::json(200, json!({ "user": user })),
+            ("GET", ["parties"]) => self.mine(user, q),
             ("POST", ["parties"]) => self.create(user, &body, now),
             (_, ["parties", pid, rest @ ..]) => {
                 let pid = pid.to_string();
@@ -506,6 +510,76 @@ impl Tabula {
                 "an app token appends transcript entries and reads the table; nothing else",
             )),
         }
+    }
+
+    /// `GET /parties`: the parties where `user` is the master or holds a seat, newest first, at
+    /// most [`MAX_LISTED`]; `role=master|player` keeps one kind. Only rosters are read (those in
+    /// memory, `party.json` for the others), never a log, and no party is loaded. `mine=1` is
+    /// taken and means the same: nobody lists other people's parties.
+    fn mine(&self, user: &str, q: &str) -> Reply {
+        let only = match query(q, "role") {
+            None | Some("") => None,
+            Some(r @ ("master" | "player")) => Some(r),
+            Some(_) => {
+                return Reply::refused(refuse(400, "invalid", "role is master or player"));
+            }
+        };
+        // As `Core::who`: `app:` names apps' tokens, which no signed-in user takes.
+        if user.starts_with("app:") {
+            return Reply::json(200, json!({ "user": user, "parties": [] }));
+        }
+        let mut found: Vec<(u64, String, Value)> = vec![];
+        let mut add = |id: &str, r: &Roster| {
+            let seats: Vec<&str> = r
+                .seats
+                .iter()
+                .filter(|s| s.user == user)
+                .map(|s| s.seat.as_str())
+                .collect();
+            let role = if !r.master.is_empty() && r.master == user {
+                "master"
+            } else if !seats.is_empty() {
+                "player"
+            } else {
+                return;
+            };
+            if only.is_some_and(|o| o != role) {
+                return;
+            }
+            let seats = if role == "master" { vec![] } else { seats };
+            found.push((
+                r.created,
+                id.to_string(),
+                json!({
+                    "id": id, "name": r.name, "model": r.model, "ruleset": r.ruleset, "world": r.world,
+                    "role": role, "seats": seats, "master": r.master, "players": r.seats.len(),
+                    "created": r.created,
+                }),
+            ));
+        };
+        for (id, p) in &self.parties {
+            add(id, &p.roster);
+        }
+        if let Some(Ok(dirs)) = self.dir.as_ref().map(fs::read_dir) {
+            for e in dirs.flatten() {
+                let name = e.file_name();
+                let Some(id) = name.to_str() else { continue };
+                if !party_id_ok(id) || self.parties.contains_key(id) {
+                    continue;
+                }
+                let roster = fs::read_to_string(e.path().join("party.json"))
+                    .ok()
+                    .and_then(|t| crate::json::parse(&t).ok())
+                    .and_then(|v| Roster::from_json(&v));
+                if let Some(r) = roster {
+                    add(id, &r);
+                }
+            }
+        }
+        found.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(&b.1)));
+        found.truncate(MAX_LISTED);
+        let parties: Vec<Value> = found.into_iter().map(|(_, _, v)| v).collect();
+        Reply::json(200, json!({ "user": user, "parties": parties }))
     }
 
     fn create(&mut self, user: &str, b: &Value, now: u64) -> Reply {

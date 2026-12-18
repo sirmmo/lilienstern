@@ -1340,3 +1340,222 @@ fn app_tokens_write_transcripts_for_one_party() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// `GET /parties[?q]` as `user`: its parties.
+fn parties(t: &mut Tabula, user: &str, q: &str) -> Vec<Value> {
+    let (s, r) = call(t, "GET", &format!("/parties{q}"), user, Value::Null);
+    assert_eq!(s, 200, "{r}");
+    assert_eq!(r["user"], user);
+    r["parties"].as_array().unwrap().clone()
+}
+
+fn ids(ps: &[Value]) -> Vec<&str> {
+    ps.iter().map(|p| p["id"].as_str().unwrap()).collect()
+}
+
+/// A party `master` makes at `now` (with `body`); its id.
+fn party_at(t: &mut Tabula, master: &str, body: Value, now: u64) -> String {
+    let r = t.handle(
+        "POST",
+        "/parties",
+        "",
+        Some(master),
+        body.to_string().as_bytes(),
+        now,
+    );
+    assert_eq!(r.status, 201, "{}", r.body);
+    let v: Value = serde_json::from_str(&r.body).unwrap();
+    v["party"]["id"].as_str().unwrap().to_string()
+}
+
+/// `user` takes the next free seat of `pid` (the master invites); the seat.
+fn seat(t: &mut Tabula, pid: &str, master: &str, user: &str) -> String {
+    let (s, inv) = call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/invites"),
+        master,
+        json!({}),
+    );
+    assert_eq!(s, 201, "{inv}");
+    let (s, r) = call(
+        t,
+        "POST",
+        &format!("/parties/{pid}/seats"),
+        user,
+        json!({ "invite": inv["invite"], "character": { "id": format!("c-{user}"), "format": "foundry:dnd5e", "rev": 0 } }),
+    );
+    assert_eq!(s, 201, "{r}");
+    r["seat"].as_str().unwrap().to_string()
+}
+
+/// mira masters `a` (at NOW, ana in s1) and sits in zed's `c`; ana masters `b`; zed has two
+/// more with the same time, `zz-one` and `zz-two`.
+fn tables(t: &mut Tabula) -> (String, String, String) {
+    let a = table(t);
+    let b = party_at(
+        t,
+        "ana",
+        json!({ "name": "Ana's", "model": "blades", "ruleset": "bitd", "world": "toril" }),
+        NOW + 1_000,
+    );
+    let c = party_at(
+        t,
+        "zed",
+        json!({ "name": "Zed's", "model": "dnd-5.2", "ruleset": "dnd5e" }),
+        NOW + 2_000,
+    );
+    assert_eq!(seat(t, &c, "zed", "mira"), "s1");
+    for id in ["zz-two", "zz-one"] {
+        party_at(
+            t,
+            "zed",
+            json!({ "name": id, "model": "blades", "ruleset": "bitd", "id": id }),
+            NOW + 3_000,
+        );
+    }
+    (a, b, c)
+}
+
+#[test]
+fn a_user_lists_the_parties_at_their_tables() {
+    let mut t = Tabula::new(None);
+    let (a, b, c) = tables(&mut t);
+    // ana: master of b, player in a (s1), newest first.
+    let ps = parties(&mut t, "ana", "");
+    assert_eq!(ids(&ps), [b.as_str(), a.as_str()]);
+    assert_eq!(
+        ps[0],
+        json!({ "id": b, "name": "Ana's", "model": "blades", "ruleset": "bitd", "world": "toril",
+                "role": "master", "seats": [], "master": "ana", "players": 0, "created": NOW + 1_000 })
+    );
+    assert_eq!(
+        ps[1],
+        json!({ "id": a, "name": "Ashvale", "model": "dnd-5.2", "ruleset": "dnd5e", "world": null,
+                "role": "player", "seats": ["s1"], "master": "mira", "players": 1, "created": NOW })
+    );
+    // mira: a player in c, the master of a.
+    let ps = parties(&mut t, "mira", "?mine=1");
+    assert_eq!(ids(&ps), [c.as_str(), a.as_str()]);
+    assert_eq!(
+        (&ps[0]["role"], &ps[0]["seats"], &ps[0]["master"]),
+        (&json!("player"), &json!(["s1"]), &json!("zed"))
+    );
+    assert_eq!(
+        (&ps[1]["role"], &ps[1]["seats"]),
+        (&json!("master"), &json!([]))
+    );
+    // Same time: by id.
+    assert_eq!(
+        ids(&parties(&mut t, "zed", "")),
+        ["zz-one", "zz-two", c.as_str()]
+    );
+    // The filter.
+    assert_eq!(ids(&parties(&mut t, "ana", "?role=master")), [b.as_str()]);
+    assert_eq!(
+        ids(&parties(&mut t, "ana", "?mine=1&role=player")),
+        [a.as_str()]
+    );
+    assert_eq!(ids(&parties(&mut t, "mira", "?role=player")), [c.as_str()]);
+    assert_eq!(
+        call(&mut t, "GET", "/parties?role=boss", "ana", Value::Null).0,
+        400
+    );
+    // A stranger sees none, and nobody lists anyone else's.
+    assert!(parties(&mut t, "eve", "").is_empty());
+    assert!(parties(&mut t, "eve", "?mine=0").is_empty());
+    // A player who leaves is no longer listed there.
+    let (s, _) = call(
+        &mut t,
+        "DELETE",
+        &format!("/parties/{a}/seats/s1"),
+        "ana",
+        Value::Null,
+    );
+    assert_eq!(s, 200);
+    assert_eq!(ids(&parties(&mut t, "ana", "")), [b.as_str()]);
+    assert_eq!(parties(&mut t, "mira", "?role=master")[0]["players"], 0);
+    // Signed in only.
+    assert_eq!(t.handle("GET", "/parties", "", None, &[], NOW).status, 401);
+}
+
+#[test]
+fn listing_parties_reads_the_rosters_on_disk() {
+    let dir = temp_dir("mine");
+    let (a, b, c) = {
+        let mut t = Tabula::new(Some(dir.clone()));
+        tables(&mut t)
+    };
+    let root = dir.join("tabula");
+    // Not parties: a folder with a bad name, a roster that does not parse, a stray file.
+    std::fs::create_dir_all(root.join("Bad_Name")).unwrap();
+    std::fs::copy(
+        root.join(&a).join("party.json"),
+        root.join("Bad_Name").join("party.json"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("broken")).unwrap();
+    std::fs::write(root.join("broken").join("party.json"), "{\"name\": ").unwrap();
+    std::fs::write(root.join("stray.json"), "{}").unwrap();
+    let mut t = Tabula::new(Some(dir.clone()));
+    let ps = parties(&mut t, "ana", "");
+    assert_eq!(ids(&ps), [b.as_str(), a.as_str()]);
+    assert_eq!(
+        (&ps[1]["role"], &ps[1]["seats"]),
+        (&json!("player"), &json!(["s1"]))
+    );
+    assert_eq!(ids(&parties(&mut t, "mira", "")), [c.as_str(), a.as_str()]);
+    assert_eq!(
+        ids(&parties(&mut t, "zed", "?role=master")),
+        ["zz-one", "zz-two", c.as_str()]
+    );
+    // Listing loads no party.
+    assert_eq!(t.report()["parties_in_memory"], 0);
+    // One in memory (and changed there) and the others on disk: each once, the live roster.
+    assert_eq!(seat(&mut t, &b, "ana", "mira"), "s1");
+    assert_eq!(t.report()["parties_in_memory"], 1);
+    let ps = parties(&mut t, "mira", "");
+    assert_eq!(ids(&ps), [c.as_str(), b.as_str(), a.as_str()]);
+    assert_eq!(
+        (&ps[1]["role"], &ps[1]["players"]),
+        (&json!("player"), &json!(1))
+    );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn an_app_token_lists_no_parties() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let (s, g) = call(
+        &mut t,
+        "POST",
+        &format!("/parties/{pid}/apps"),
+        "mira",
+        json!({ "app": "scribe" }),
+    );
+    assert_eq!(s, 201, "{g}");
+    let token = g["token"].as_str().unwrap().to_string();
+    for path in ["/parties", "/parties?mine=1", "/parties?role=master"] {
+        let (s, r) = call_app(&mut t, "GET", path, &token, Value::Null, NOW);
+        assert_eq!(
+            (s, r["code"].as_str()),
+            (403, Some("forbidden")),
+            "{path}: {r}"
+        );
+        assert!(r["why"].is_string());
+    }
+    // It still reads its own party.
+    assert_eq!(
+        call_app(
+            &mut t,
+            "GET",
+            &format!("/parties/{pid}"),
+            &token,
+            Value::Null,
+            NOW
+        )
+        .0,
+        200
+    );
+}

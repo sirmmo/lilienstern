@@ -214,8 +214,23 @@ async fn tabula_routes_take_any_origin_with_a_token() {
     .await;
     assert_eq!((st, cors.as_deref()), (204, Some(ELSEWHERE)));
     // A party made from elsewhere, and its room with a ticket.
-    let (_, _, ticket) = party(&addr, ELSEWHERE).await;
+    let (pid, _, ticket) = party(&addr, ELSEWHERE).await;
     assert!(ticket.is_some_and(|t| t.len() == 32));
+    // The caller's parties (a party picker), with a token only.
+    let (st, cors, b) = call(
+        &addr,
+        "GET",
+        "/tabula/parties?mine=1",
+        Some(ELSEWHERE),
+        Some(&mira),
+        None,
+    )
+    .await;
+    assert_eq!((st, cors.as_deref()), (200, Some(ELSEWHERE)), "{b}");
+    assert_eq!(b["parties"][0]["id"], pid.as_str());
+    assert_eq!(b["parties"][0]["role"], "master");
+    let (st, _, b) = call(&addr, "GET", "/tabula/parties", Some(ELSEWHERE), None, None).await;
+    assert_eq!((st, b["code"].as_str()), (401, Some("auth")));
     // Other routes keep the allowlist.
     let (st, cors, _) = call(
         &addr,
@@ -402,6 +417,9 @@ async fn an_app_token_appends_transcripts_over_http_and_joins_no_room() {
     )
     .await;
     assert_eq!(st, 403);
+    // Nor does it list parties.
+    let (st, _, e) = call(&addr, "GET", "/tabula/parties", None, Some(&app), None).await;
+    assert_eq!((st, e["code"].as_str()), (403, Some("forbidden")));
     // A made-up app token is no token, from anywhere.
     let fake = format!("lilapp.{pid}.aaaaaaaaa.nope");
     let (st, _, _) = call(

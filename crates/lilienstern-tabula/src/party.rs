@@ -168,7 +168,7 @@ impl Roster {
         })
     }
 
-    fn from_json(v: &Value) -> Option<Roster> {
+    pub(crate) fn from_json(v: &Value) -> Option<Roster> {
         Some(Roster {
             name: v["name"].as_str()?.into(),
             model: v["model"].as_str()?.into(),

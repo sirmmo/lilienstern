@@ -92,6 +92,7 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 |---|---|
 | `GET /tabula/me` | `{user}` |
 | `POST /tabula/parties` | `{name, model, ruleset, world?, id?}` → 201 `{party, entry}` |
+| `GET /tabula/parties[?mine=1][&role=master\|player]` | the caller's parties → `{user, parties: [{id, name, model, ruleset, world, role: master \| player, seats, master, players, created}]}`, newest first (below) |
 | `GET /tabula/parties/{pid}` | members: `{id, name, model, ruleset, world, master, seats, rev, head, room, sequencer, you: {user, role, seats}, invites}` |
 | `GET /tabula/parties/{pid}/log?after=N&limit=L` | `{head, rev, entries}` (at most 1,000 a page; stubs `{redacted, seq, id, prev, hash}` for what the caller may not read, SPEC §8) |
 | `GET /tabula/parties/{pid}/entries/{seq}` | one entry (a room event's pointer) |
@@ -105,6 +106,14 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 | `POST /tabula/parties/{pid}/apps` | (master) `{app, scope?, ttl?, label?}` → 201 `{id, app, scope, expires, label?, token}`: an app token (below) |
 | `DELETE /tabula/parties/{pid}/apps/{id}` | (master) → `{revoked}`: the token stops working at once |
 | `OPTIONS` | a browser's preflight |
+
+`GET /tabula/parties` lists the parties where the caller is the master or holds a seat, for
+pickers such as Tabula for Foundry's "Link a party": `seats` are the caller's own (empty for the
+master), `players` how many seats are taken, `world` null when there is none, newest `created`
+first (then by id), at most 200. It reads only the rosters (`party.json`, or the live roster of a
+party in memory), never a log, and loads no party. `mine=1` means the same: nobody lists other
+people's parties; `role=master` or `role=player` keeps one kind (another value is a 400). It
+counts as one read under the limits below; an app token is refused (403).
 
 Pages from `LIL_ORIGINS` get CORS headers; a request whose `Origin` is not among them is refused
 (403). Requests without an `Origin` (servers, scripts) are taken on their token alone.
