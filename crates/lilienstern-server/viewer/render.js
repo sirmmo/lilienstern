@@ -225,7 +225,7 @@ function kindOf(e) { return t(`k_${e.type}`) === `k_${e.type}` ? e.type : t(`k_$
 /** A short "what" for a proposal another entry decides. */
 function proposalWhat(ix, refId) {
   const p = ix.byId.get(refId);
-  return p ? { text: t('proposalOf', { who: whoOf(p, ix), kind: kindOf(p) }), seq: p.seq } : { text: `${t('aProposal')} (${refId})`, seq: null };
+  return p ? { text: t('proposalOf', { who: whoOf(p, ix), kind: kindOf(p) }), seq: p.seq } : { text: t('aProposal'), seq: null };
 }
 
 function syncWords(e, ix, out) {
@@ -458,8 +458,7 @@ export function describe(e, ix) {
       out.title = t('chatT', { who });
       out.dialogue = { speaker: who, seat: e.from?.seat || (e.from?.role === 'master' ? 'master' : ''), text: b.text || '', meta: '' };
       const re = ix.byId.get(b.re);
-      if (b.re) out.lines.push(t('chatRe', { ref: re ? ref(re) : b.re }));
-      if (re) out.links.push({ text: `#${re.seq}`, seq: re.seq });
+      if (re) out.links.push({ text: t('chatRe', { ref: ref(re) }), seq: re.seq });
       break;
     }
     case 'receipt': {

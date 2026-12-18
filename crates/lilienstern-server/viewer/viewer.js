@@ -80,7 +80,9 @@ function translate() {
   document.title = `${t('appTitle')} · Lilienstern`;
   const lang = $('lang');
   lang.replaceChildren(...LANGS.map(([k, name]) => el('option', { value: k, text: name, selected: k === getLang() })));
+  lang.title = t('lang');
   const theme = $('theme');
+  theme.title = t('theme');
   const cur = prefs.get('theme', 'auto');
   theme.replaceChildren(...[['auto', 'themeAuto'], ['light', 'themeLight'], ['dark', 'themeDark']].map(([k, w]) => el('option', { value: k, text: t(w), selected: k === cur })));
   $('help-body').replaceChildren(...t('helpBody').flatMap(([h, p]) => [el('h3', { text: h }), el('p', { text: p })]));
