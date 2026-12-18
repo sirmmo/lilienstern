@@ -515,3 +515,43 @@ async fn world_rooms_are_off_unless_switched_on() {
     .await;
     assert_eq!((st, e["code"].as_str()), (404, Some("off")));
 }
+
+#[tokio::test]
+async fn the_log_viewer_is_served_and_its_own_origin_may_call_tabula() {
+    // Without LIL_TABULA_ANY_ORIGIN, a page elsewhere is refused, but the server's own origin
+    // (the log viewer at /tabula/log/) is not.
+    let addr = server(false).await;
+    let own = format!("http://{addr}");
+    let (st, cors, b) = call(
+        &addr,
+        "GET",
+        "/tabula/me",
+        Some(&own),
+        Some(&token("ana")),
+        None,
+    )
+    .await;
+    assert_eq!(
+        (st, cors.as_deref(), b["user"].as_str()),
+        (200, Some(own.as_str()), Some("ana"))
+    );
+    let (st, _, _) = call(
+        &addr,
+        "GET",
+        "/tabula/me",
+        Some("http://127.0.0.1:1"),
+        Some(&token("ana")),
+        None,
+    )
+    .await;
+    assert_eq!(st, 403);
+    // The page, its config (dev: this test server takes unsigned tokens), the redirect.
+    let (st, _, _) = call(&addr, "GET", "/tabula/log/", None, None, None).await;
+    assert_eq!(st, 200);
+    let (st, _, c) = call(&addr, "GET", "/tabula/log/config.json", None, None, None).await;
+    assert_eq!((st, &c["dev"]), (200, &json!(true)));
+    let (st, _, _) = call(&addr, "GET", "/tabula/log", None, None, None).await;
+    assert_eq!(st, 301);
+    let (st, _, _) = call(&addr, "GET", "/tabula/log/secret.txt", None, None, None).await;
+    assert_eq!(st, 404);
+}

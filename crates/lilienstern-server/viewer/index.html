@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Party logs · Lilienstern</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23263f4a'/%3E%3Cpath d='M9 8h14M9 13h14M9 18h9M9 23h6' stroke='%23f3ead8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="viewer.css">
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-t="appTitle">Party logs</a>
+<header class="top">
+  <a class="brand" href="#/">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M9 8h14M9 13h14M9 18h9M9 23h6"/></svg>
+    <span class="brand-text"><span class="brand-title" data-t="appTitle">Party logs</span><span class="brand-sub" data-t="appSub">Lilienstern · Tabula</span></span>
+  </a>
+  <div class="tools">
+    <span id="me" class="me" hidden></span>
+    <button id="help-btn" class="ghost icon-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg><span data-t="helpShort">Help</span></button>
+    <label class="pick"><span class="vh" data-t="lang">Language</span><select id="lang"></select></label>
+    <label class="pick"><span class="vh" data-t="theme">Theme</span><select id="theme"></select></label>
+    <button id="signout" class="ghost" type="button" hidden data-t="signOut">Sign out</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <p id="boot" class="boot" data-t="loading">Loading…</p>
+
+  <section id="v-signin" class="view narrow" hidden>
+    <h1 data-t="signInTitle">Read your tables’ party logs</h1>
+    <p class="lead" data-t="signInLead"></p>
+    <p id="signin-error" class="error" role="alert" hidden></p>
+    <div class="signin-actions">
+      <button id="signin" class="primary" type="button" data-t="signIn">Sign in</button>
+      <button id="signin-code" class="secondary" type="button" data-t="signInCode">Sign in with a code</button>
+    </div>
+    <p class="hint" data-t="signInCodeHint"></p>
+    <form id="dev" class="dev" hidden>
+      <h2 data-t="devTitle">Test server</h2>
+      <p class="hint" data-t="devLead"></p>
+      <div class="dev-row">
+        <label><span data-t="devUser">User name</span><input id="dev-user" autocomplete="username" value="mira" required pattern="[\w.@\-]{1,64}"></label>
+        <button class="secondary" type="submit" data-t="devSignIn">Dev sign-in</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="v-parties" class="view" hidden>
+    <h1 data-t="partiesTitle">Your parties</h1>
+    <p class="lead" data-t="partiesLead"></p>
+    <p id="parties-error" class="error" role="alert" hidden></p>
+    <p id="parties-empty" class="empty" hidden data-t="partiesNone"></p>
+    <ul id="parties" class="parties"></ul>
+  </section>
+
+  <section id="v-log" class="view" hidden>
+    <div class="logbar">
+      <a href="#/" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-t="back">All parties</span></a>
+      <h1 id="p-name"></h1>
+      <p id="p-meta" class="p-meta"></p>
+      <p id="p-you" class="p-you"></p>
+    </div>
+    <p id="log-error" class="error" role="alert" hidden></p>
+
+    <div class="controls">
+      <div class="search-row">
+        <label class="searchbox"><span class="vh" data-t="search">Search</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="filters-btn" class="secondary filters-btn" type="button" aria-expanded="false" aria-controls="filters"><span data-t="filters">Filters</span><span id="filters-count" class="count" hidden></span></button>
+      </div>
+      <div id="filters" class="filters">
+        <label><span data-t="fType">Kind</span><select id="f-type"></select></label>
+        <label><span data-t="fWho">Who</span><select id="f-who"></select></label>
+        <label><span data-t="fSession">Session</span><select id="f-session"></select></label>
+        <label><span data-t="order">Order</span><select id="f-order"></select></label>
+      </div>
+      <div class="actions">
+        <button id="verify" class="secondary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span data-t="verify">Verify the chain</span></button>
+        <div class="menu">
+          <button id="export-btn" class="secondary" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="export-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="export">Export</span></button>
+          <div id="export-menu" class="menu-items" role="menu" hidden>
+            <button id="x-md" type="button" role="menuitem" data-t="exportMd"></button>
+            <button id="x-jsonl" type="button" role="menuitem" data-t="exportJsonl"></button>
+          </div>
+        </div>
+        <button id="refresh" class="ghost" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg><span data-t="refresh">Check for new entries</span></button>
+      </div>
+    </div>
+
+    <div id="chain" class="chain" role="status" hidden></div>
+    <p id="status" class="status" aria-live="polite"></p>
+    <ol id="timeline" class="timeline"></ol>
+    <p id="nothing" class="empty" hidden><span data-t="nothingMatches"></span> <button id="clear" class="link" type="button" data-t="clearFilters"></button></p>
+    <div class="more">
+      <button id="show-more" class="secondary" type="button" hidden data-t="showMore">Show more</button>
+      <button id="load-older" class="ghost" type="button" hidden data-t="loadOlder">Load older entries</button>
+      <button id="load-all" class="ghost" type="button" hidden data-t="loadAll">Load the whole log</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="d-help" aria-labelledby="help-title">
+  <div class="dlg-head"><h2 id="help-title" data-t="help">How to read this log</h2><button class="ghost close" type="button" data-close data-t="close">Close</button></div>
+  <div id="help-body" class="dlg-body"></div>
+  <div class="dlg-foot"><button class="primary" type="button" data-close data-t="close">Close</button></div>
+</dialog>
+
+<dialog id="d-code" aria-labelledby="code-title">
+  <div class="dlg-head"><h2 id="code-title" data-t="codeTitle">Sign in with a code</h2><button class="ghost close" type="button" data-close data-t="cancel">Cancel</button></div>
+  <div class="dlg-body">
+    <p data-t="codeLead"></p>
+    <p id="code-value" class="code-value"></p>
+    <p><a id="code-link" class="code-link" target="_blank" rel="noopener noreferrer" data-t="codeOpen">Open the sign-in page</a></p>
+    <p id="code-url" class="code-url"></p>
+    <p class="hint"><span class="spinner" aria-hidden="true"></span> <span data-t="codeWaiting">Waiting for approval…</span></p>
+  </div>
+  <div class="dlg-foot"><button class="secondary" type="button" data-close data-t="cancel">Cancel</button></div>
+</dialog>
+</body>
+</html>

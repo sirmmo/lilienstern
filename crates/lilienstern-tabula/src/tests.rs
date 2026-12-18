@@ -1427,12 +1427,14 @@ fn a_user_lists_the_parties_at_their_tables() {
     assert_eq!(
         ps[0],
         json!({ "id": b, "name": "Ana's", "model": "blades", "ruleset": "bitd", "world": "toril",
-                "role": "master", "seats": [], "master": "ana", "players": 0, "created": NOW + 1_000 })
+                "role": "master", "seats": [], "master": "ana", "players": 0, "created": NOW + 1_000,
+                "rev": 1, "last": crate::iso(NOW + 1_000) })
     );
     assert_eq!(
         ps[1],
         json!({ "id": a, "name": "Ashvale", "model": "dnd-5.2", "ruleset": "dnd5e", "world": null,
-                "role": "player", "seats": ["s1"], "master": "mira", "players": 1, "created": NOW })
+                "role": "player", "seats": ["s1"], "master": "mira", "players": 1, "created": NOW,
+                "rev": 2, "last": crate::iso(NOW) })
     );
     // mira: a player in c, the master of a.
     let ps = parties(&mut t, "mira", "?mine=1");
@@ -1504,6 +1506,16 @@ fn listing_parties_reads_the_rosters_on_disk() {
         (&ps[1]["role"], &ps[1]["seats"]),
         (&json!("player"), &json!(["s1"]))
     );
+    // The last line of each log, read from its end: the same as from memory.
+    assert_eq!(
+        (&ps[0]["rev"], &ps[0]["last"], &ps[1]["rev"], &ps[1]["last"]),
+        (
+            &json!(1),
+            &json!(crate::iso(NOW + 1_000)),
+            &json!(2),
+            &json!(crate::iso(NOW))
+        )
+    );
     assert_eq!(ids(&parties(&mut t, "mira", "")), [c.as_str(), a.as_str()]);
     assert_eq!(
         ids(&parties(&mut t, "zed", "?role=master")),
@@ -1520,6 +1532,46 @@ fn listing_parties_reads_the_rosters_on_disk() {
         (&ps[1]["role"], &ps[1]["players"]),
         (&json!("player"), &json!(1))
     );
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_last_line_of_a_log_on_disk() {
+    use crate::party::last_on_disk;
+    let dir = temp_dir("last");
+    let pid = {
+        let mut t = Tabula::new(Some(dir.clone()));
+        let pid = table(&mut t);
+        // A long entry, then a short one: the last whole line counts.
+        let long = "x".repeat(1_900);
+        for (i, text) in [long.as_str(), "short"].iter().enumerate() {
+            let e = entry(
+                &pid,
+                &format!("chat-{i}"),
+                "chat.message",
+                "commit",
+                master(),
+                json!(["table"]),
+                json!({ "text": text }),
+            );
+            assert_eq!(post(&mut t, &pid, "mira", e).0, 201);
+        }
+        pid
+    };
+    let p = dir.join("tabula").join(&pid);
+    assert_eq!(last_on_disk(&p), Some((4, Some(crate::iso(NOW)))));
+    // A line cut short by a crash is not the last entry.
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .open(p.join("log.jsonl"))
+        .unwrap();
+    std::io::Write::write_all(&mut f, b"{\"seq\":5,\"auth\":{\"at\":\"20").unwrap();
+    assert_eq!(last_on_disk(&p), Some((4, Some(crate::iso(NOW)))));
+    // No log yet, or an empty one.
+    std::fs::write(p.join("log.jsonl"), "").unwrap();
+    assert_eq!(last_on_disk(&p), Some((0, None)));
+    std::fs::remove_file(p.join("log.jsonl")).unwrap();
+    assert_eq!(last_on_disk(&p), Some((0, None)));
     std::fs::remove_dir_all(&dir).unwrap();
 }
 

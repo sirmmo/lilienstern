@@ -248,6 +248,41 @@ pub struct Appended {
     pub fresh: Vec<Logged>,
 }
 
+/// When the sequencer logged an entry (its `auth.at`), from the entry's text.
+fn logged_at(text: &str) -> Option<String> {
+    crate::json::parse(text).ok()?["auth"]["at"]
+        .as_str()
+        .map(str::to_string)
+}
+
+/// A party's `(rev, last)` from the end of its `log.jsonl` (the last whole line), without reading
+/// the rest: what `GET /parties` lists for each party it does not hold in memory. A log that is
+/// empty or missing is `(0, None)`.
+pub fn last_on_disk(dir: &Path) -> Option<(u64, Option<String>)> {
+    use std::io::{Read, Seek, SeekFrom};
+    let Ok(mut f) = fs::File::open(dir.join("log.jsonl")) else {
+        return Some((0, None));
+    };
+    let len = f.metadata().ok()?.len();
+    // The last entry is at most MAX_ENTRY bytes, and a line cut short by a crash may follow it.
+    let take = len.min(2 * MAX_ENTRY as u64 + 2);
+    f.seek(SeekFrom::Start(len - take)).ok()?;
+    let mut buf = Vec::with_capacity(take as usize);
+    f.read_to_end(&mut buf).ok()?;
+    let text = String::from_utf8_lossy(&buf);
+    // Whole lines end with a newline; what follows the last one was cut short.
+    let whole = &text[..text.rfind('\n').map_or(0, |i| i + 1)];
+    let line = whole.trim_end_matches('\n').rsplit('\n').next()?;
+    if line.is_empty() {
+        return Some((0, None));
+    }
+    let e = crate::json::parse(line).ok()?;
+    Some((
+        e["seq"].as_u64().unwrap_or(0),
+        e["auth"]["at"].as_str().map(str::to_string),
+    ))
+}
+
 fn sender_fields_only(e: &Value) -> bool {
     ["seq", "prev", "auth", "hash"]
         .iter()
@@ -681,6 +716,12 @@ impl Party {
     pub fn entry(&self, who: &Who, seq: u64) -> Option<String> {
         let l = self.log.get((seq as usize).checked_sub(1)?)?;
         Some(l.for_reader(&self.core, who))
+    }
+
+    /// The log's length and when its last entry was logged (`auth.at`, the sequencer's time).
+    pub fn last_activity(&self) -> (u64, Option<String>) {
+        let at = self.log.last().and_then(|l| logged_at(&l.text));
+        (self.core.rev, at)
     }
 
     /// What a member sees of the party.

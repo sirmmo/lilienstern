@@ -20,7 +20,12 @@
 //! * `LIL_WORLD_ROOMS`: `on` serves `GET /tabula/worlds/{world}/room[?area=]`: a realtime room
 //!   (game `ofm-world`) this server holds for one shared OpenFantasyMap world (or one area of it),
 //!   for any signed-in user, with a ticket when `LIL_TABULA_ANY_ORIGIN` is on. Tables in different
-//!   Foundry worlds meet there (ofm-shared-world, docs/TABULA.md "World rooms"). Default off.
+//!   Foundry worlds meet there (ofm-shared-world, docs/TABULA.md "World rooms"). Default off;
+//! * `LIL_TABULA_VIEWER_CLIENT`: the OIDC client id the log viewer (`/tabula/log/`, viewer.rs)
+//!   signs in with (default the first of `LIL_TABULA_AUDIENCES`, else AOTM's frontend's).
+//!
+//! A page on this server's own origin (the log viewer) is always let in: its `Origin` is the
+//! scheme and the `Host` the request came to.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -57,7 +62,13 @@ pub struct Settings {
     pub world_rooms: bool,
     pub rules: TokenRules,
     pub jwks_url: String,
+    /// `LIL_TABULA_VIEWER_CLIENT`: the client id the log viewer signs in with.
+    pub viewer_client: String,
 }
+
+/// AOTM's frontend's client id at the identity provider: the log viewer's when nothing else is
+/// set (its redirect URI `https://<host>/tabula/log/` must be registered there).
+pub const AOTM_CLIENT: &str = "336784454796257311";
 
 impl Settings {
     pub fn from_env() -> Settings {
@@ -74,12 +85,17 @@ impl Settings {
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| "https://auth.fantasymaps.org".into());
         let issuer = issuer.trim().trim_end_matches('/').to_string();
-        let audiences = get("LIL_TABULA_AUDIENCES")
+        let audiences: Vec<String> = get("LIL_TABULA_AUDIENCES")
             .unwrap_or_default()
             .split(',')
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
+        let viewer_client = get("LIL_TABULA_VIEWER_CLIENT")
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .or_else(|| audiences.first().cloned())
+            .unwrap_or_else(|| AOTM_CLIENT.into());
         let unsigned = get("LIL_TABULA_DEV_UNSIGNED").is_some_and(|v| v.trim() == "1");
         let jwks_url = get("LIL_TABULA_JWKS")
             .filter(|s| !s.trim().is_empty())
@@ -94,6 +110,7 @@ impl Settings {
                 unsigned,
             },
             jwks_url,
+            viewer_client,
         }
     }
 }
@@ -312,6 +329,16 @@ pub fn query_of(head: &str) -> &str {
         .map_or("", |(_, q)| q)
 }
 
+/// Is `origin` this server's own (a page it served, such as the log viewer)? The scheme and the
+/// `Host` the request was sent to: a browser sets `Origin` itself, so a page elsewhere cannot
+/// claim it.
+pub fn same_origin(origin: &str, head: &str) -> bool {
+    let Some(host) = crate::header(head, "host").filter(|h| !h.is_empty()) else {
+        return false;
+    };
+    origin == format!("https://{host}") || origin == format!("http://{host}")
+}
+
 /// `/tabula/...`: CORS for the allowed pages (others are refused, or with `any_origin` let in
 /// with a token), the body, the caller, the routes; then the room events.
 #[allow(clippy::too_many_arguments)]
@@ -325,7 +352,7 @@ pub async fn http(
     origins: &[String],
 ) {
     let origin = crate::header(head, "origin");
-    let listed = origin.map(|o| crate::allowed(o, origins));
+    let listed = origin.map(|o| crate::allowed(o, origins) || same_origin(o, head));
     // A page elsewhere, let in because Tabula takes any origin: it must bring a token.
     let foreign = listed == Some(false) && svc.is_some_and(|s| s.settings.any_origin);
     let allowed = if foreign { Some(true) } else { listed };
@@ -598,6 +625,10 @@ mod tests {
             ("https://id.example", vec!["a".to_string(), "b".to_string()])
         );
         assert_eq!(on.jwks_url, "https://id.example/oauth/v2/keys");
+        assert_eq!(on.viewer_client, "a", "the first audience");
+        assert_eq!(none.viewer_client, AOTM_CLIENT);
+        let set = Settings::from(|k| (k == "LIL_TABULA_VIEWER_CLIENT").then(|| " v1 ".into()));
+        assert_eq!(set.viewer_client, "v1");
         // Only exactly "1" turns it on.
         for v in ["", "0", "yes", "true"] {
             assert!(
@@ -612,6 +643,23 @@ mod tests {
                 .rules
                 .unsigned
         );
+    }
+
+    #[test]
+    fn same_origin_is_the_host_the_request_came_to() {
+        let head = "GET /tabula/me HTTP/1.1\r\nHost: lilienstern.fantasymaps.org\r\nOrigin: x";
+        assert!(same_origin("https://lilienstern.fantasymaps.org", head));
+        assert!(same_origin("http://lilienstern.fantasymaps.org", head));
+        for no in [
+            "https://lilienstern.fantasymaps.org.evil.example",
+            "https://evil.example",
+            "https://lilienstern.fantasymaps.org:444",
+            "null",
+        ] {
+            assert!(!same_origin(no, head), "{no}");
+        }
+        assert!(!same_origin("https://", "GET / HTTP/1.1\r\nHost: "));
+        assert!(!same_origin("https://x", "GET / HTTP/1.1"));
     }
 
     #[test]

@@ -62,6 +62,45 @@ curl -s -X DELETE -H "Authorization: Bearer $TOKEN" $B/apps/$1                  
 curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $2" $B          # 401
 ```
 
+### The log viewer at /tabula/log/
+
+The next commit adds a page where anyone at a table reads its party log (docs/TABULA.md, "The log
+viewer"), served by the server itself, embedded in the binary:
+
+* **New routes**: `GET /tabula/log/` (the page), its scripts and styles, and `GET
+  /tabula/log/config.json`. Nothing else is served from `/tabula/log/`; the API routes are
+  unchanged. Answers carry a strict CSP (this origin's scripts and styles only; fetches to this
+  origin and `https://auth.fantasymaps.org`), `Referrer-Policy: no-referrer` and `X-Frame-Options:
+  DENY`.
+* **`GET /tabula/parties`** gains two fields per party, `rev` and `last` (the last entry's
+  `auth.at`), read from the end of each listed party's `log.jsonl`. Additive: Tabula for Foundry's
+  picker ignores them.
+* **A page on the server's own origin** may call `/tabula/` (it would have been let in anyway
+  with `LIL_TABULA_ANY_ORIGIN=on`, which the stack has).
+* **New, optional setting** `LIL_TABULA_VIEWER_CLIENT`: the client id the page signs in with. Not
+  in the stack: the default is the first of `LIL_TABULA_AUDIENCES`, AOTM's `336784454796257311`.
+* **Before it can sign anyone in, in Zitadel** (project of AOTM, application client id
+  `336784454796257311`, the public user-agent client with PKCE):
+  1. add the redirect URI **`https://lilienstern.fantasymaps.org/tabula/log/`** (exactly, with the
+     final slash);
+  2. keep the grant types **Authorization Code** (for "Sign in"), **Device Code** (for "Sign in
+     with a code") and **Refresh Token** (so a sign-in outlives the ID token) ticked.
+  No post-logout URI is needed: "Sign out" forgets the tokens in the tab, it does not end the
+  Zitadel session.
+
+Check after deploying:
+
+```sh
+curl -s https://lilienstern.fantasymaps.org/tabula/log/config.json   # {"clientId":"336784454796257311","dev":false,"issuer":"https://auth.fantasymaps.org"}
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://lilienstern.fantasymaps.org/tabula/log   # 301 .../tabula/log/
+curl -s -D - -o /dev/null https://lilienstern.fantasymaps.org/tabula/log/ | grep -i -E 'content-security|referrer|etag'
+curl -s -H "Authorization: Bearer $TOKEN" https://lilienstern.fantasymaps.org/tabula/parties | python3 -c 'import json,sys; [print(p["id"], p["rev"], p["last"]) for p in json.load(sys.stdin)["parties"]]'
+```
+
+`"dev": false` is required: `true` means the server takes unsigned tokens (it would also show the
+warning of step 4). Then open https://lilienstern.fantasymaps.org/tabula/log/, sign in, open a
+party, and press "Verify the chain".
+
 ## Disruption
 
 A redeploy restarts the one replica (a few seconds): lockstep games survive (they are on disk);

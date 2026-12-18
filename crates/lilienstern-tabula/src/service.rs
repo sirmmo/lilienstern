@@ -514,8 +514,9 @@ impl Tabula {
 
     /// `GET /parties`: the parties where `user` is the master or holds a seat, newest first, at
     /// most [`MAX_LISTED`]; `role=master|player` keeps one kind. Only rosters are read (those in
-    /// memory, `party.json` for the others), never a log, and no party is loaded. `mine=1` is
-    /// taken and means the same: nobody lists other people's parties.
+    /// memory, `party.json` for the others) and, for each party listed, the last line of its log
+    /// (`rev`, and `last`: when the sequencer logged it), never a whole log, and no party is
+    /// loaded. `mine=1` is taken and means the same: nobody lists other people's parties.
     fn mine(&self, user: &str, q: &str) -> Reply {
         let only = match query(q, "role") {
             None | Some("") => None,
@@ -529,7 +530,7 @@ impl Tabula {
             return Reply::json(200, json!({ "user": user, "parties": [] }));
         }
         let mut found: Vec<(u64, String, Value)> = vec![];
-        let mut add = |id: &str, r: &Roster| {
+        let mut add = |id: &str, r: &Roster, last: Option<(u64, Option<String>)>| {
             let seats: Vec<&str> = r
                 .seats
                 .iter()
@@ -547,18 +548,19 @@ impl Tabula {
                 return;
             }
             let seats = if role == "master" { vec![] } else { seats };
+            let (rev, last) = last.unwrap_or((0, None));
             found.push((
                 r.created,
                 id.to_string(),
                 json!({
                     "id": id, "name": r.name, "model": r.model, "ruleset": r.ruleset, "world": r.world,
                     "role": role, "seats": seats, "master": r.master, "players": r.seats.len(),
-                    "created": r.created,
+                    "created": r.created, "rev": rev, "last": last,
                 }),
             ));
         };
         for (id, p) in &self.parties {
-            add(id, &p.roster);
+            add(id, &p.roster, Some(p.last_activity()));
         }
         if let Some(Ok(dirs)) = self.dir.as_ref().map(fs::read_dir) {
             for e in dirs.flatten() {
@@ -572,7 +574,14 @@ impl Tabula {
                     .and_then(|t| crate::json::parse(&t).ok())
                     .and_then(|v| Roster::from_json(&v));
                 if let Some(r) = roster {
-                    add(id, &r);
+                    // Only the parties listed read their log's last line (the end of the file).
+                    let mine = r.master == user || r.seats.iter().any(|s| s.user == user);
+                    let last = if mine {
+                        crate::party::last_on_disk(&e.path())
+                    } else {
+                        None
+                    };
+                    add(id, &r, last);
                 }
             }
         }

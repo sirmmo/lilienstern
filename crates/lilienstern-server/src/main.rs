@@ -27,13 +27,15 @@
 //!
 //! With `LIL_TABULA=on`, it is also the home of Tabula's party logs (tabula.rs, crate
 //! lilienstern-tabula, docs/TABULA.md): persistent, sequenced, hash-chained logs under
-//! `/tabula/`, announced live in each party's realtime room. Off, nothing of it runs.
+//! `/tabula/`, announced live in each party's realtime room, and a page to read them at
+//! `/tabula/log/` (viewer.rs). Off, nothing of it runs.
 
 mod room;
 mod scores;
 mod stats;
 mod store;
 mod tabula;
+mod viewer;
 
 use std::collections::hash_map::RandomState;
 use std::collections::HashMap;
@@ -414,6 +416,9 @@ async fn http(
     let head = String::from_utf8_lossy(&head).to_string();
     if let Some(rest) = path.strip_prefix("/scores/") {
         return scores_http(stream, &head, method, rest, scores, origins).await;
+    }
+    if viewer::is_viewer(path) {
+        return viewer::http(stream, &head, method, path, tab).await;
     }
     if path == "/tabula" || path.starts_with("/tabula/") {
         return tabula::http(stream, &head, method, path, tab, rt, origins).await;

@@ -92,7 +92,7 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 |---|---|
 | `GET /tabula/me` | `{user}` |
 | `POST /tabula/parties` | `{name, model, ruleset, world?, id?}` → 201 `{party, entry}` |
-| `GET /tabula/parties[?mine=1][&role=master\|player]` | the caller's parties → `{user, parties: [{id, name, model, ruleset, world, role: master \| player, seats, master, players, created}]}`, newest first (below) |
+| `GET /tabula/parties[?mine=1][&role=master\|player]` | the caller's parties → `{user, parties: [{id, name, model, ruleset, world, role: master \| player, seats, master, players, created, rev, last}]}`, newest first (below) |
 | `GET /tabula/parties/{pid}` | members: `{id, name, model, ruleset, world, master, seats, rev, head, room, sequencer, you: {user, role, seats}, invites}` |
 | `GET /tabula/parties/{pid}/log?after=N&limit=L` | `{head, rev, entries}` (at most 1,000 a page; stubs `{redacted, seq, id, prev, hash}` for what the caller may not read, SPEC §8) |
 | `GET /tabula/parties/{pid}/entries/{seq}` | one entry (a room event's pointer) |
@@ -108,10 +108,14 @@ All JSON, under `/tabula`, with `Authorization: Bearer <token>`. Errors are `{co
 | `OPTIONS` | a browser's preflight |
 
 `GET /tabula/parties` lists the parties where the caller is the master or holds a seat, for
-pickers such as Tabula for Foundry's "Link a party": `seats` are the caller's own (empty for the
-master), `players` how many seats are taken, `world` null when there is none, newest `created`
-first (then by id), at most 200. It reads only the rosters (`party.json`, or the live roster of a
-party in memory), never a log, and loads no party. `mine=1` means the same: nobody lists other
+pickers such as Tabula for Foundry's "Link a party" and the log viewer: `seats` are the caller's
+own (empty for the master), `players` how many seats are taken, `world` null when there is none,
+`rev` how many entries the log has and `last` when the sequencer logged the last one (`auth.at`,
+null for an empty log), newest `created` first (then by id), at most 200. It reads the rosters
+(`party.json`, or the live roster of a party in memory) and, for each party it lists, only the last
+line of its `log.jsonl` (read from the end of the file), never a whole log, and loads no party.
+`rev` and `last` say that the table was active, not what happened: a player learns no more than
+the stubs of a log read would tell them. `mine=1` means the same: nobody lists other
 people's parties; `role=master` or `role=player` keeps one kind (another value is a 400). It
 counts as one read under the limits below; an app token is refused (403).
 
@@ -143,6 +147,59 @@ Off (the default in the code), an unlisted origin is refused as described above.
 tests (`crates/lilienstern-server/src/origin_tests.rs`) check both ways.
 
 The browser and Node client is `reference/lilienstern.js` in table-protocol (`LiliensternTable`).
+
+## The log viewer
+
+`https://<server>/tabula/log/` is a page, served by the server itself whenever Tabula is on, where
+anyone at a table reads its party log (crates/lilienstern-server/viewer/, embedded in the binary;
+the routes are in `src/viewer.rs`). It is a client like any other: it signs in, calls the
+routes above with the user's token, and shows what they give. **Visibility is the server's**:
+the master sees every entry, a player sees what is for everyone, the table, their seat, or sent
+by them, and the rest as hidden entries (stubs).
+
+* **Sign-in.** With AOTM's identity provider: authorization code with PKCE, the page itself being
+  the redirect URI (`https://<server>/tabula/log/`, which must be registered for the client), or
+  a code approved on another device (the device authorization grant). The ID token is the bearer;
+  it and the refresh token (scope `offline_access`) are kept in `sessionStorage` (this tab only).
+  The client id is `LIL_TABULA_VIEWER_CLIENT`, or the first of `LIL_TABULA_AUDIENCES`, or AOTM's
+  frontend's (`336784454796257311`). A server started with `LIL_TABULA_DEV_UNSIGNED=1` also
+  offers a dev sign-in (an unsigned token made in the page); `config.json` says `dev: false`
+  everywhere else, and such a server refuses unsigned tokens anyway.
+* **Your parties**: `GET /tabula/parties` (name, system model, role, seats, entries, last activity).
+* **A party's log** as a timeline, newest or oldest first, in pages of 500 entries (`after` and
+  `limit`; the newest first, older ones on request) drawn 80 at a time as the reader scrolls. Each
+  entry in plain words by type (party.sync as roster changes, rolls with their results, proposals
+  with their accept or refusal, transfers, sheet changes, sealed handouts as "sealed for …" (the
+  page never decrypts; a later reveal is checked against the commitment), time with the
+  calendar, holding reports, the scribe's transcript as dialogue, sessions, receipts and keys
+  collapsed, chat), with who sent it, when, its `seq`, its recipients and its raw JSON. Filters by
+  kind, by who (the sender, or the seat and character it is about) and by session; a search.
+  English and Italian (the browser's, or chosen); light and dark.
+* **Verify the chain** loads the whole log and recomputes every hash in the browser with the
+  protocol's canonical hashing (`viewer/tabula-hash.js`, vendored from table-protocol's
+  `reference/canonical.js` and `envelope.js`), through the stubs by their links, and checks that
+  it ends at the server's head.
+* **Export** the visible entries (after the filters) as JSON lines, or as a Markdown chronicle
+  grouped by session, with the transcript as dialogue.
+
+| Route | |
+|---|---|
+| `GET /tabula/log` | 301 to `/tabula/log/` (with the query: a sign-in's code) |
+| `GET /tabula/log/` | the page, also the OIDC redirect URI |
+| `GET /tabula/log/{viewer.js, render.js, auth.js, i18n.js, tabula-hash.js, viewer.css}` | its files |
+| `GET /tabula/log/config.json` | `{issuer, clientId, dev}` |
+
+Every answer carries `Content-Security-Policy: default-src 'none'; script-src 'self'; style-src
+'self'; img-src 'self' data:; connect-src 'self' <issuer>; form-action 'none'; base-uri 'none';
+frame-ancestors 'none'`, `Referrer-Policy: no-referrer` (the redirect brings a code in the
+address), `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin` and `nosniff`; files
+are `Cache-Control: no-cache` with an ETag (a 304 when unchanged), `config.json` `no-store`. A page
+on the server's own origin is always let call `/tabula/` (its `Origin` is the scheme and `Host` of
+the request), also with `LIL_TABULA_ANY_ORIGIN=off`.
+
+**Not built: a server-wide history for administrators.** A later option: an admin list of every
+party on the server (and reading any log in full), for users named in a separate allow-list
+(`LIL_TABULA_ADMINS`), never derived from table roles.
 
 ## World rooms: tables meeting in a shared world
 
@@ -242,6 +299,7 @@ page's `/stats.json` has the same `tabula` field.
 | `LIL_TABULA_JWKS` | the issuer's keys (default `<issuer>/oauth/v2/keys`, Zitadel's) |
 | `LIL_TABULA_DEV_UNSIGNED` | `1`: unsigned tokens taken at their word. Test stacks only |
 | `LIL_TABULA_ANY_ORIGIN` | `on`: `/tabula/` and Tabula's party rooms take pages from any origin, with a token or a room ticket (default off; on in the stack) |
+| `LIL_TABULA_VIEWER_CLIENT` | the OIDC client id the log viewer signs in with (default the first of `LIL_TABULA_AUDIENCES`, else `336784454796257311`) |
 | `LIL_WORLD_ROOMS` | `on`: `GET /tabula/worlds/{world}/room` gives signed-in users a shared OpenFantasyMap world's room (default off; off in the stack until ofm-shared-world uses it) |
 
 ## Tests
