@@ -24,6 +24,11 @@ const ELSEWHERE: &str = "https://foundry.example.net";
 
 /// A server with Tabula on (unsigned dev tokens) and `any_origin` as given; its address.
 async fn server(any_origin: bool) -> String {
+    server_with(any_origin, false).await
+}
+
+/// The same, with world rooms (LIL_WORLD_ROOMS) on or off.
+async fn server_with(any_origin: bool, world_rooms: bool) -> String {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap().to_string();
     let hub = Arc::new(Mutex::new(Hub {
@@ -41,6 +46,7 @@ async fn server(any_origin: bool) -> String {
         "LIL_TABULA" => Some("on".into()),
         "LIL_TABULA_DEV_UNSIGNED" => Some("1".into()),
         "LIL_TABULA_ANY_ORIGIN" => any_origin.then(|| "on".into()),
+        "LIL_WORLD_ROOMS" => world_rooms.then(|| "on".into()),
         _ => None,
     });
     assert_eq!(settings.any_origin, any_origin);
@@ -408,4 +414,86 @@ async fn an_app_token_appends_transcripts_over_http_and_joins_no_room() {
     )
     .await;
     assert_eq!(st, 401);
+}
+
+#[tokio::test]
+async fn a_shared_world_room_takes_signed_in_tables_from_anywhere_with_its_ticket() {
+    let addr = server_with(true, true).await;
+    let get = |who: Option<String>, path: &'static str| {
+        let addr = addr.clone();
+        async move { call(&addr, "GET", path, Some(ELSEWHERE), who.as_deref(), None).await }
+    };
+    // Two GMs (two Foundry worlds) asking for the same shared world get the same room.
+    let (st, cors, a) = get(Some(token("mira")), "/tabula/worlds/toril/room").await;
+    assert_eq!((st, cors.as_deref()), (200, Some(ELSEWHERE)), "{a}");
+    assert_eq!(a["game"], "ofm-world");
+    let (_, _, b) = get(Some(token("bo")), "/tabula/worlds/toril/room").await;
+    assert_eq!(a["room"], b["room"]);
+    assert_ne!(a["ticket"], b["ticket"], "a ticket per user");
+    // Another world, or an area of it, is another room.
+    let (_, _, c) = get(Some(token("mira")), "/tabula/worlds/barovia2/room").await;
+    let (_, _, d) = get(
+        Some(token("mira")),
+        "/tabula/worlds/toril/room?area=12/1179/1503",
+    )
+    .await;
+    assert_ne!(a["room"], c["room"]);
+    assert_ne!(a["room"], d["room"]);
+    assert_eq!(d["area"], "12/1179/1503");
+    // Both tables join it from their own pages with their tickets.
+    let room = a["room"].as_str().unwrap();
+    for t in [&a["ticket"], &b["ticket"]] {
+        let w = ws(
+            &addr,
+            &format!("/rt?ticket={}", t.as_str().unwrap()),
+            ELSEWHERE,
+            "ofm-world",
+            room,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            (w["t"].as_str(), w["room"].as_str()),
+            (Some("welcome"), Some(room)),
+            "{w}"
+        );
+        assert_eq!(w["host"], 0, "the server holds it");
+        assert_eq!(w["meta"]["world"], "toril");
+    }
+    // The ticket opens that room only.
+    let e = ws(
+        &addr,
+        &format!("/rt?ticket={}", a["ticket"].as_str().unwrap()),
+        ELSEWHERE,
+        "ofm-world",
+        c["room"].as_str().unwrap(),
+    )
+    .await
+    .unwrap();
+    assert_eq!(e["code"], "forbidden");
+    // Nobody signed in: no room. Bad names: refused.
+    let (st, _, _) = get(None, "/tabula/worlds/toril/room").await;
+    assert_eq!(st, 401);
+    for bad in [
+        "/tabula/worlds/to%20ril/room",
+        "/tabula/worlds/toril/room?area=a%3Cb",
+    ] {
+        let (st, _, e) = get(Some(token("mira")), bad).await;
+        assert_eq!((st, e["code"].as_str()), (400, Some("bad")), "{bad}");
+    }
+}
+
+#[tokio::test]
+async fn world_rooms_are_off_unless_switched_on() {
+    let addr = server_with(true, false).await;
+    let (st, _, e) = call(
+        &addr,
+        "GET",
+        "/tabula/worlds/toril/room",
+        Some(ELSEWHERE),
+        Some(&token("mira")),
+        None,
+    )
+    .await;
+    assert_eq!((st, e["code"].as_str()), (404, Some("off")));
 }

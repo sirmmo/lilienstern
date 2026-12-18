@@ -24,6 +24,9 @@ services:
       # ticket): Foundry VTT servers live anywhere (Tabula for Foundry VTT). Every other route
       # and every game's room keeps LIL_ORIGINS. Deploy with LIL_TABULA_ANY_ORIGIN=off to stop it.
       LIL_TABULA_ANY_ORIGIN: ${LIL_TABULA_ANY_ORIGIN:-on}
+      # Rooms for shared OpenFantasyMap worlds (ofm-shared-world's Lilienstern transport), for any
+      # signed-in user, with tickets for pages from anywhere. Off until that module ships.
+      LIL_WORLD_ROOMS: ${LIL_WORLD_ROOMS:-off}
     volumes:
       - data:/data
     networks:

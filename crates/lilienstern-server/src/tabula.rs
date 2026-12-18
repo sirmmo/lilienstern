@@ -16,7 +16,11 @@
 //!   (refused without one: 401) and join a Tabula party's room with the ticket that
 //!   `GET .../room` gives a seated caller. Tokens are bearer tokens, not cookies, so a page
 //!   elsewhere can do nothing its user's token could not. Off by default: then only the
-//!   `LIL_ORIGINS` pages may, as for every other route and every game's rooms.
+//!   `LIL_ORIGINS` pages may, as for every other route and every game's rooms;
+//! * `LIL_WORLD_ROOMS`: `on` serves `GET /tabula/worlds/{world}/room[?area=]`: a realtime room
+//!   (game `ofm-world`) this server holds for one shared OpenFantasyMap world (or one area of it),
+//!   for any signed-in user, with a ticket when `LIL_TABULA_ANY_ORIGIN` is on. Tables in different
+//!   Foundry worlds meet there (ofm-shared-world, docs/TABULA.md "World rooms"). Default off.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -39,12 +43,18 @@ const JWKS_RETRY: Duration = Duration::from_secs(60);
 /// most this many (the oldest go first).
 const TICKET_TTL_MS: u64 = 24 * 3600 * 1000;
 const MAX_TICKETS: usize = 20_000;
+/// The game of the rooms shared OpenFantasyMap worlds meet in, and how many of them at once.
+pub const WORLD_GAME: &str = "ofm-world";
+const MAX_WORLD_ROOMS: usize = 256;
+const WORLD_ROOM_CAP: u64 = 64;
 
 #[derive(Clone, Debug, Default)]
 pub struct Settings {
     pub on: bool,
     /// `LIL_TABULA_ANY_ORIGIN`: pages from any origin, with a token (or a room ticket).
     pub any_origin: bool,
+    /// `LIL_WORLD_ROOMS`: rooms for shared OpenFantasyMap worlds, for any signed-in user.
+    pub world_rooms: bool,
     pub rules: TokenRules,
     pub jwks_url: String,
 }
@@ -59,6 +69,7 @@ impl Settings {
         let yes = |k: &str| get(k).is_some_and(|v| matches!(v.trim(), "on" | "1" | "true" | "yes"));
         let on = yes("LIL_TABULA");
         let any_origin = yes("LIL_TABULA_ANY_ORIGIN");
+        let world_rooms = yes("LIL_WORLD_ROOMS");
         let issuer = get("LIL_TABULA_ISSUER")
             .filter(|s| !s.trim().is_empty())
             .unwrap_or_else(|| "https://auth.fantasymaps.org".into());
@@ -76,6 +87,7 @@ impl Settings {
         Settings {
             on,
             any_origin,
+            world_rooms,
             rules: TokenRules {
                 issuer,
                 audiences,
@@ -105,6 +117,8 @@ pub struct Service {
     pub tabula: Mutex<Tabula>,
     keys: Mutex<Keys>,
     tickets: Mutex<HashMap<String, Ticket>>,
+    /// Shared worlds' rooms: "world" or "world/area" → room code.
+    worlds: Mutex<HashMap<String, String>>,
 }
 
 impl Service {
@@ -119,6 +133,7 @@ impl Service {
                 error: None,
             }),
             tickets: Mutex::new(HashMap::new()),
+            worlds: Mutex::new(HashMap::new()),
         }
     }
 
@@ -381,6 +396,16 @@ pub async fn http(
         let rest = path.strip_prefix("/tabula").unwrap_or(path);
         let now = realtime::now_ms();
         let parts: Vec<&str> = rest.trim_matches('/').split('/').collect();
+        if let (true, ["worlds", world, "room"]) = (method == "GET", parts.as_slice()) {
+            if app_token.is_some() {
+                break 'reply (
+                    403,
+                    json!({ "code": "forbidden", "why": "an app token joins no room" }).to_string(),
+                );
+            }
+            let area = param(query_of(head), "area").unwrap_or("");
+            break 'reply world_room(svc, rt, world, area, user.as_deref(), now);
+        }
         if let (true, ["parties", pid, "room"]) = (method == "GET", parts.as_slice()) {
             if app_token.is_some() {
                 break 'reply (
@@ -425,6 +450,86 @@ pub async fn http(
     }
     let _ = stream.write_all(out.as_bytes()).await;
     let _ = stream.shutdown().await;
+}
+
+/// A world slug as OpenFantasyMap's catalogue has them, or an area inside one (a tile `z/x/y`,
+/// a region's key).
+fn world_word(s: &str, max: usize, slash: bool) -> bool {
+    !s.is_empty()
+        && s.len() <= max
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || (slash && b == b'/'))
+}
+
+/// A shared world's realtime room (game `ofm-world`): the one it has, or a new one this server
+/// holds. Any signed-in user may have it (and a ticket for it when pages come from anywhere): what
+/// a table shares there is what it chooses to show other tables, as on the MQTT broker before.
+fn world_room(
+    svc: &Service,
+    rt: &Mutex<realtime::Hub>,
+    world: &str,
+    area: &str,
+    user: Option<&str>,
+    now: u64,
+) -> (u16, String) {
+    if !svc.settings.world_rooms {
+        return (
+            404,
+            json!({ "code": "off", "why": "world rooms are not served here" }).to_string(),
+        );
+    }
+    let Some(user) = user else {
+        return (
+            401,
+            json!({ "code": "auth", "why": "sign in first" }).to_string(),
+        );
+    };
+    if !world_word(world, 64, false) || !(area.is_empty() || world_word(area, 32, true)) {
+        return (
+            400,
+            json!({ "code": "bad", "why": "which world (letters, digits, - and _) and area?" })
+                .to_string(),
+        );
+    }
+    let key = if area.is_empty() {
+        world.to_string()
+    } else {
+        format!("{world}/{area}")
+    };
+    let answer = |c: &str| {
+        let mut a = json!({ "room": c, "game": WORLD_GAME, "world": world, "area": area });
+        if svc.settings.any_origin {
+            a["ticket"] = json!(svc.ticket(c, user, now));
+        }
+        (200, a.to_string())
+    };
+    let mut hub = rt.lock().unwrap();
+    let mut worlds = svc.worlds.lock().unwrap();
+    let alive = |hub: &realtime::Hub, c: &str| {
+        hub.room(c)
+            .is_some_and(|r| r.server_held && r.game == WORLD_GAME)
+    };
+    if let Some(c) = worlds.get(&key).filter(|c| alive(&hub, c)) {
+        return answer(c);
+    }
+    worlds.retain(|_, c| alive(&hub, c));
+    if worlds.len() >= MAX_WORLD_ROOMS {
+        return (
+            503,
+            json!({ "code": "server-full", "why": "too many shared worlds are open: try again later" })
+                .to_string(),
+        );
+    }
+    let meta = json!({ "world": world, "area": area, "kind": "shared-world" });
+    match hub.open_server_room(WORLD_GAME, meta, WORLD_ROOM_CAP, &[], now) {
+        Ok(c) => {
+            worlds.insert(key, c.clone());
+            drop(worlds);
+            drop(hub);
+            answer(&c)
+        }
+        Err(r) => (503, json!({ "code": r.code, "why": r.msg }).to_string()),
+    }
 }
 
 /// The party's realtime room: the one it has, or a new one this server holds.

@@ -719,6 +719,9 @@ async fn main() {
                 r.issuer,
                 if r.audiences.is_empty() { "not checked".into() } else { r.audiences.join(", ") }
             );
+            if settings.world_rooms {
+                eprintln!("tabula: rooms for shared OpenFantasyMap worlds, for signed-in users (LIL_WORLD_ROOMS)");
+            }
             if settings.any_origin {
                 eprintln!("tabula: pages from any origin may call /tabula/ with a token and join party rooms with a ticket (LIL_TABULA_ANY_ORIGIN)");
             }

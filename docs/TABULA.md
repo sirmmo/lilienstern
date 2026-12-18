@@ -135,6 +135,28 @@ tests (`crates/lilienstern-server/src/origin_tests.rs`) check both ways.
 
 The browser and Node client is `reference/lilienstern.js` in table-protocol (`LiliensternTable`).
 
+## World rooms: tables meeting in a shared world
+
+`ofm-shared-world` (the Foundry module) lets tables in different Foundry worlds share one
+OpenFantasyMap world: each table's tokens show to the others as ghosts, and changes to the world
+(a door opened, walls blown up) reach every table. With `LIL_WORLD_ROOMS=on`:
+
+| Route | Who | |
+|---|---|---|
+| `GET /tabula/worlds/{world}/room[?area=…]` | any signed-in user (not an app token) | `{room, game: "ofm-world", world, area}`, and `ticket` with `LIL_TABULA_ANY_ORIGIN=on` |
+
+* `{world}` is a slug of the OpenFantasyMap catalogue (letters, digits, `-`, `_`, at most 64);
+  `area` (optional, at most 32, also `/`) splits a big world into rooms: a tile `z/x/y`, a region.
+* Every caller asking for the same world and area gets the same room: a realtime room
+  (docs/REALTIME.md) **the server holds** (no host, cap 64). The ticket, one per user and room for
+  a day, lets a page from any origin join that room only, as for a party's room.
+* What goes on in it is the tables' business (the shapes are in the table protocol's
+  `integrations/shared-world.md`): token positions on the state channel (`x`/`y` in the world's
+  metres, so interest circles work), world changes and turns as ordered events, turns opened and
+  closed with claims. The server writes nothing in it.
+* At most 256 world rooms at once. Like every realtime room, it lives in memory: an empty room
+  ends after 15 minutes, any room after a day, and the next `GET` opens a new one.
+
 ## App tokens: a scribe writes transcripts for one party
 
 A service that works for the table without anyone's own session (the scribe, which transcribes
@@ -211,6 +233,7 @@ page's `/stats.json` has the same `tabula` field.
 | `LIL_TABULA_JWKS` | the issuer's keys (default `<issuer>/oauth/v2/keys`, Zitadel's) |
 | `LIL_TABULA_DEV_UNSIGNED` | `1`: unsigned tokens taken at their word. Test stacks only |
 | `LIL_TABULA_ANY_ORIGIN` | `on`: `/tabula/` and Tabula's party rooms take pages from any origin, with a token or a room ticket (default off; on in the stack) |
+| `LIL_WORLD_ROOMS` | `on`: `GET /tabula/worlds/{world}/room` gives signed-in users a shared OpenFantasyMap world's room (default off; off in the stack until ofm-shared-world uses it) |
 
 ## Tests
 
