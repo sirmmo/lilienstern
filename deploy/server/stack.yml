@@ -25,8 +25,9 @@ services:
       # and every game's room keeps LIL_ORIGINS. Deploy with LIL_TABULA_ANY_ORIGIN=off to stop it.
       LIL_TABULA_ANY_ORIGIN: ${LIL_TABULA_ANY_ORIGIN:-on}
       # Rooms for shared OpenFantasyMap worlds (ofm-shared-world's Lilienstern transport), for any
-      # signed-in user, with tickets for pages from anywhere. Off until that module ships.
-      LIL_WORLD_ROOMS: ${LIL_WORLD_ROOMS:-off}
+      # signed-in user, with tickets for pages from anywhere. On since ofm-shared-world 2.0 shipped
+      # (deploy with LIL_WORLD_ROOMS=off to stop it).
+      LIL_WORLD_ROOMS: ${LIL_WORLD_ROOMS:-on}
     volumes:
       - data:/data
     networks:
