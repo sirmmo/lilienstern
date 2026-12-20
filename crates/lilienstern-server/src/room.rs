@@ -53,9 +53,13 @@ pub type Out = Vec<(u64, Value)>;
 /// the log): they take their seat back with `claim` (their page asks for it when they come back), and
 /// the host may give it back with `wake` (the seat). Le Mude's merchant houses bid for a galley at the
 /// incanto (`bid`), load goods on a convoy, trade at home or through a fattore, insure a convoy's
-/// cargo, send or recall a fattore, charter a private ship and answer an event. The room only keeps
-/// them in order; the game's rules (in every browser) say who may.
-const OPS: [(&str, &[&str]); 32] = [
+/// cargo, send or recall a fattore, charter a private ship and answer an event. Bestiario's scribes
+/// write a card into a register (`at`, and a `target` for a card that strikes as it is written), hunt
+/// with a creature (`by`, `prey`), gloss a card, lay a snare on a target and ring the bell to end
+/// their turn; before the first turn each seals their shuffled codex with a hash (`commit`) and at the
+/// end shows the salt and the codex (`reveal`), so every browser can check the hidden hands were
+/// honest. The room only keeps them in order; the game's rules (in every browser) say who may.
+const OPS: [(&str, &[&str]); 39] = [
     ("take", &["decision", "place"]),
     ("order", &["troop", "to"]),
     ("research", &["tech"]),
@@ -94,6 +98,16 @@ const OPS: [(&str, &[&str]); 32] = [
     ("insure", &["convoy", "cover"]),
     ("fattore", &["port", "on"]),
     ("charter", &["route"]),
+    // Bestiario (a card duel in turns; the turn's end is `ring`, not the room's day): `card` is a
+    // card's id when written or laid, a card on the page (a number) when glossed; `hash` and `salt`
+    // are hex, `codex` 24 letters, all within the 64 characters a string field may hold.
+    ("write", &["card", "at", "target"]),
+    ("hunt", &["by", "prey"]),
+    ("gloss", &["card"]),
+    ("snare", &["card", "target"]),
+    ("ring", &[]),
+    ("commit", &["hash"]),
+    ("reveal", &["salt", "codex"]),
 ];
 
 /// The most commands a game may have (a long Italia game has about 20,000).
@@ -1076,5 +1090,78 @@ mod tests {
         let start = of(&out, 30, "start");
         assert_eq!(start[0]["commands"].as_array().unwrap().len(), 23);
         assert!(start[0].to_string().len() < 64 * 1024);
+    }
+
+    #[test]
+    fn bestiario_duel_moves() {
+        let now = Instant::now();
+        let mut r = Room::new(
+            "BESTI".into(),
+            "bestiario".into(),
+            "host".into(),
+            json!({}),
+            42,
+            "bestiario-1".into(),
+            (0..2)
+                .map(|i| json!({ "i": i, "name": format!("Scribe{i}"), "color": "" }))
+                .collect(),
+            0,
+            "wait".into(),
+            now,
+        );
+        let mut out = Out::new();
+        r.join(1, "host", 0, now, &mut out);
+        r.join(2, "guest", 0, now, &mut out);
+        r.pick(2, "guest", 1, now, &mut out);
+        r.begin(1, "host", now, &mut out);
+        out.clear();
+        let hash = "a".repeat(64);
+        let moves = [
+            json!({ "op": "commit", "hash": hash, "faction": 0 }),
+            json!({ "op": "write", "card": "basiliscus", "at": "earth", "target": 7, "ink": 9 }),
+            json!({ "op": "write", "card": "leo", "at": "back:12" }),
+            json!({ "op": "hunt", "by": 3, "prey": 5 }),
+            json!({ "op": "gloss", "card": 4 }),
+            json!({ "op": "snare", "card": "puella", "target": 6 }),
+            json!({ "op": "ring" }),
+            json!({ "op": "reveal", "salt": "0123456789abcdef0123456789abcdef", "codex": "abcdefghijklmnopqrstuvwx" }),
+        ];
+        for m in &moves {
+            r.request(2, "guest", m, &mut out);
+        }
+        let got: Vec<Value> = of(&out, 1, "cmd")
+            .into_iter()
+            .map(|m| m["cmd"].clone())
+            .collect();
+        assert_eq!(got.len(), moves.len(), "every Bestiario move is kept");
+        assert_eq!(
+            got[0],
+            json!({ "op": "commit", "faction": 1, "hash": hash })
+        );
+        assert_eq!(
+            got[1],
+            json!({ "op": "write", "faction": 1, "card": "basiliscus", "at": "earth", "target": 7 }),
+            "only the op's own fields, and the room's faction, not the one sent"
+        );
+        assert_eq!(
+            got[3],
+            json!({ "op": "hunt", "faction": 1, "by": 3, "prey": 5 })
+        );
+        assert_eq!(got[6], json!({ "op": "ring", "faction": 1 }));
+        assert_eq!(got[7]["codex"], "abcdefghijklmnopqrstuvwx");
+        // Writing and ringing never run the room's day: the duel keeps its own Hours.
+        assert!(r.log.iter().all(|c| c["op"] != "step"));
+        // A field longer than 64 characters is dropped, as for every game.
+        out.clear();
+        r.request(
+            2,
+            "guest",
+            &json!({ "op": "commit", "hash": "b".repeat(65) }),
+            &mut out,
+        );
+        assert_eq!(
+            of(&out, 1, "cmd")[0]["cmd"],
+            json!({ "op": "commit", "faction": 1 })
+        );
     }
 }
