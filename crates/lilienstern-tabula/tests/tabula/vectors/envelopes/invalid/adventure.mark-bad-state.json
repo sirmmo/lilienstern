@@ -1,0 +1,25 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-2",
+  "party": "p1",
+  "type": "adventure.mark",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-24T19:02:00.000Z"
+  },
+  "body": {
+    "refs": [
+      "adv:crooked-milestone/evening-1",
+      "adv:crooked-milestone/keeper-1"
+    ],
+    "state": "forgotten",
+    "current": true
+  }
+}

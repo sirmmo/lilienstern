@@ -1,0 +1,24 @@
+{
+  "v": "tabula/0.1",
+  "id": "e-adv-3",
+  "party": "p1",
+  "type": "chat.message",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-24T19:03:00.000Z"
+  },
+  "body": {
+    "text": "A letter from the toll-house, Kit."
+  },
+  "refs": [
+    "adv:crooked-milestone/wenna",
+    "adv:crooked-milestone/kit"
+  ]
+}

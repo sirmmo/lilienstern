@@ -127,6 +127,14 @@ pub const FILES: &[(&str, &str)] = &[
         "bodies/receipt.schema.json",
         include_str!("../schemas/bodies/receipt.schema.json"),
     ),
+    (
+        "bodies/adventure.attach.schema.json",
+        include_str!("../schemas/bodies/adventure.attach.schema.json"),
+    ),
+    (
+        "bodies/adventure.mark.schema.json",
+        include_str!("../schemas/bodies/adventure.mark.schema.json"),
+    ),
 ];
 
 /// A problem: where (a JSON Pointer) and what.

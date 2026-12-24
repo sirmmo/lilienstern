@@ -1,0 +1,23 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-16T20:01:00.000Z"
+  },
+  "id": "e-valid-chat",
+  "type": "chat.message",
+  "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+  },
+  "to": [
+    "master",
+    "seat:s1"
+  ],
+  "body": {
+    "text": "That's wrong: I had already cleared that stress.",
+    "re": "e-mira-012"
+  }
+}

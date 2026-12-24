@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/adventure.attach.schema.json",
+  "title": "Tabula: the body of adventure.attach",
+  "description": "The master names the adventure the party plays (an adventure graph, openfantasymap/adventure-graph): references to it are folded against it. A commercial source is named by its productId only, never by its text (SPEC §21).",
+  "type": "object",
+  "required": [
+    "adventure"
+  ],
+  "properties": {
+    "adventure": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../common.schema.json#/$defs/adventureId"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.+-]{1,32}$",
+          "description": "adventure.version, the adventure's own version."
+        },
+        "format": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+/[0-9]+$",
+          "description": "The file's format: ofm-adventure/1."
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "description": "Where the graph is read: a public file, or the API that serves it to entitled callers (never the text itself)."
+        },
+        "hash": {
+          "$ref": "../common.schema.json#/$defs/hash",
+          "description": "SHA-256 of the file as published, for a reader to check its copy."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "productId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "description": "The source's id in adventure.sources."
+              },
+              "productId": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,32}:[A-Za-z0-9._:-]{1,128}$",
+                "description": "The marketplace's product id, namespaced by platform (drivethrurpg:999001)."
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "The commercial products the graph derives from, by productId: what a reader must hold to be served it. No titles, no text."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

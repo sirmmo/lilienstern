@@ -1,0 +1,26 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-7",
+  "party": "p1",
+  "type": "handout.send",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-24T19:07:00.000Z"
+  },
+  "body": {
+    "title": "Credits",
+    "public": {
+      "text": "The Crooked Milestone, by Marco Montanari, CC BY 4.0"
+    }
+  },
+  "refs": [
+    "adv:crooked-milestone@1/handout-credits"
+  ]
+}

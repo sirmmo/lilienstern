@@ -1,0 +1,24 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-17T21:40:07.000Z"
+  },
+  "id": "mira-session-4",
+  "type": "session.start",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "body": {
+    "number": 4,
+    "transcript": {
+      "whip": "https://scribe.fantasymaps.org/s/Xq3/whip",
+      "listen": "wss://scribe.fantasymaps.org/s/Xq3/listen"
+    }
+  }
+}

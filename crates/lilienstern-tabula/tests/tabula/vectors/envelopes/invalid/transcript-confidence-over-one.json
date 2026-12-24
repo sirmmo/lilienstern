@@ -1,0 +1,38 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-17T21:40:07.000Z"
+  },
+  "id": "seg-bad-2",
+  "type": "transcript.segment",
+  "from": {
+    "role": "app",
+    "app": "scribe"
+  },
+  "to": [
+    "master",
+    "seat:s2"
+  ],
+  "body": {
+    "session": 4,
+    "segment": "seg-Xq3-12",
+    "speaker": {
+      "label": "Pell Orrin",
+      "index": 2,
+      "seat": "s2",
+      "character": "c2",
+      "role": "player",
+      "attribution": "device",
+      "confidence": 1.4
+    },
+    "text": "I want to bribe the lamplighter.",
+    "t0": "2026-12-17T21:40:03.120Z",
+    "t1": "2026-12-17T21:40:06.480Z",
+    "lang": "en",
+    "confidence": 0.91,
+    "source": "central",
+    "overlap": false
+  }
+}

@@ -1611,3 +1611,177 @@ fn an_app_token_lists_no_parties() {
         200
     );
 }
+
+/// A Tabula 0.2 entry: as `entry`, with `v` tabula/0.2.
+fn entry02(
+    pid: &str,
+    id: &str,
+    kind: &str,
+    mode: &str,
+    from: Value,
+    to: Value,
+    body: Value,
+) -> Value {
+    let mut e = entry(pid, id, kind, mode, from, to, body);
+    e["v"] = json!("tabula/0.2");
+    e
+}
+
+#[test]
+fn adventures_tabula_0_2() {
+    let mut t = Tabula::new(None);
+    let pid = table(&mut t);
+    let table_to = json!(["table"]);
+    let to_ana = json!(["master", "seat:s1"]);
+    // The master attaches a commercial adventure, by productId only.
+    let attach = entry02(
+        &pid,
+        "m-att",
+        "adventure.attach",
+        "commit",
+        master(),
+        table_to.clone(),
+        json!({ "adventure": { "id": "crooked-milestone", "version": "1", "format": "ofm-adventure/1",
+                "uri": "https://gm-central.example.org/api/adventures/crooked-milestone",
+                "sources": [{ "id": "milestone", "productId": "drivethrurpg:999001" }] } }),
+    );
+    let (s, r) = post(&mut t, &pid, "mira", attach.clone());
+    assert_eq!(s, 201, "{r}");
+    assert_eq!(r["entry"]["v"], "tabula/0.2");
+    // 0.2 additions on a 0.1 entry, a source by title, players attaching: refused.
+    let mut old = attach.clone();
+    old["id"] = json!("m-att-01");
+    old["v"] = json!("tabula/0.1");
+    assert_eq!(post(&mut t, &pid, "mira", old).0, 422);
+    let mut titled = attach.clone();
+    titled["id"] = json!("m-att-title");
+    titled["body"]["adventure"]["sources"][0]["title"] = json!("The Crooked Milestone");
+    assert_eq!(post(&mut t, &pid, "mira", titled).0, 422);
+    let mut by_ana = attach.clone();
+    by_ana["id"] = json!("a-att");
+    by_ana["from"] = ana();
+    by_ana["mode"] = json!("propose");
+    assert_eq!(post(&mut t, &pid, "ana", by_ana).0, 403);
+    // Refs on the envelope: on 0.2 only.
+    let mut chat = entry02(
+        &pid,
+        "m-chat",
+        "chat.message",
+        "commit",
+        master(),
+        table_to.clone(),
+        json!({ "text": "Wenna waves you over." }),
+    );
+    chat["refs"] = json!(["adv:crooked-milestone/wenna"]);
+    assert_eq!(post(&mut t, &pid, "mira", chat.clone()).0, 201);
+    let mut chat01 = chat.clone();
+    chat01["id"] = json!("m-chat-01");
+    chat01["v"] = json!("tabula/0.1");
+    assert_eq!(post(&mut t, &pid, "mira", chat01).0, 422);
+    // The master marks for the table, for a seat, and for themself.
+    let mark = |id: &str, from: Value, mode: &str, to: Value, body: Value| {
+        entry02(&pid, id, "adventure.mark", mode, from, to, body)
+    };
+    let m1 = mark(
+        "m-mk1",
+        master(),
+        "commit",
+        table_to.clone(),
+        json!({ "refs": ["adv:crooked-milestone/arrival"], "state": "seen", "current": true }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", m1).0, 201);
+    let m2 = mark(
+        "m-mk2",
+        master(),
+        "commit",
+        to_ana.clone(),
+        json!({ "refs": ["adv:crooked-milestone/k_lease"], "state": "revealed", "seats": ["s1"] }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", m2).0, 201);
+    let m3 = mark(
+        "m-mk3",
+        master(),
+        "commit",
+        json!(["master"]),
+        json!({ "refs": ["adv:crooked-milestone/secret-chiselled"], "state": "seen", "why": "close" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", m3).0, 201);
+    // Every seat in `seats` reads the mark, whoever sends it (SPEC §21.2).
+    let hidden = mark(
+        "m-mk4",
+        master(),
+        "commit",
+        json!(["master"]),
+        json!({ "refs": ["adv:crooked-milestone/k_lease"], "state": "seen", "seats": ["s1"] }),
+    );
+    let (s, r) = post(&mut t, &pid, "mira", hidden);
+    assert_eq!((s, r["code"].as_str()), (403, Some("invalid")), "{r}");
+    // ana proposes a mark for her own seat; she may not commit it, mark for the table or the
+    // master, or for another seat.
+    let p = mark(
+        "a-mk1",
+        ana(),
+        "propose",
+        to_ana.clone(),
+        json!({ "refs": ["adv:crooked-milestone/milestone"], "state": "seen", "seats": ["s1"] }),
+    );
+    assert_eq!(post(&mut t, &pid, "ana", p.clone()).0, 201);
+    let mut c = p.clone();
+    c["id"] = json!("a-mk2");
+    c["mode"] = json!("commit");
+    assert_eq!(post(&mut t, &pid, "ana", c).0, 403);
+    let mut for_table = p.clone();
+    for_table["id"] = json!("a-mk3");
+    for_table["to"] = table_to.clone();
+    for_table["body"].as_object_mut().unwrap().remove("seats");
+    let (s, r) = post(&mut t, &pid, "ana", for_table);
+    assert_eq!((s, r["code"].as_str()), (403, Some("forbidden")), "{r}");
+    let mut for_s2 = p.clone();
+    for_s2["id"] = json!("a-mk4");
+    for_s2["to"] = json!(["master", "seat:s2"]);
+    for_s2["body"]["seats"] = json!(["s2"]);
+    assert_eq!(post(&mut t, &pid, "ana", for_s2).0, 403);
+    let mut unread = p.clone();
+    unread["id"] = json!("a-mk5");
+    unread["to"] = json!(["master"]);
+    let (s, r) = post(&mut t, &pid, "ana", unread);
+    assert_eq!((s, r["code"].as_str()), (403, Some("invalid")), "{r}");
+    // A mark has no envelope refs.
+    let mut refd = p.clone();
+    refd["id"] = json!("a-mk6");
+    refd["refs"] = json!(["adv:crooked-milestone/milestone"]);
+    assert_eq!(post(&mut t, &pid, "ana", refd).0, 422);
+    let acc = entry(
+        &pid,
+        "m-acc",
+        "accept",
+        "commit",
+        master(),
+        to_ana.clone(),
+        json!({ "ref": "a-mk1" }),
+    );
+    assert_eq!(post(&mut t, &pid, "mira", acc).0, 201);
+    // A 0.1 entry, as before.
+    let ta = entry(
+        &pid,
+        "m-ta",
+        "time.advance",
+        "commit",
+        master(),
+        table_to.clone(),
+        json!({ "by": [{ "unit": "day", "n": 1 }] }),
+    );
+    let (s, r) = post(&mut t, &pid, "mira", ta);
+    assert_eq!(s, 201, "{r}");
+    assert_eq!(r["entry"]["v"], "tabula/0.1");
+    // ana reads the master's own mark as a stub: no refs, no body.
+    let l = log(&mut t, &pid, "ana");
+    let entries = l["entries"].as_array().unwrap();
+    chain_ok(entries);
+    let stub = entries.iter().find(|e| e["id"] == "m-mk3").unwrap();
+    assert_eq!(stub["redacted"], true);
+    assert!(stub.get("body").is_none() && stub.get("refs").is_none());
+    let seen = entries.iter().find(|e| e["id"] == "m-chat").unwrap();
+    assert_eq!(seen["refs"], json!(["adv:crooked-milestone/wenna"]));
+    chain_ok(log(&mut t, &pid, "mira")["entries"].as_array().unwrap());
+}

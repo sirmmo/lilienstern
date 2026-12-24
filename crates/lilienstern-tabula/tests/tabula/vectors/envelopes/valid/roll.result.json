@@ -1,0 +1,41 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-16T20:01:00.000Z"
+  },
+  "id": "e-valid-roll-result",
+  "type": "roll.result",
+  "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+  },
+  "to": [
+    "table"
+  ],
+  "causes": [
+    "e-valid-roll-request"
+  ],
+  "body": {
+    "request": "e-valid-roll-request",
+    "seat": "s1",
+    "character": "c1",
+    "check": {
+      "slot": "roll.save-wis",
+      "label": "Wisdom save"
+    },
+    "roll": {
+      "mode": "declared",
+      "dice": "1d20+3",
+      "results": [
+        14
+      ],
+      "value": 17
+    },
+    "total": 17,
+    "dc": 13,
+    "outcome": "success"
+  }
+}

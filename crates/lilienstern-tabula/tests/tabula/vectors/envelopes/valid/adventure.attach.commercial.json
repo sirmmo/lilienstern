@@ -1,0 +1,31 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-4",
+  "party": "p1",
+  "type": "adventure.attach",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-24T19:04:00.000Z"
+  },
+  "body": {
+    "adventure": {
+      "id": "fictive-lantern",
+      "version": "2",
+      "format": "ofm-adventure/1",
+      "uri": "https://gm-central.example.org/api/adventures/fictive-lantern",
+      "sources": [
+        {
+          "id": "lantern",
+          "productId": "drivethrurpg:999001"
+        }
+      ]
+    }
+  }
+}

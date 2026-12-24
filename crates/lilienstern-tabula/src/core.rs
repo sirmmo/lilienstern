@@ -443,6 +443,9 @@ impl Core {
                 }
             }
         }
+        if let Some(why) = mark_problem(e) {
+            return no("invalid", why);
+        }
         if who.role == "app" {
             return self.app_may_append(e, who);
         }
@@ -499,6 +502,17 @@ impl Core {
                 c.is_empty() || self.owns_character(who, c)
             })
             .then_some("commit"),
+            // A player proposes the state of adventure nodes for their own seats only (SPEC
+            // §21.2): never for the table, another seat or the master.
+            "adventure.mark" => b["seats"]
+                .as_array()
+                .is_some_and(|ss| {
+                    !ss.is_empty()
+                        && ss
+                            .iter()
+                            .all(|x| who.seats.iter().any(|m| Some(m.as_str()) == x.as_str()))
+                })
+                .then_some("propose"),
             _ => None,
         };
         let Some(rule) = rule else {
@@ -744,6 +758,36 @@ pub fn match_pointer(pattern: &str, pointer: &str) -> bool {
         }
     }
     p.len() == q.len()
+}
+
+/// Why an `adventure.mark` breaks SPEC §21.2's `seats` rule, whoever sends it: every seat in
+/// `body.seats` must read the mark (`to` has `table` or `*`, or that `seat:<id>`), so that each
+/// seat's own fold agrees with the master's (`markProblem` in `reference/adventure.js`).
+pub fn mark_problem(e: &Value) -> Option<String> {
+    if s(e, "type") != "adventure.mark" {
+        return None;
+    }
+    let seats = e["body"]["seats"].as_array()?;
+    let to: Vec<&str> = e["to"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    if to.iter().any(|t| *t == "*" || *t == "table") {
+        return None;
+    }
+    let missing: Vec<&str> = seats
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|x| !to.iter().any(|t| t.strip_prefix("seat:") == Some(*x)))
+        .collect();
+    (!missing.is_empty()).then(|| {
+        format!(
+            "seats {} are not among the mark's readers",
+            missing.join(", ")
+        )
+    })
 }
 
 /// A stub of an entry a reader may not see (SPEC §5.2).

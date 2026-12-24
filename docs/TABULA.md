@@ -11,7 +11,10 @@ first client.
 It is off unless the server is started with `LIL_TABULA=on`; off, `/tabula/` answers 404 and
 nothing else in the server changes. The code is `crates/lilienstern-tabula` (the logs, without a
 network) and `crates/lilienstern-server/src/tabula.rs` (HTTP, tokens, the rooms). The protocol is
-SPEC.md in table-protocol, §5 (the log), §7 (authority), §9 (transports) and §10 (secrets).
+SPEC.md in table-protocol, §5 (the log), §7 (authority), §9 (transports), §10 (secrets) and §21
+(adventures). The server takes **Tabula 0.2**: `tabula/0.1` entries exactly as before, and
+`tabula/0.2` ones, which may cite adventure nodes (`refs`, `adv:<adventure>/<node>`) or be
+`adventure.attach` and `adventure.mark` (below).
 
 ## What the server does
 
@@ -27,9 +30,15 @@ SPEC.md in table-protocol, §5 (the log), §7 (authority), §9 (transports) and 
   ported from `reference/schema.js`); idempotency; `ifHead`; the sender's authority (§7.1: the
   master commits; players propose, withdraw their own proposals, commit their keys, notes and the
   self-service fields of their own sheet; only the master accepts, and only open proposals; nobody
-  speaks for someone else; players commit their own seat's roll results and receipts and table chat, and propose `event.raise` only for effects on their own character); and what needs no system model: a resolution names an accepted
+  speaks for someone else; players commit their own seat's roll results and receipts and table chat, and propose `event.raise` only for effects on their own character, and `adventure.mark` only for their own seats); and what needs no system model: a resolution names an accepted
   declaration, an order or a report an attached holding, a patch the sheet's current revision
   (409 otherwise), a reveal its handout's commitment.
+* **Adventures (SPEC §21, Tabula 0.2).** The master sends `adventure.attach` (players do not)
+  and commits `adventure.mark`; a player proposes a mark whose `seats` name only their own seats.
+  Whoever sends a mark, every seat in its `seats` must read it (`to` has `table` or `*`, or that
+  `seat:<id>`): 403 `invalid` otherwise. References are folded by the clients, never by the
+  server, which treats the two types as no-ops in its own slice of the table; a reader who may not
+  see an entry gets its stub, without its `refs`.
 * **It runs no system model and no holding engine.** The fold is the clients' (SPEC §11). The
   server keeps only what its checks need: the roster, published keys, open proposals, declared
   downtime, holdings and their owners, handouts and their senders, each seated character's
@@ -314,7 +323,8 @@ authority, proposals and accepts, visibility and stubs, idempotency, `ifHead`, o
 with a conflict, logs that survive a restart and a line cut short, rate limits, app tokens:
 what they write and read, their party only, expiry, revocation, a restart);
 `tests/conformance.rs` checks the envelope vectors, that every example log of the protocol chains
-with this crate's hashes and ends at its replay vector's head, and that the server's authority
-admits every entry the example tables' masters and players sent. table-protocol's
+with this crate's hashes and ends at its replay vector's head, that the server's authority
+admits every entry the example tables' masters and players sent, and the same for the 0.2
+adventure evening (`vectors/adventure/`, 0.1 and 0.2 entries in one chain). table-protocol's
 `test/lilienstern.test.mjs` runs its client against a real server (started and stopped by its
 PID), restart included.

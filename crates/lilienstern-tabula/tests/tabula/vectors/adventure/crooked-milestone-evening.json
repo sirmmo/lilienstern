@@ -1,0 +1,1365 @@
+{
+ "about": "An invented first evening of The Crooked Milestone (adventure-graph examples/tabula-log.json, two seats), as full Tabula entries: sequenced, hash-chained, the two tavern notes (e7 for s1, e8 for s2) sealed for the master and their seat. e14 is a stub. A conforming reader must: verify the chain; open e7 and e8 with `keys.master` (and each with its own seat's keys only) to `opened`; fold the log with `opened` to `expect.fold`, which is adventure-graph's examples/fold.json; fold each seat's own view (stubs for what it may not read, its own notes opened, `taverns` for the attach it cannot see) and reach `expect.seats[seat]` (what that seat's players know: the table's states and the seat's own); and find no reference to a node a player may not see (`nodes`, from the adventure) in any entry a player reads. Private keys are here only because these are test vectors.",
+ "source": {
+  "repository": "openfantasymap/adventure-graph",
+  "commit": "9c36a89238c9f4e87bd36290e2456af609759dd4",
+  "files": [
+   "adventures/crooked-milestone/examples/tabula-log.json",
+   "adventures/crooked-milestone/examples/opened.json",
+   "adventures/crooked-milestone/examples/fold.json",
+   "adventures/crooked-milestone/adventure.json"
+  ],
+  "licence": "The Crooked Milestone: CC BY 4.0, Marco Montanari"
+ },
+ "users": {
+  "master": "u-gm",
+  "s1": "u-1",
+  "s2": "u-2"
+ },
+ "keys": {
+  "master": {
+   "kid": "u-gm-k1",
+   "device": "laptop",
+   "ecdh": {
+    "key_ops": [
+     "deriveBits"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "sAo1iprLqGMSiQpojHlSt87rfVks4gOspvMBCJiJNQU",
+    "y": "CQlVvYrTiG4JD_zSC_RR_FHzmDzBPdm-B3Or3HKgfRg",
+    "crv": "P-256",
+    "d": "UsoDZChgcdb2JRisXsaeeFRd2aOJ6ZkL-NpSTRlJUZM"
+   },
+   "ecdsa": {
+    "key_ops": [
+     "sign"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "UHn2ve8ciuNWyhqRagqlqcC5AEFGvXgQxuAIdtPhGcI",
+    "y": "e1VBmz8rziEFuI3bYJPe7S6N5r0bJM9_gP6om5CUvvQ",
+    "crv": "P-256",
+    "d": "vGBkflDTnzssjUeE46ROKMBKw6QIWulrZoKsFhuNSuA"
+   }
+  },
+  "s1": {
+   "kid": "u-1-k1",
+   "device": "phone",
+   "ecdh": {
+    "key_ops": [
+     "deriveBits"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "UHbB9eB-JeEW76pPQhYr1mQub5_j5I32KYUbi58RUvI",
+    "y": "6CP0Ptjmt-eWmYUGIcBrD59QOJoWzRKF3J60zN79ROQ",
+    "crv": "P-256",
+    "d": "nkwLQPgEIzSzSGUbu2othxOiqRqhOTfawSC2cv87uLY"
+   },
+   "ecdsa": {
+    "key_ops": [
+     "sign"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "B-x0eWtpALCs9dlTGZ4WuMA6zSD4eKP5jd51tcEj-40",
+    "y": "CY-aB2ske4FgL2VJTA-ExyVwMgvgTBKL5S1lc2Sj978",
+    "crv": "P-256",
+    "d": "U3p8NHLPLCfk0MtJAW1jPn7tnG3S0bvJFaYZr2NjbUo"
+   }
+  },
+  "s2": {
+   "kid": "u-2-k1",
+   "device": "tablet",
+   "ecdh": {
+    "key_ops": [
+     "deriveBits"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "fNvGBQ_7lndbUT7HPPSj7_SpkNskQr2uhgZelRmgPJs",
+    "y": "QB8kHiA3fyARZaLVIU6yGIA7q0ORDEreRcDkv6A-uP0",
+    "crv": "P-256",
+    "d": "n7L7Rl8E-_KF9VQ14keeyNzmEC0DspP1qfbc9m1Yl64"
+   },
+   "ecdsa": {
+    "key_ops": [
+     "sign"
+    ],
+    "ext": true,
+    "kty": "EC",
+    "x": "yr6d2q15J7YsBtoljBO4Rq75Pj4XNGhFTal8NfXV4Z0",
+    "y": "YVDrzAHfavCEaNeCoWlp-HEkp19-Ek33FxzmBpSVyhY",
+    "crv": "P-256",
+    "d": "V63sOgTQnKwhxFQNQx5pB4JLuAIwJahZZWggVZLeRfI"
+   }
+  }
+ },
+ "public": {
+  "master": {
+   "kid": "u-gm-k1",
+   "ecdh": "BLAKNYqay6hjEokKaIx5UrfO631ZLOIDrKbzAQiYiTUFCQlVvYrTiG4JD/zSC/RR/FHzmDzBPdm+B3Or3HKgfRg=",
+   "ecdsa": "BFB59r3vHIrjVsoakWoKpanAuQBBRr14EMbgCHbT4RnCe1VBmz8rziEFuI3bYJPe7S6N5r0bJM9/gP6om5CUvvQ=",
+   "device": "laptop"
+  },
+  "s1": {
+   "kid": "u-1-k1",
+   "ecdh": "BFB2wfXgfiXhFu+qT0IWK9ZkLm+f4+SN9imFG4ufEVLy6CP0Ptjmt+eWmYUGIcBrD59QOJoWzRKF3J60zN79ROQ=",
+   "ecdsa": "BAfsdHlraQCwrPXZUxmeFrjAOs0g+Hij+Y3edbXBI/uNCY+aB2ske4FgL2VJTA+ExyVwMgvgTBKL5S1lc2Sj978=",
+   "device": "phone"
+  },
+  "s2": {
+   "kid": "u-2-k1",
+   "ecdh": "BHzbxgUP+5Z3W1E+xzz0o+/0qZDbJEK9roYGXpUZoDybQB8kHiA3fyARZaLVIU6yGIA7q0ORDEreRcDkv6A+uP0=",
+   "ecdsa": "BMq+ndqteSe2LAbaJYwTuEau+T4+FzRoRU2pfDX11eGdYVDrzAHfavCEaNeCoWlp+HEkp19+Ek33FxzmBpSVyhY=",
+   "device": "tablet"
+  }
+ },
+ "taverns": {
+  "tavern-wendle1": "crooked-milestone"
+ },
+ "entries": [
+  {
+   "v": "tabula/0.1",
+   "id": "e1",
+   "party": "p-wendle",
+   "type": "party.sync",
+   "mode": "commit",
+   "from": {
+    "role": "aotm"
+   },
+   "to": [
+    "*"
+   ],
+   "at": {
+    "real": "2026-12-24T19:00:00Z"
+   },
+   "body": {
+    "party": {
+     "name": "Wendle Cross",
+     "ruleset": "dnd5e",
+     "model": "dnd-5.2"
+    },
+    "master": {
+     "user": "u-gm"
+    },
+    "seats": [
+     {
+      "seat": "s1",
+      "user": "u-1",
+      "character": {
+       "id": "c-1",
+       "name": "Isra Kell",
+       "format": "foundry:dnd5e",
+       "rev": 0
+      }
+     },
+     {
+      "seat": "s2",
+      "user": "u-2",
+      "character": {
+       "id": "c-2",
+       "name": "Pell Orrin",
+       "format": "foundry:dnd5e",
+       "rev": 0
+      }
+     }
+    ]
+   },
+   "seq": 1,
+   "prev": null,
+   "auth": {
+    "by": "lilienstern",
+    "user": "lilienstern",
+    "role": "aotm",
+    "at": "2026-12-24T19:00:00Z"
+   },
+   "hash": "5cabdd14f393d28270225e42982da818368f1e440819466eb8d4ac0b544d52c3"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e2",
+   "party": "p-wendle",
+   "type": "adventure.attach",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T19:01:00Z"
+   },
+   "body": {
+    "adventure": {
+     "id": "crooked-milestone",
+     "version": "1",
+     "format": "ofm-adventure/1",
+     "uri": "https://github.com/openfantasymap/adventure-graph/blob/main/adventures/crooked-milestone/adventure.json"
+    }
+   },
+   "seq": 2,
+   "prev": "5cabdd14f393d28270225e42982da818368f1e440819466eb8d4ac0b544d52c3",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:01:00Z"
+   },
+   "hash": "436f31f9e109c0e179597e60ac1d31ebb3eec7d804d10260a5919a05b8b5a4fd"
+  },
+  {
+   "v": "tabula/0.1",
+   "id": "e3",
+   "party": "p-wendle",
+   "type": "holding.attach",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "master"
+   ],
+   "at": {
+    "real": "2026-12-24T19:02:00Z"
+   },
+   "body": {
+    "holding": {
+     "id": "tavern-wendle1",
+     "type": "tavern",
+     "name": "The Crooked Milestone",
+     "engine": "openizakaya/1",
+     "package": {
+      "id": "openizakaya-crooked-milestone",
+      "version": "1.0.0"
+     },
+     "owners": [
+      "party"
+     ],
+     "init": {
+      "seed": "wendle-1",
+      "params": {
+       "module": "crooked-milestone",
+       "version": "1",
+       "party": [
+        {
+         "id": "s1",
+         "name": "Isra Kell"
+        },
+        {
+         "id": "s2",
+         "name": "Pell Orrin"
+        }
+       ],
+       "lang": "en"
+      }
+     }
+    }
+   },
+   "seq": 3,
+   "prev": "436f31f9e109c0e179597e60ac1d31ebb3eec7d804d10260a5919a05b8b5a4fd",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:02:00Z"
+   },
+   "hash": "513e81819b4f6a38503d12762912d625e5aa462e1fe94b3cb219637309eb1a7f"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e4",
+   "party": "p-wendle",
+   "type": "handout.send",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T19:02:30Z"
+   },
+   "causes": [
+    "e3"
+   ],
+   "refs": [
+    "adv:crooked-milestone/handout-credits"
+   ],
+   "body": {
+    "title": "The Crooked Milestone — credits",
+    "public": {
+     "text": "The Crooked Milestone, by Marco Montanari, CC BY 4.0"
+    }
+   },
+   "seq": 4,
+   "prev": "513e81819b4f6a38503d12762912d625e5aa462e1fe94b3cb219637309eb1a7f",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:02:30Z"
+   },
+   "hash": "fdc9832ba7e7ee17992f6de150dc19bba51e9686609177f73a34ada2a2a1bb9a"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e5",
+   "party": "p-wendle",
+   "type": "adventure.mark",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T19:03:00Z"
+   },
+   "body": {
+    "refs": [
+     "adv:crooked-milestone/evening-1",
+     "adv:crooked-milestone/keeper-1"
+    ],
+    "state": "seen",
+    "current": true
+   },
+   "seq": 5,
+   "prev": "fdc9832ba7e7ee17992f6de150dc19bba51e9686609177f73a34ada2a2a1bb9a",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:03:00Z"
+   },
+   "hash": "732bde8c9373962ffddd7c886e1644b9285df3efcbe6b1c331bb43271d82602f"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e6",
+   "party": "p-wendle",
+   "type": "chat.message",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T19:05:00Z"
+   },
+   "causes": [
+    "e3"
+   ],
+   "refs": [
+    "adv:crooked-milestone/wenna",
+    "adv:crooked-milestone/kit"
+   ],
+   "body": {
+    "text": "A letter from the toll-house, Kit. They own the ground we stand on."
+   },
+   "seq": 6,
+   "prev": "732bde8c9373962ffddd7c886e1644b9285df3efcbe6b1c331bb43271d82602f",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:05:00Z"
+   },
+   "hash": "f70caa0422e143b7ce70d070809e90787f44edb0a003342256a6a0e5de6663e9"
+  },
+  {
+   "v": "tabula/0.1",
+   "id": "e7",
+   "party": "p-wendle",
+   "type": "handout.send",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "master",
+    "seat:s1"
+   ],
+   "at": {
+    "real": "2026-12-24T19:20:00Z"
+   },
+   "causes": [
+    "e3"
+   ],
+   "body": {
+    "title": "The Crooked Milestone",
+    "sealed": {
+     "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+     "from": "u-gm-k1",
+     "iv": "iS2rLMPafmgTbFCu",
+     "ct": "4V+O/S6TrssNgoSGUXTXTWgg4wYy2BFJOpNOosadFNAy4PdOTqKtULXU2h9RBidD7siCnOUQW6lzWMEQfMxaPJw8ar0rV8WVPpvi0iqE+yb9X6CtmXOwePLXAh12eG3loTiGOeH8hMXto1ly3JJ9+jqQKRE19Quamg2e08TpGwryuO1ZvZ3SfXWQqgRWH3cHJ4fEw8XFOPdP7fn1EhnG/gqXyyg9euwMZ4MBvoclp+Gy47FVe4uL00wbsh0d2yScsS8DSB3EmGHmwxS/40/IXyY2wmEsxizKNDFT65AAQbwnf86nw2OyzgApUZgQlQSs1y5c3CTvl4Aj1j0UGoNM4DiBD03PgjzP1uu3b+IseOjDBTFcaEbojPw+0zJFVBB2zP+/YzaudLqsOMMsYKbIzMNzTQHmCE4MXGmztqwHGve+2FF0Q+ra3X82Y9BCt5IMeLeGqITp",
+     "keys": [
+      {
+       "to": "master",
+       "kid": "u-gm-k1",
+       "iv": "+WAt4E3og6V0GxLC",
+       "wrap": "sd03ugaGwgC39BtwdueMMWEblyNhT5gNlv+phKmg0QI96R3hf7nnjepy74GhgWde"
+      },
+      {
+       "to": "seat:s1",
+       "kid": "u-1-k1",
+       "iv": "aQwwj90Ilp7zx3lA",
+       "wrap": "OhMNDUjPglu/qobVIjmN78sZCimRKfI71P2yT18tOOjAiVhhyIwIKZPlf8vjo4Tn"
+      }
+     ],
+     "commit": "80120f13cbe162fb169957c13de58651a27418724bc165e05f865ee7ff9f6a32"
+    }
+   },
+   "seq": 7,
+   "prev": "f70caa0422e143b7ce70d070809e90787f44edb0a003342256a6a0e5de6663e9",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:20:00Z"
+   },
+   "hash": "5f8152f1785b51e83ab458c4d27609da24b30caa31a489c46d598f4515238474"
+  },
+  {
+   "v": "tabula/0.1",
+   "id": "e8",
+   "party": "p-wendle",
+   "type": "handout.send",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "master",
+    "seat:s2"
+   ],
+   "at": {
+    "real": "2026-12-24T19:31:00Z"
+   },
+   "causes": [
+    "e3"
+   ],
+   "body": {
+    "title": "The Crooked Milestone",
+    "sealed": {
+     "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+     "from": "u-gm-k1",
+     "iv": "CHDWU56BNTt0ovTD",
+     "ct": "BPGscp3a1Pxe3aALw2+GkceRAeGLwpTktZjkWk0ySf9Z9irZhhjBCpJtNf/J7u2ORIvqUgTC6LzSfdoDIZ3PSAlutlOg2JWfKIIxWdvDaCVdliQveMI+KwgKAGyzd7/J6NttPaY3UwZATgTj7rfpFdr+EnDZ6mtuvGkLbcKkhkLq3F9zXkoRREJpn+K377cc+ia1HOMeoO191nKm2RSBfYdrdFwev2ssTW/61hO75x743/nnPF44odhXxyD1GSP9lUkS6mOQcrUK1n4doG2hLRlBUxgZ5pzjMYX1dlRggqElLZDM+X3P3tITj6LkV+jpcTj3BZ7FExwHhotwEBkwjNQMLwBt1SbBv9MfL5gw5TmfrlNVc3TlA/tCxgp2ybPOMk6T9UcfyIbJYij+WO7FSyWFujQzJ06JWb8IDMxgr80J8hy/0lA4XrrJa5Jf3lETcIJsPVnCRTsVaC6WswxeAzFU5872Bc2uZMtRfg0mJsI7ZJf8S/a/5l7GsawmINvk74ZqTQ==",
+     "keys": [
+      {
+       "to": "master",
+       "kid": "u-gm-k1",
+       "iv": "rMmLwTARTddhVt6c",
+       "wrap": "sUCodUHDkiz9kd8oQgD5qLe0332XBPJu/0ygxB729vR+Vs9gRzRTwwt7KiDoLcae"
+      },
+      {
+       "to": "seat:s2",
+       "kid": "u-2-k1",
+       "iv": "J26HAP8rewHymDsI",
+       "wrap": "2Kh9JkXNOjykgeLv1K9qSrfIN213Ac0STaQSw0p8JPUbPF3UCGZyMEmk8kxLk9Oq"
+      }
+     ],
+     "commit": "7a6edfb628ef08f4c0e2864a0a1a4fbf6b33656eca33c042e966eee9e21e8163"
+    }
+   },
+   "seq": 8,
+   "prev": "5f8152f1785b51e83ab458c4d27609da24b30caa31a489c46d598f4515238474",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:31:00Z"
+   },
+   "hash": "c0017fc49e61a46f61d66bf68c7f70ab541e66fd9e5d4ae5b9593b95bb073361"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e9",
+   "party": "p-wendle",
+   "type": "adventure.mark",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T19:40:00Z"
+   },
+   "body": {
+    "refs": [
+     "adv:crooked-milestone/oduya-1",
+     "adv:crooked-milestone/oduya",
+     "adv:crooked-milestone/brannoc"
+    ],
+    "state": "seen"
+   },
+   "seq": 9,
+   "prev": "c0017fc49e61a46f61d66bf68c7f70ab541e66fd9e5d4ae5b9593b95bb073361",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:40:00Z"
+   },
+   "hash": "0b593b607c3ed1f387f23c311c1a91a777c311b08845634e2762874c9ffa0da8"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e10",
+   "party": "p-wendle",
+   "type": "adventure.mark",
+   "mode": "propose",
+   "from": {
+    "role": "player",
+    "user": "u-1",
+    "seat": "s1",
+    "device": "u-1-k1"
+   },
+   "to": [
+    "master",
+    "seat:s1"
+   ],
+   "at": {
+    "real": "2026-12-24T19:45:00Z"
+   },
+   "body": {
+    "refs": [
+     "adv:crooked-milestone/milestone"
+    ],
+    "state": "seen",
+    "seats": [
+     "s1"
+    ]
+   },
+   "seq": 10,
+   "prev": "0b593b607c3ed1f387f23c311c1a91a777c311b08845634e2762874c9ffa0da8",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-1",
+    "role": "player",
+    "seat": "s1",
+    "at": "2026-12-24T19:45:00Z"
+   },
+   "hash": "69b93ee803433cd66f0d54e2fae53ee321852ef40104c1db3918ddf903ae1771"
+  },
+  {
+   "v": "tabula/0.1",
+   "id": "e11",
+   "party": "p-wendle",
+   "type": "accept",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "master",
+    "seat:s1"
+   ],
+   "at": {
+    "real": "2026-12-24T19:45:30Z"
+   },
+   "causes": [
+    "e10"
+   ],
+   "body": {
+    "ref": "e10"
+   },
+   "seq": 11,
+   "prev": "69b93ee803433cd66f0d54e2fae53ee321852ef40104c1db3918ddf903ae1771",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T19:45:30Z"
+   },
+   "hash": "2d7c57caa5b62ef9ec8e3b1d2386021f63c86f38c971c32c6998af24b294a14a"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e12",
+   "party": "p-wendle",
+   "type": "adventure.mark",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "master"
+   ],
+   "at": {
+    "real": "2026-12-24T20:10:00Z"
+   },
+   "body": {
+    "refs": [
+     "adv:crooked-milestone/secret-chiselled"
+    ],
+    "state": "seen",
+    "why": "Isra ran a thumb along the smooth face; not yet said aloud."
+   },
+   "seq": 12,
+   "prev": "2d7c57caa5b62ef9ec8e3b1d2386021f63c86f38c971c32c6998af24b294a14a",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T20:10:00Z"
+   },
+   "hash": "a5f60a3a59f453141d8de81b81ab2523fca4cf456c834692cbc3eeee9e2079ed"
+  },
+  {
+   "v": "tabula/0.2",
+   "id": "e13",
+   "party": "p-wendle",
+   "type": "adventure.mark",
+   "mode": "commit",
+   "from": {
+    "role": "master",
+    "user": "u-gm",
+    "device": "u-gm-k1"
+   },
+   "to": [
+    "table"
+   ],
+   "at": {
+    "real": "2026-12-24T22:55:00Z"
+   },
+   "body": {
+    "refs": [
+     "adv:crooked-milestone/oduya-1",
+     "adv:crooked-milestone/keeper-1",
+     "adv:crooked-milestone/evening-1"
+    ],
+    "state": "resolved",
+    "current": false
+   },
+   "seq": 13,
+   "prev": "a5f60a3a59f453141d8de81b81ab2523fca4cf456c834692cbc3eeee9e2079ed",
+   "auth": {
+    "by": "lilienstern",
+    "user": "u-gm",
+    "role": "master",
+    "at": "2026-12-24T22:55:00Z"
+   },
+   "hash": "d34c6ca1ae68d1311f82fe246776b681547a55eb1ee142e40ab14e6c5d2587a8"
+  },
+  {
+   "redacted": true,
+   "seq": 14,
+   "id": "e14",
+   "prev": "d34c6ca1ae68d1311f82fe246776b681547a55eb1ee142e40ab14e6c5d2587a8",
+   "hash": "8157a4421be2cd4d71bbc62ac8203af837031e2166d7c1eb8dcbb96457ed253c"
+  }
+ ],
+ "opened": {
+  "e7": {
+   "text": "…",
+   "tavern": {
+    "v": 1,
+    "holding": "tavern-wendle1",
+    "cause": "e7",
+    "pc": "s1",
+    "lines": [],
+    "you": {
+     "pc": "s1",
+     "name": "Isra Kell",
+     "evening": 1,
+     "seat": 3,
+     "area": "hearth",
+     "notes": [
+      {
+       "id": "k_lease",
+       "subject": "lease",
+       "text": "…"
+      },
+      {
+       "id": "o_lastcaravan",
+       "subject": "lowroad",
+       "text": "…"
+      }
+     ]
+    }
+   }
+  },
+  "e8": {
+   "text": "…",
+   "refs": [
+    "adv:crooked-milestone/item-lease-letter"
+   ],
+   "tavern": {
+    "v": 1,
+    "holding": "tavern-wendle1",
+    "cause": "e8",
+    "pc": "s2",
+    "lines": [],
+    "you": {
+     "pc": "s2",
+     "name": "Pell Orrin",
+     "evening": 1,
+     "seat": 5,
+     "area": "table",
+     "notes": [
+      {
+       "id": "f_toll_up",
+       "subject": "toll",
+       "text": "…"
+      },
+      {
+       "id": "f_arches",
+       "subject": "arches",
+       "text": "…"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "nodes": {
+  "a_confess": {
+   "visibility": "players"
+  },
+  "a_greyroot": {
+   "visibility": "players"
+  },
+  "a_patron": {
+   "visibility": "players"
+  },
+  "a_widow": {
+   "visibility": "players"
+  },
+  "aldous": {
+   "visibility": "players"
+  },
+  "ama": {
+   "visibility": "players"
+  },
+  "ama-1": {
+   "visibility": "players"
+  },
+  "ama-2": {
+   "visibility": "players"
+  },
+  "ama-3": {
+   "visibility": "players"
+  },
+  "ama-4": {
+   "visibility": "players"
+  },
+  "area-counter": {
+   "visibility": "players"
+  },
+  "area-gallery": {
+   "visibility": "players"
+  },
+  "area-hearth": {
+   "visibility": "players"
+  },
+  "area-nook": {
+   "visibility": "players"
+  },
+  "area-snug": {
+   "visibility": "players"
+  },
+  "area-table": {
+   "visibility": "players"
+  },
+  "area-yard": {
+   "visibility": "players"
+  },
+  "b_collector": {
+   "visibility": "players"
+  },
+  "b_oldpage": {
+   "visibility": "players"
+  },
+  "b_pays": {
+   "visibility": "players"
+  },
+  "b_strongbox": {
+   "visibility": "players"
+  },
+  "brannoc": {
+   "visibility": "players"
+  },
+  "brannoc-1": {
+   "visibility": "players"
+  },
+  "brannoc-2": {
+   "visibility": "players"
+  },
+  "brannoc-3": {
+   "visibility": "players"
+  },
+  "brannoc-4": {
+   "visibility": "players"
+  },
+  "c_beast": {
+   "visibility": "players"
+  },
+  "c_ford_station": {
+   "visibility": "players"
+  },
+  "check-ama-medicine": {
+   "visibility": "gm"
+  },
+  "check-bailiffs-intimidation": {
+   "visibility": "gm"
+  },
+  "check-bailiffs-persuasion": {
+   "visibility": "gm"
+  },
+  "check-courier-perception": {
+   "visibility": "gm"
+  },
+  "check-margin-investigation": {
+   "visibility": "gm"
+  },
+  "check-odu-insight": {
+   "visibility": "gm"
+  },
+  "check-page-history": {
+   "visibility": "gm"
+  },
+  "check-sefa-insight": {
+   "visibility": "gm"
+  },
+  "check-stone-investigation": {
+   "visibility": "gm"
+  },
+  "check-wardens-insight": {
+   "visibility": "gm"
+  },
+  "clerk": {
+   "visibility": "players"
+  },
+  "coast-towns": {
+   "visibility": "players"
+  },
+  "conv-courier-sefa": {
+   "visibility": "players"
+  },
+  "conv-factor-brannoc": {
+   "visibility": "players"
+  },
+  "conv-minstrel-pell": {
+   "visibility": "players"
+  },
+  "conv-pilgrims": {
+   "visibility": "players"
+  },
+  "conv-wardens": {
+   "visibility": "players"
+  },
+  "corin": {
+   "visibility": "players"
+  },
+  "counting-room": {
+   "visibility": "players"
+  },
+  "courier": {
+   "visibility": "players"
+  },
+  "drover": {
+   "visibility": "players"
+  },
+  "edda": {
+   "visibility": "players"
+  },
+  "evening-1": {
+   "visibility": "players"
+  },
+  "evening-2": {
+   "visibility": "players"
+  },
+  "evening-3": {
+   "visibility": "players"
+  },
+  "evening-4": {
+   "visibility": "players"
+  },
+  "f_arches": {
+   "visibility": "players"
+  },
+  "f_toll_up": {
+   "visibility": "players"
+  },
+  "faction-coast": {
+   "visibility": "players"
+  },
+  "faction-reed-cutters": {
+   "visibility": "players"
+  },
+  "faction-reeve": {
+   "visibility": "players"
+  },
+  "faction-varrows": {
+   "visibility": "players"
+  },
+  "faction-wardens": {
+   "visibility": "players"
+  },
+  "factor": {
+   "visibility": "players"
+  },
+  "finale": {
+   "visibility": "players"
+  },
+  "ford-station": {
+   "visibility": "players"
+  },
+  "g_curse": {
+   "visibility": "players"
+  },
+  "g_lights": {
+   "visibility": "players"
+  },
+  "grey-men": {
+   "visibility": "players"
+  },
+  "handout-board": {
+   "visibility": "players"
+  },
+  "handout-credits": {
+   "visibility": "players"
+  },
+  "handout-places": {
+   "visibility": "players"
+  },
+  "hook-bailiffs": {
+   "visibility": "players"
+  },
+  "hook-greyroot": {
+   "visibility": "players"
+  },
+  "hook-guide": {
+   "visibility": "players"
+  },
+  "hook-lease": {
+   "visibility": "players"
+  },
+  "hook-ledger": {
+   "visibility": "players"
+  },
+  "hook-map": {
+   "visibility": "players"
+  },
+  "hook-teodor": {
+   "visibility": "players"
+  },
+  "item-deed": {
+   "visibility": "gm"
+  },
+  "item-greyroot": {
+   "visibility": "players"
+  },
+  "item-lease-letter": {
+   "visibility": "players"
+  },
+  "item-ledger-page": {
+   "visibility": "players"
+  },
+  "item-strongbox-ledger": {
+   "visibility": "players"
+  },
+  "item-survey-copy": {
+   "visibility": "players"
+  },
+  "item-tally": {
+   "visibility": "players"
+  },
+  "item-teodor-letter": {
+   "visibility": "players"
+  },
+  "joss": {
+   "visibility": "players"
+  },
+  "k_lease": {
+   "visibility": "players"
+  },
+  "k_song": {
+   "visibility": "players"
+  },
+  "k_tally": {
+   "visibility": "players"
+  },
+  "k_worn": {
+   "visibility": "players"
+  },
+  "keeper-1": {
+   "visibility": "players"
+  },
+  "keeper-2": {
+   "visibility": "players"
+  },
+  "keeper-3": {
+   "visibility": "players"
+  },
+  "keeper-4": {
+   "visibility": "players"
+  },
+  "kit": {
+   "visibility": "players"
+  },
+  "lever-carry": {
+   "visibility": "players"
+  },
+  "lever-cellar": {
+   "visibility": "players"
+  },
+  "lever-room": {
+   "visibility": "players"
+  },
+  "lever-sergeant": {
+   "visibility": "players"
+  },
+  "lever-stable": {
+   "visibility": "players"
+  },
+  "lever-tally": {
+   "visibility": "players"
+  },
+  "lever-tinker": {
+   "visibility": "players"
+  },
+  "lever-yard": {
+   "visibility": "players"
+  },
+  "low-road": {
+   "visibility": "players"
+  },
+  "low-road-gate": {
+   "visibility": "players"
+  },
+  "milestone": {
+   "visibility": "players"
+  },
+  "minstrel": {
+   "visibility": "players"
+  },
+  "ninefold-bridge": {
+   "visibility": "players"
+  },
+  "ninth-arch": {
+   "visibility": "players"
+  },
+  "o_lastcaravan": {
+   "visibility": "players"
+  },
+  "o_ninth_pier": {
+   "visibility": "players"
+  },
+  "oduya": {
+   "visibility": "players"
+  },
+  "oduya-1": {
+   "visibility": "players"
+  },
+  "oduya-2": {
+   "visibility": "players"
+  },
+  "oduya-3": {
+   "visibility": "players"
+  },
+  "oduya-4": {
+   "visibility": "players"
+  },
+  "p_clerk": {
+   "visibility": "players"
+  },
+  "p_fourth_road": {
+   "visibility": "players"
+  },
+  "p_margin": {
+   "visibility": "players"
+  },
+  "p_survey": {
+   "visibility": "players"
+  },
+  "pell": {
+   "visibility": "players"
+  },
+  "pell-1": {
+   "visibility": "players"
+  },
+  "pell-2": {
+   "visibility": "players"
+  },
+  "pell-3": {
+   "visibility": "players"
+  },
+  "pell-4": {
+   "visibility": "players"
+  },
+  "pilgrim-elder": {
+   "visibility": "players"
+  },
+  "pilgrim-young": {
+   "visibility": "players"
+  },
+  "r_song": {
+   "visibility": "players"
+  },
+  "reed-cutters-hut": {
+   "visibility": "players"
+  },
+  "reeve": {
+   "visibility": "players"
+  },
+  "s_brother": {
+   "visibility": "players"
+  },
+  "s_hut": {
+   "visibility": "players"
+  },
+  "s_letter": {
+   "visibility": "players"
+  },
+  "s_twocups": {
+   "visibility": "players"
+  },
+  "secret-ama": {
+   "visibility": "players"
+  },
+  "secret-beast": {
+   "visibility": "players"
+  },
+  "secret-brannoc": {
+   "visibility": "players"
+  },
+  "secret-charter": {
+   "visibility": "players"
+  },
+  "secret-chiselled": {
+   "visibility": "players"
+  },
+  "secret-edda": {
+   "visibility": "players"
+  },
+  "secret-lease": {
+   "visibility": "players"
+  },
+  "secret-ledger": {
+   "visibility": "players"
+  },
+  "secret-low-road": {
+   "visibility": "players"
+  },
+  "secret-oduya": {
+   "visibility": "players"
+  },
+  "secret-pell": {
+   "visibility": "players"
+  },
+  "secret-sabotage": {
+   "visibility": "players"
+  },
+  "secret-sefa": {
+   "visibility": "players"
+  },
+  "secret-survey": {
+   "visibility": "players"
+  },
+  "secret-teodor": {
+   "visibility": "players"
+  },
+  "sefa": {
+   "visibility": "players"
+  },
+  "sefa-1": {
+   "visibility": "players"
+  },
+  "sefa-2": {
+   "visibility": "players"
+  },
+  "sefa-3": {
+   "visibility": "players"
+  },
+  "sefa-4": {
+   "visibility": "players"
+  },
+  "srd-5.2.1": {
+   "visibility": "players"
+  },
+  "statblock-guard": {
+   "visibility": "gm"
+  },
+  "statblock-tough": {
+   "visibility": "gm"
+  },
+  "teodor": {
+   "visibility": "players"
+  },
+  "tinker": {
+   "visibility": "players"
+  },
+  "toll-bridge": {
+   "visibility": "players"
+  },
+  "toll-house": {
+   "visibility": "players"
+  },
+  "undercurrent": {
+   "visibility": "gm"
+  },
+  "venue": {
+   "visibility": "players"
+  },
+  "venue-plan": {
+   "visibility": "players"
+  },
+  "w_orders": {
+   "visibility": "players"
+  },
+  "w_reeve_dines": {
+   "visibility": "players"
+  },
+  "warden-recruit": {
+   "visibility": "players"
+  },
+  "warden-sergeant": {
+   "visibility": "players"
+  },
+  "wendle-cross": {
+   "visibility": "players"
+  },
+  "wenna": {
+   "visibility": "players"
+  }
+ },
+ "expect": {
+  "fold": {
+   "format": "ofm-adventure-fold/1",
+   "adventure": "crooked-milestone",
+   "through": 14,
+   "table": {
+    "brannoc": {
+     "state": "seen",
+     "seq": 9
+    },
+    "evening-1": {
+     "state": "resolved",
+     "seq": 13
+    },
+    "handout-credits": {
+     "state": "revealed",
+     "seq": 4
+    },
+    "keeper-1": {
+     "state": "resolved",
+     "seq": 13
+    },
+    "kit": {
+     "state": "seen",
+     "seq": 6
+    },
+    "oduya": {
+     "state": "seen",
+     "seq": 9
+    },
+    "oduya-1": {
+     "state": "resolved",
+     "seq": 13
+    },
+    "wenna": {
+     "state": "seen",
+     "seq": 6
+    }
+   },
+   "seats": {
+    "s1": {
+     "k_lease": {
+      "state": "revealed",
+      "seq": 7
+     },
+     "milestone": {
+      "state": "seen",
+      "seq": 11
+     },
+     "o_lastcaravan": {
+      "state": "revealed",
+      "seq": 7
+     }
+    },
+    "s2": {
+     "f_arches": {
+      "state": "revealed",
+      "seq": 8
+     },
+     "f_toll_up": {
+      "state": "revealed",
+      "seq": 8
+     },
+     "item-lease-letter": {
+      "state": "revealed",
+      "seq": 8
+     }
+    }
+   },
+   "gm": {
+    "secret-chiselled": {
+     "state": "seen",
+     "seq": 12
+    }
+   },
+   "current": [],
+   "foreign": []
+  },
+  "seats": {
+   "s1": {
+    "brannoc": "seen",
+    "evening-1": "resolved",
+    "handout-credits": "revealed",
+    "keeper-1": "resolved",
+    "kit": "seen",
+    "oduya": "seen",
+    "oduya-1": "resolved",
+    "wenna": "seen",
+    "k_lease": "revealed",
+    "milestone": "seen",
+    "o_lastcaravan": "revealed"
+   },
+   "s2": {
+    "brannoc": "seen",
+    "evening-1": "resolved",
+    "handout-credits": "revealed",
+    "keeper-1": "resolved",
+    "kit": "seen",
+    "oduya": "seen",
+    "oduya-1": "resolved",
+    "wenna": "seen",
+    "f_arches": "revealed",
+    "f_toll_up": "revealed",
+    "item-lease-letter": "revealed"
+   }
+  },
+  "leaks": []
+ }
+}

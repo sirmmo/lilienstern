@@ -1,0 +1,25 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-16T20:01:00.000Z"
+  },
+  "id": "e-valid-roll-request",
+  "type": "roll.request",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "body": {
+    "check": {
+      "slot": "roll.save-wis",
+      "label": "Wisdom save"
+    },
+    "dc": 13,
+    "text": "The spores drift towards you."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-5",
+  "party": "p1",
+  "type": "adventure.mark",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "master"
+  ],
+  "at": {
+    "real": "2026-12-24T19:05:00.000Z"
+  },
+  "body": {
+    "refs": [
+      "adv:crooked-milestone/secret-chiselled"
+    ],
+    "state": "seen",
+    "why": "Not yet said aloud."
+  }
+}

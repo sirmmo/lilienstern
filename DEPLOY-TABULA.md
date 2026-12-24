@@ -101,6 +101,35 @@ curl -s -H "Authorization: Bearer $TOKEN" https://lilienstern.fantasymaps.org/ta
 warning of step 4). Then open https://lilienstern.fantasymaps.org/tabula/log/, sign in, open a
 party, and press "Verify the chain".
 
+### Tabula 0.2: adventure references
+
+The commit `Tabula 0.2` (branch `tabula-0.2`) makes the server take table-protocol's Tabula 0.2
+(SPEC §21, "Adventures"): entries with `v: "tabula/0.2"` that cite adventure nodes on the envelope
+(`refs`), and the types `adventure.attach` and `adventure.mark`.
+
+* **Nothing changes for 0.1.** `tabula/0.1` entries validate, sequence and hash exactly as before
+  (the conformance vectors and replay logs are unchanged); the server's own `party.sync` stays
+  0.1. A 0.1 entry with `refs` or of an `adventure.*` type is refused (422 `schema`), as the spec
+  says.
+* **New authority**: the master attaches and marks; a player only proposes a mark for their own
+  seats; a mark whose `seats` do not all read it is refused for anyone (403 `invalid`).
+* **Logs**: 0.2 entries land in the same `log.jsonl`. **After a rollback**, an older server still
+  reads and serves a log that holds them (it never re-validates logged entries: it folds unknown
+  types as no-ops), but refuses new 0.2 entries again (422), and clients fall back to keeping
+  marks locally (SPEC §21.6).
+* Nothing changes in the stack: no new variable, no new route.
+
+Check after deploying, with a master's token (`$TOKEN`) and one of their parties (`$PID`):
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d "{\"entry\":{\"v\":\"tabula/0.2\",\"id\":\"deploy-check-$(date +%s)\",\"party\":\"$PID\",\"type\":\"adventure.mark\",\"mode\":\"commit\",\"from\":{\"role\":\"master\",\"user\":\"$USER_ID\"},\"to\":[\"master\"],\"at\":{\"real\":\"$(date -u +%Y-%m-%dT%H:%M:%S.000Z)\"},\"body\":{\"refs\":[\"adv:deploy-check/n\"],\"state\":\"seen\",\"why\":\"deploy check\"}}}" \
+  https://lilienstern.fantasymaps.org/tabula/parties/$PID/log    # 201 (422 on the old server)
+```
+
+(`$USER_ID` is the `user` of `GET /tabula/me`. The mark is to `master` only, so the players see a
+stub; it stays in the log, as every entry does.)
+
 ## Disruption
 
 A redeploy restarts the one replica (a few seconds): lockstep games survive (they are on disk);

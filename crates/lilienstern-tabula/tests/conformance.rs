@@ -184,3 +184,50 @@ fn schema_copies_are_current() {
         }
     }
 }
+
+/// The adventure evening (vectors/adventure/, Tabula 0.2): 0.1 and 0.2 entries in one log. Every
+/// entry validates, chains with this crate's hashes (a stub keeps its place), Lilienstern's
+/// authority admits what the master and the players sent, and its core fold takes them all.
+#[test]
+fn the_adventure_evening() {
+    let v = Validator::tabula();
+    let ss = SelfService::default();
+    let c = read("vectors/adventure/crooked-milestone-evening.json");
+    let entries = c["entries"].as_array().unwrap();
+    let pid = entries[0]["party"].as_str().unwrap();
+    let mut core = Core::new(pid);
+    let mut prev = Value::Null;
+    let (mut v02, mut checked) = (0, 0);
+    for (i, e) in entries.iter().enumerate() {
+        assert_eq!(e["seq"], json!(i + 1));
+        assert_eq!(e["prev"], prev, "prev at {}", i + 1);
+        prev = e["hash"].clone();
+        if e.get("redacted").is_some() {
+            continue;
+        }
+        assert_eq!(v.entry(e), vec![], "entry {}", i + 1);
+        assert_eq!(
+            e["hash"].as_str().unwrap(),
+            entry_hash(e),
+            "hash at {}",
+            i + 1
+        );
+        v02 += usize::from(e["v"] == "tabula/0.2");
+        let role = e["auth"]["role"].as_str().unwrap();
+        if role == "master" || role == "player" {
+            let mut sender = e.as_object().unwrap().clone();
+            for k in ["seq", "prev", "auth", "hash"] {
+                sender.remove(k);
+            }
+            let who = core.who(e["auth"]["user"].as_str().unwrap());
+            assert_eq!(who.role, role, "entry {}", i + 1);
+            if let Err(r) = core.may_append(&Value::Object(sender), &who, &ss) {
+                panic!("entry {} ({}): {} {}", i + 1, e["type"], r.code, r.why);
+            }
+            checked += 1;
+        }
+        core.fold(e)
+            .unwrap_or_else(|r| panic!("fold {}: {}", i + 1, r.why));
+    }
+    assert!(v02 >= 8 && checked >= 12, "{v02} {checked}");
+}

@@ -1,0 +1,20 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-16T20:01:00.000Z"
+  },
+  "id": "e-invalid-chat",
+  "type": "chat.message",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "body": {
+    "text": ""
+  }
+}

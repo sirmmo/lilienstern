@@ -1,0 +1,31 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-1",
+  "party": "p1",
+  "type": "adventure.attach",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "table"
+  ],
+  "at": {
+    "real": "2026-12-24T19:01:00.000Z"
+  },
+  "body": {
+    "adventure": {
+      "id": "crooked-milestone",
+      "version": "1",
+      "format": "ofm-adventure/1",
+      "uri": "https://github.com/openfantasymap/adventure-graph/blob/main/adventures/crooked-milestone/adventure.json",
+      "sources": [
+        {
+          "productId": "drivethrurpg:999001",
+          "text": "Chapter 1: the lantern…"
+        }
+      ]
+    }
+  }
+}

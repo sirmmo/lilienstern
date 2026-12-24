@@ -1,0 +1,30 @@
+{
+  "v": "tabula/0.1",
+  "party": "p1",
+  "mode": "commit",
+  "at": {
+    "real": "2026-12-16T20:01:00.000Z"
+  },
+  "id": "e-valid-receipt",
+  "type": "receipt",
+  "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+  },
+  "to": [
+    "master",
+    "seat:s1"
+  ],
+  "body": {
+    "refs": [
+      "e-mira-012",
+      "e-mira-013"
+    ],
+    "state": "applied",
+    "character": "c1",
+    "sheet": {
+      "seq": 14
+    }
+  }
+}

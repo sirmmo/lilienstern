@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://openfantasymap.github.io/table-protocol/schemas/bodies/adventure.mark.schema.json",
+  "title": "Tabula: the body of adventure.mark",
+  "description": "The state of adventure nodes for the entry's readers (or for `seats`): seen, revealed or resolved; `current` opens or closes the scene or act being played. Sent by the master; a player proposes for their own seats (SPEC §21).",
+  "type": "object",
+  "required": [
+    "refs",
+    "state"
+  ],
+  "properties": {
+    "refs": {
+      "$ref": "../common.schema.json#/$defs/advRefs"
+    },
+    "state": {
+      "enum": [
+        "seen",
+        "revealed",
+        "resolved"
+      ]
+    },
+    "seats": {
+      "type": "array",
+      "items": {
+        "$ref": "../common.schema.json#/$defs/seat"
+      },
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "description": "Only these seats learn the state; each must read the entry. Absent: whoever the entry is addressed to."
+    },
+    "current": {
+      "type": "boolean",
+      "description": "true: these nodes are being played now; false: no longer."
+    },
+    "why": {
+      "$ref": "../common.schema.json#/$defs/text"
+    }
+  },
+  "additionalProperties": false
+}

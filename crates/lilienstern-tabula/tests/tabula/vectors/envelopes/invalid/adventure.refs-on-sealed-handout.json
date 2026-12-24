@@ -1,0 +1,40 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-3",
+  "party": "p1",
+  "type": "handout.send",
+  "mode": "commit",
+  "from": {
+    "role": "master",
+    "user": "mira"
+  },
+  "to": [
+    "master",
+    "seat:s1"
+  ],
+  "at": {
+    "real": "2026-12-24T19:03:00.000Z"
+  },
+  "body": {
+    "title": "The Crooked Milestone",
+    "sealed": {
+      "alg": "ECDH-P256+HKDF-SHA256+A256GCM",
+      "from": "k",
+      "iv": "AA==",
+      "ct": "AA==",
+      "keys": [
+        {
+          "to": "master",
+          "kid": "k",
+          "iv": "AA==",
+          "wrap": "AA=="
+        }
+      ],
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "refs": [
+    "adv:crooked-milestone/wenna",
+    "adv:crooked-milestone/kit"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "v": "tabula/0.2",
+  "id": "e-adv-6",
+  "party": "p1",
+  "type": "adventure.mark",
+  "mode": "propose",
+  "from": {
+    "role": "player",
+    "user": "ana",
+    "seat": "s1"
+  },
+  "to": [
+    "master",
+    "seat:s1"
+  ],
+  "at": {
+    "real": "2026-12-24T19:06:00.000Z"
+  },
+  "body": {
+    "refs": [
+      "adv:crooked-milestone/milestone"
+    ],
+    "state": "seen",
+    "seats": [
+      "s1"
+    ]
+  }
+}

@@ -17,7 +17,7 @@
   ],
   "properties": {
     "v": {
-      "const": "tabula/0.1"
+      "$ref": "common.schema.json#/$defs/protocol"
     },
     "id": {
       "$ref": "common.schema.json#/$defs/id",
@@ -72,6 +72,10 @@
         "$ref": "common.schema.json#/$defs/id"
       },
       "description": "Entries this one follows from: the proposal it decides, the suggestion it confirms, the effect it writes to a sheet."
+    },
+    "refs": {
+      "$ref": "common.schema.json#/$defs/advRefs",
+      "description": "The adventure nodes this entry is about (SPEC.md, Adventures): a handout.send reveals them to its recipients, any other entry makes them seen. Never on a sealed handout: its refs go inside the sealed content."
     },
     "body": {
       "type": "object"
@@ -593,6 +597,127 @@
           "body": {
             "$ref": "bodies/receipt.schema.json"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "adventure.attach"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/adventure.attach.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "adventure.mark"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "$ref": "bodies/adventure.mark.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "refs"
+            ]
+          },
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "adventure.attach",
+                  "adventure.mark"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "v": {
+            "const": "tabula/0.2"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "enum": [
+              "party.sync",
+              "key.publish",
+              "accept",
+              "reject",
+              "receipt",
+              "adventure.attach",
+              "adventure.mark"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "refs"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "handout.send"
+          },
+          "body": {
+            "required": [
+              "sealed"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "body"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "refs"
+          ]
         }
       }
     }

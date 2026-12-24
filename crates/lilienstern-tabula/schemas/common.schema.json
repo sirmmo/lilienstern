@@ -238,8 +238,32 @@
         "time.advance", "downtime.declare", "downtime.resolve", "resource.transfer", "character.patch",
         "event.raise", "handout.send", "handout.reveal", "holding.attach", "holding.order", "holding.report",
         "session.start", "session.end", "transcript.segment", "transcript.suggest",
-        "roll.request", "roll.result", "chat.message", "receipt"
+        "roll.request", "roll.result", "chat.message", "receipt",
+        "adventure.attach", "adventure.mark"
       ]
+    },
+    "protocol": {
+      "description": "A wire version, tabula/<major>.<minor>. An entry carries the lowest minor version that defines everything it uses (SPEC.md, Versioning).",
+      "enum": ["tabula/0.1", "tabula/0.2"]
+    },
+    "adventureId": {
+      "description": "An adventure graph's id (adventure.id of an ofm-adventure/1 file, openfantasymap/adventure-graph).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "advRef": {
+      "description": "A node of an adventure graph: adv:<adventure>/<node>, or adv:<adventure>@<version>/<node> pinned to the adventure's version (SPEC.md, Adventures).",
+      "type": "string",
+      "maxLength": 300,
+      "pattern": "^adv:[a-z0-9][a-z0-9._-]*(@[A-Za-z0-9.+-]+)?/[a-z0-9][a-z0-9._-]*$"
+    },
+    "advRefs": {
+      "description": "What an entry is about: at most 32 adventure node references, each once.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/advRef" }
     }
   }
 }
